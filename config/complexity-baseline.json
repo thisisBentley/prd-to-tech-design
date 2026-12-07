@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "status": "PASS",
+  "sourceRoot": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push",
+  "generatedAt": "2026-12-03T15:57:57.273067+00:00",
+  "baselinePath": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/config/complexity-baseline.json",
+  "metrics": {
+    "toolCount": 223,
+    "schemaCount": 214,
+    "testCount": 124,
+    "docCount": 62,
+    "deliveryPipelineArgumentCount": 74,
+    "packageEvidencePropertyCount": 96,
+    "statusVocabularyCount": 11,
+    "dirtyEntryCount": 218,
+    "toolLines": 42285,
+    "schemaLines": 21820,
+    "testLines": 15860,
+    "docLines": 6780,
+    "fullRegressionSeconds": null
+  },
+  "delta": {
+    "toolCount": 0,
+    "schemaCount": 0,
+    "testCount": 0,
+    "docCount": 1,
+    "deliveryPipelineArgumentCount": 0,
+    "packageEvidencePropertyCount": 0,
+    "statusVocabularyCount": 0,
+    "dirtyEntryCount": 1,
+    "toolLines": 50,
+    "schemaLines": 0,
+    "testLines": 3,
+    "docLines": 30
+  },
+  "growthReason": "Iteration 141 preserves supplied PRD fidelity and materializes the active candidate bundle for gate-mode readiness.",
+  "errors": []
+}

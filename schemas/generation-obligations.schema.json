@@ -11,7 +11,11 @@
     "policyLockSha256",
     "generatedAt",
     "obligations",
-    "metrics"
+    "metrics",
+    "rulePackPath",
+    "rulePackFileSha256",
+    "rulePackContentSha256",
+    "rulePackSource"
   ],
   "properties": {
     "schemaVersion": {
@@ -53,7 +57,11 @@
           "passCondition",
           "failureAction",
           "status",
-          "declarationRequired"
+          "declarationRequired",
+          "checkType",
+          "executionKind",
+          "productionStatus",
+          "closeCondition"
         ],
         "properties": {
           "obligationId": {
@@ -121,6 +129,31 @@
           },
           "declarationRequired": {
             "type": "boolean"
+          },
+          "checkType": {
+            "enum": [
+              "DETERMINISTIC",
+              "HYBRID",
+              "SEMANTIC",
+              "HUMAN"
+            ]
+          },
+          "executionKind": {
+            "enum": [
+              "DETERMINISTIC",
+              "SEMANTIC_REVIEW_REQUIRED",
+              "LICENSE_BLOCKED"
+            ]
+          },
+          "productionStatus": {
+            "enum": [
+              "ACTIVE",
+              "NOT_APPLICABLE_LICENSE_BLOCKED"
+            ]
+          },
+          "closeCondition": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
@@ -140,8 +173,38 @@
         "open": {
           "type": "integer",
           "minimum": 0
+        },
+        "deterministic": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "semantic": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "licenseBlocked": {
+          "type": "integer",
+          "minimum": 0
         }
       }
+    },
+    "rulePackPath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rulePackFileSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "rulePackContentSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "rulePackSource": {
+      "enum": [
+        "RULE_PACK",
+        "LEGACY_POLICY_PACK"
+      ]
     }
   }
 }

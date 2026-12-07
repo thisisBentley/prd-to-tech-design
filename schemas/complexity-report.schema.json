@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Engineering Complexity Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "status", "sourceRoot", "generatedAt", "baselinePath", "metrics", "delta", "growthReason", "errors"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "status": {"enum": ["BASELINE_CREATED", "PASS", "COMPLEXITY_BUDGET_BLOCKED"]},
+    "sourceRoot": {"type": "string", "minLength": 1},
+    "generatedAt": {"type": "string", "format": "date-time"},
+    "baselinePath": {"type": "string", "minLength": 1},
+    "metrics": {"$ref": "#/$defs/metrics"},
+    "delta": {"type": "object", "additionalProperties": {"type": "number"}},
+    "growthReason": {"type": ["string", "null"]},
+    "errors": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["toolCount", "schemaCount", "testCount", "docCount", "deliveryPipelineArgumentCount", "packageEvidencePropertyCount", "statusVocabularyCount", "dirtyEntryCount", "toolLines", "schemaLines", "testLines", "docLines", "fullRegressionSeconds"],
+      "properties": {
+        "toolCount": {"type": "integer", "minimum": 0},
+        "schemaCount": {"type": "integer", "minimum": 0},
+        "testCount": {"type": "integer", "minimum": 0},
+        "docCount": {"type": "integer", "minimum": 0},
+        "deliveryPipelineArgumentCount": {"type": "integer", "minimum": 0},
+        "packageEvidencePropertyCount": {"type": "integer", "minimum": 0},
+        "statusVocabularyCount": {"type": "integer", "minimum": 0},
+        "dirtyEntryCount": {"type": "integer", "minimum": 0},
+        "toolLines": {"type": "integer", "minimum": 0},
+        "schemaLines": {"type": "integer", "minimum": 0},
+        "testLines": {"type": "integer", "minimum": 0},
+        "docLines": {"type": "integer", "minimum": 0},
+        "fullRegressionSeconds": {"type": ["number", "null"], "minimum": 0}
+      }
+    }
+  }
+}

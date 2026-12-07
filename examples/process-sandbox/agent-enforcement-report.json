@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "workflowId": "WF-DEMO",
+  "revision": "r1",
+  "status": "PASS",
+  "productionEligible": true,
+  "charterSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "taskCount": 1,
+  "statusCounts": {"PASS": 1, "PARTIAL": 0, "FAIL": 0},
+  "findings": [],
+  "tasks": [
+    {
+      "taskId": "TASK-DEMO",
+      "role": "prd-producer",
+      "status": "PASS",
+      "taskPath": "/workspace/run/.agents/tasks/TASK-DEMO.task.json",
+      "taskSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "runtimePath": "/workspace/run/.agents/runtime/TASK-DEMO.json",
+      "resultPath": "/workspace/run/result.json",
+      "sandboxStatus": "READY",
+      "sandboxProvider": "SANDBOX_EXEC",
+      "sandboxEnforced": true,
+      "authorityBound": true,
+      "errors": []
+    }
+  ],
+  "checkedAt": "2026-11-30T00:00:00+00:00"
+}

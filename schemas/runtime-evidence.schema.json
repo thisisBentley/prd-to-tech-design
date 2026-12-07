@@ -130,6 +130,18 @@
         "string",
         "null"
       ]
+    },
+    "fixtureSessionsPath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fixtureSessionCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "runRoot": {
+      "type": "string",
+      "minLength": 1
     }
   }
 }

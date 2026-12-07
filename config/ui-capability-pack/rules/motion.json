@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "ruleSetId": "motion",
+  "layer": "MOTION",
+  "gate": "motion",
+  "status": "ADMITTED_FOR_ENGINEERING",
+  "rules": [
+    {
+      "ruleId": "MOTION.REDUCED.REQUIRED",
+      "severity": "BLOCKING",
+      "appliesTo": {
+        "platforms": [
+          "web",
+          "mobile"
+        ],
+        "resourceModes": [
+          "PACK",
+          "CUSTOM"
+        ]
+      },
+      "check": "Motion has a reduced-motion behavior and hidden content does not remain hidden.",
+      "source": {
+        "repo": "emilkowalski/skills",
+        "commit": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
+        "path": "skills/emil-design-eng/SKILL.md",
+        "section": "prefers-reduced-motion"
+      }
+    },
+    {
+      "ruleId": "MOTION.FEEDBACK.REQUIRED",
+      "severity": "BLOCKING",
+      "appliesTo": {
+        "platforms": [
+          "web",
+          "mobile"
+        ],
+        "resourceModes": [
+          "PACK",
+          "CUSTOM"
+        ]
+      },
+      "check": "Interactive actions provide visible feedback and do not block input.",
+      "source": {
+        "repo": "emilkowalski/skills",
+        "commit": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
+        "path": "skills/emil-design-eng/SKILL.md",
+        "section": "Component Building Principles"
+      }
+    },
+    {
+      "ruleId": "MOTION.TRANSFORM_OPACITY.ONLY",
+      "severity": "NON_BLOCKING",
+      "appliesTo": {
+        "platforms": [
+          "web"
+        ],
+        "resourceModes": [
+          "PACK",
+          "CUSTOM"
+        ]
+      },
+      "check": "Animation prioritizes transform and opacity for compositor-friendly motion.",
+      "source": {
+        "repo": "emilkowalski/skills",
+        "commit": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
+        "path": "skills/emil-design-eng/SKILL.md",
+        "section": "Only animate transform and opacity"
+      }
+    },
+    {
+      "ruleId": "MOTION.POPOVER.ORIGIN",
+      "severity": "NON_BLOCKING",
+      "appliesTo": {
+        "platforms": [
+          "web",
+          "mobile"
+        ],
+        "resourceModes": [
+          "PACK",
+          "CUSTOM"
+        ]
+      },
+      "check": "Popovers originate from the element that triggered them.",
+      "source": {
+        "repo": "emilkowalski/skills",
+        "commit": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
+        "path": "skills/emil-design-eng/SKILL.md",
+        "section": "Make popovers origin-aware"
+      }
+    },
+    {
+      "ruleId": "MOTION.TOOLTIP.REPEAT_DELAY",
+      "severity": "ADVISORY",
+      "appliesTo": {
+        "platforms": [
+          "web"
+        ],
+        "resourceModes": [
+          "PACK",
+          "CUSTOM"
+        ]
+      },
+      "check": "Tooltips skip the initial delay on subsequent hovers in the same group.",
+      "source": {
+        "repo": "emilkowalski/skills",
+        "commit": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
+        "path": "skills/emil-design-eng/SKILL.md",
+        "section": "Tooltips: skip delay on subsequent hovers"
+      }
+    }
+  ]
+}

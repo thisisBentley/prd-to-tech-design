@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load():
-    spec = importlib.util.spec_from_file_location("cross", ROOT / "tools" / "check_cross_artifact_contracts.py")
+    spec = importlib.util.spec_from_file_location("cross", ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools") / "check_cross_artifact_contracts.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -40,7 +40,7 @@ class CrossArtifactTests(unittest.TestCase):
     def test_cli_emits_machine_result(self):
         fixture = ROOT / "tests" / "fixtures" / "zy779-regression"
         proc = subprocess.run([
-            sys.executable, str(ROOT / "tools" / "check_cross_artifact_contracts.py"),
+            sys.executable, str(ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools") / "check_cross_artifact_contracts.py"),
             "--prd", str(fixture / "prd.md"), "--prototype", str(fixture / "prototype.html"), "--json",
         ], capture_output=True, text=True)
         self.assertEqual(proc.returncode, 1)

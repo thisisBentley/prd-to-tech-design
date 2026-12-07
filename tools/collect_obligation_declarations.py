@@ -71,6 +71,7 @@ def main() -> int:
         "workflowId": obligations_doc["workflowId"],
         "targetRevision": obligations_doc["targetRevision"],
         "policyLockSha256": obligations_doc["policyLockSha256"],
+        "rulePackContentSha256": obligations_doc.get("rulePackContentSha256"),
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "declarations": list(merged.values()),
     }

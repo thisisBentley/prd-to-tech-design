@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Repair Scheduler Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "status", "findingCount", "routes", "summary", "blocking", "autoFixAllowed"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "status": {"enum": ["PLANNED", "FAIL"]},
+    "findingCount": {"type": "integer", "minimum": 0},
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["findingId", "route", "reason"],
+        "properties": {
+          "findingId": {"type": "string", "minLength": 1},
+          "ruleId": {"type": ["string", "null"]},
+          "severity": {"type": "string", "minLength": 1},
+          "decisionRequired": {"type": "boolean"},
+          "autoFixable": {"type": "boolean"},
+          "writeScope": {"type": "array", "items": {"type": "string"}},
+          "route": {"enum": ["AUTO_FIX", "ASK_HUMAN", "ESCALATE"]},
+          "reason": {"type": "string", "minLength": 1},
+          "requires": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["AUTO_FIX", "ASK_HUMAN", "ESCALATE"],
+      "properties": {
+        "AUTO_FIX": {"type": "integer", "minimum": 0},
+        "ASK_HUMAN": {"type": "integer", "minimum": 0},
+        "ESCALATE": {"type": "integer", "minimum": 0}
+      }
+    },
+    "blocking": {"type": "boolean"},
+    "autoFixAllowed": {"type": "boolean"},
+    "evidenceEventId": {"type": "string"},
+    "evidenceBundlePath": {"type": "string"},
+    "errors": {"type": "array", "items": {"type": "string"}}
+  }
+}

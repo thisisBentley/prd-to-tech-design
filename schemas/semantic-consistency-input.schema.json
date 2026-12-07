@@ -213,6 +213,20 @@
             "items": {
               "type": "string"
             }
+          },
+          "stateKind": {
+            "enum": [
+              "PAGE",
+              "COMPONENT"
+            ]
+          },
+          "precondition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "transition": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }

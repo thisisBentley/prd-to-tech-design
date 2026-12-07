@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = "scripts" if ROOT.name == "ai-native-delivery" else "tools"
+SCRIPTS = "scripts" if (ROOT / "scripts").exists() else "tools"
 SYNC = ROOT / SCRIPTS / "artifact_sync_loop.py"
 
 
@@ -107,6 +107,9 @@ class ArtifactSyncLoopTests(unittest.TestCase):
                 "runtimeEvidenceLevel": "REAL_BROWSER",
                 "prototypePath": str(prototype),
                 "prototypeHash": hashlib.sha256(prototype.read_bytes()).hexdigest(),
+                "workflowId": "WF-1",
+                "prototypeRevision": "r3",
+                "runRoot": str(root),
                 "consoleErrors": [],
                 "pageErrors": [],
                 "requestFailures": [],
@@ -116,6 +119,40 @@ class ArtifactSyncLoopTests(unittest.TestCase):
             self.assertEqual(result["status"], "M2_FINAL_PASS")
             runtime_step = next(step for step in result["steps"] if step["step"] == "runtime-verify")
             self.assertEqual(runtime_step["result"]["runtimeEvidenceLevel"], "REAL_BROWSER")
+
+    def test_m2_non_authoritative_runtime_emits_structured_blocker(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            prd, prototype, previous, current, overview, final_review = self.fixtures(root)
+            runtime = root / "runtime-evidence.json"
+            runtime.write_text(json.dumps({
+                "schemaVersion": 2,
+                "status": "PASS",
+                "executionMode": "real-browser",
+                "runtimeEvidenceLevel": "REAL_BROWSER",
+                "prototypeHash": hashlib.sha256(prototype.read_bytes()).hexdigest(),
+                "workflowId": "HISTORICAL-WF",
+                "prototypeRevision": "r44",
+                "runRoot": str(root / "historical-run"),
+                "consoleErrors": [],
+                "pageErrors": [],
+                "requestFailures": [],
+                "checks": [],
+            }), encoding="utf-8")
+            result = self.run_cli(
+                "--workflow-id", "WF-1", "--prd", prd, "--prototype", prototype,
+                "--manifest", current, "--previous-manifest", previous,
+                "--overview", overview, "--from-revision", "r2", "--to-revision", "r3",
+                "--apply-reconcile", "--generate-overview", "--m2-complete",
+                "--runtime-evidence", runtime, "--out-dir", root / "out", expect=1,
+            )
+            self.assertEqual(result["status"], "M2_BLOCKED")
+            runtime_result = json.loads((root / "out" / "prototype-runtime.json").read_text())
+            self.assertEqual(runtime_result["status"], "NEEDS_FIX")
+            self.assertEqual(runtime_result["checks"][0]["checkId"], "RUNTIME.EVIDENCE")
+            m2 = json.loads((root / "out" / "m2-final-review.json").read_text())
+            self.assertEqual(m2["verdict"], "BLOCKED")
+            self.assertNotIn("Traceback", json.dumps(result))
 
     def test_m2_pipeline_generates_prototype_and_completes_all_gates(self):
         with tempfile.TemporaryDirectory() as td:

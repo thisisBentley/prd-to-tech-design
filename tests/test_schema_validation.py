@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TOOL = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools") / "validate_json_schemas.py"
+TOOL = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools") / "validate_json_schemas.py"
 
 
 class SchemaValidationTests(unittest.TestCase):
@@ -15,12 +15,12 @@ class SchemaValidationTests(unittest.TestCase):
         spec.loader.exec_module(cls.module)
 
     def test_valid_agent_task_instance_passes(self):
-        schema = json.loads((ROOT / ("references" if ROOT.name == "ai-native-delivery" else "schemas") / "agent-task.schema.json").read_text())
+        schema = json.loads((ROOT / ("references" if (ROOT / "references").exists() else "schemas") / "agent-task.schema.json").read_text())
         instance = json.loads((ROOT / "examples" / "agent-collaboration" / "agent-task.json").read_text())
         self.assertEqual(self.module.validate(instance, schema, schema), [])
 
     def test_invalid_role_and_missing_required_field_fail(self):
-        schema = json.loads((ROOT / ("references" if ROOT.name == "ai-native-delivery" else "schemas") / "agent-task.schema.json").read_text())
+        schema = json.loads((ROOT / ("references" if (ROOT / "references").exists() else "schemas") / "agent-task.schema.json").read_text())
         instance = json.loads((ROOT / "examples" / "agent-collaboration" / "agent-task.json").read_text())
         instance["role"] = "not-a-role"
         del instance["objective"]

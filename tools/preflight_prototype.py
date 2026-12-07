@@ -83,10 +83,14 @@ def main() -> int:
             if prd_v:
                 checks.append(check("PROVENANCE.OVERVIEW_VERSION", "passed" if prd_v in overview else "failed", "version referenced" if prd_v in overview else "version missing", f"Overview references {prd_v}", [str(args.prd), str(args.overview)]))
         if args.runtime_result:
-            runtime = json.loads(read(args.runtime_result))
+            try:
+                runtime = json.loads(read(args.runtime_result))
+            except (OSError, json.JSONDecodeError):
+                runtime = {}
             diagnostics = runtime.get("consoleDiagnostics") or runtime.get("consoleErrors") or []
             status = "passed" if runtime.get("status") == "PASS" and not diagnostics and not runtime.get("pageErrors") and not runtime.get("requestFailures") else "failed"
-            checks.append(check("RUNTIME.CLEAN", status, "clean" if status == "passed" else "runtime errors present", "zero unhandled runtime errors", [str(args.runtime_result)]))
+            observed = "clean" if status == "passed" else ("runtime evidence missing" if not runtime else "runtime errors present")
+            checks.append(check("RUNTIME.CLEAN", status, observed, "zero unhandled runtime errors", [str(args.runtime_result)]))
         else:
             checks.append(check("RUNTIME.CLEAN", "not_executed", "runtime evidence not supplied", "zero unhandled runtime errors", [str(args.prototype)]))
         failed = any(c["status"] == "failed" for c in checks)

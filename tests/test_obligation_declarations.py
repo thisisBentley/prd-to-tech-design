@@ -6,9 +6,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools")
+SCRIPTS = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools")
 LOCK = SCRIPTS / "build_policy_lock.py"
 OBLIGATIONS = SCRIPTS / "build_generation_obligations.py"
+COMPILE_RULE_PACK = SCRIPTS / "compile_rule_pack.py"
 COLLECT = SCRIPTS / "collect_obligation_declarations.py"
 VALIDATE = SCRIPTS / "validate_obligation_declarations.py"
 
@@ -77,6 +78,25 @@ class ObligationDeclarationTests(unittest.TestCase):
             self.run_tool(VALIDATE, "--obligations", obligations_path, "--declarations", collected, "--out", validation, expect=1)
             result = json.loads(validation.read_text())
             self.assertTrue(any("must be DECLARED" in error for error in result["errors"]))
+
+    def test_rule_pack_hash_mismatch_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _, _, _ = self.setup_docs(root)
+            lock = root / "policy-lock.json"
+            rule_pack = root / "rule-pack.json"
+            self.run_tool(COMPILE_RULE_PACK, "--out", rule_pack)
+            obligations_path = root / "obligations-rulepack.json"
+            self.run_tool(OBLIGATIONS, "--policy-lock", lock, "--rule-pack", rule_pack, "--workflow-id", "WF-1", "--out", obligations_path)
+            obligations = json.loads(obligations_path.read_text())
+            dec = self.declarations_for(obligations)
+            dec["rulePackContentSha256"] = "f" * 64
+            decl_path = root / "declarations.json"
+            decl_path.write_text(json.dumps(dec), encoding="utf-8")
+            validation = root / "validation.json"
+            self.run_tool(VALIDATE, "--obligations", obligations_path, "--declarations", decl_path, "--out", validation, expect=1)
+            result = json.loads(validation.read_text())
+            self.assertTrue(any("rulePackContentSha256" in error for error in result["errors"]))
 
     def test_policy_hash_mismatch_fails(self):
         with tempfile.TemporaryDirectory() as td:

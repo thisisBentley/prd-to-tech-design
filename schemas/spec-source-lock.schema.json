@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Specification Source Lock",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "lockId",
+    "sourceId",
+    "sourceState",
+    "verificationStatus",
+    "status",
+    "repository",
+    "scope",
+    "files",
+    "remoteVerification",
+    "lockedAt",
+    "lockedBy"
+  ],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "lockId": {"type": "string", "pattern": "^SPEC-[A-F0-9]{12}$"},
+    "sourceId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"},
+    "sourceState": {
+      "enum": ["COMMITTED_CLEAN", "DIRTY_WORKTREE", "NO_COMMIT", "NON_GIT", "MISSING"]
+    },
+    "verificationStatus": {
+      "enum": ["VERIFIED_PINNED", "VERIFIED_REMOTE", "UNVERIFIED", "MISMATCH", "UNREACHABLE"]
+    },
+    "status": {
+      "enum": ["VERIFIED", "UNVERIFIED", "DIRTY", "MISMATCH", "UNREACHABLE", "NON_GIT", "MISSING"]
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root", "resolvedRoot", "gitRoot", "branch", "head", "headSubject", "remote", "worktreeDirty"],
+      "properties": {
+        "root": {"type": "string", "minLength": 1},
+        "resolvedRoot": {"type": "string", "minLength": 1},
+        "gitRoot": {"type": ["string", "null"]},
+        "branch": {"type": ["string", "null"]},
+        "head": {"type": ["string", "null"], "pattern": "^[a-f0-9]{40}$"},
+        "headSubject": {"type": ["string", "null"]},
+        "remote": {"type": ["string", "null"]},
+        "worktreeDirty": {"type": "boolean"}
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root", "resolvedRoot", "requiredFiles", "dirty", "dirtyFiles"],
+      "properties": {
+        "root": {"type": "string", "minLength": 1},
+        "resolvedRoot": {"type": "string", "minLength": 1},
+        "requiredFiles": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "dirty": {"type": "boolean"},
+        "dirtyFiles": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256", "sizeBytes"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "sizeBytes": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "remoteVerification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "method", "expectedCommitStatus", "expectedCommit", "remote", "ref", "observedCommit", "checkedAt", "reason"],
+      "properties": {
+        "status": {"enum": ["NOT_CHECKED", "MATCH", "MISMATCH", "UNREACHABLE"]},
+        "method": {"enum": ["NOT_CHECKED", "EXPECTED_COMMIT", "LS_REMOTE"]},
+        "expectedCommitStatus": {"enum": ["MATCH", "MISMATCH", "ABSENT"]},
+        "expectedCommit": {"type": ["string", "null"], "pattern": "^[a-f0-9]{7,40}$"},
+        "remote": {"type": ["string", "null"]},
+        "ref": {"type": ["string", "null"]},
+        "observedCommit": {"type": ["string", "null"], "pattern": "^[a-f0-9]{7,40}$"},
+        "checkedAt": {"type": "string", "format": "date-time"},
+        "reason": {"type": ["string", "null"]}
+      }
+    },
+    "lockedAt": {"type": "string", "format": "date-time"},
+    "lockedBy": {"type": "string", "minLength": 1}
+  }
+}

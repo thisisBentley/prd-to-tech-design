@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Process Sandbox Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "taskId", "runtime", "mode", "provider", "status", "enforced", "allowedWritePaths", "deniedWritePaths", "profilePath", "profileSha256", "reason", "checkedAt"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "taskId": {"type": "string", "minLength": 1},
+    "runtime": {"type": "string", "minLength": 1},
+    "mode": {"enum": ["READ_ONLY", "WORKSPACE_WRITE"]},
+    "provider": {"enum": ["SANDBOX_EXEC", "BWRAP", "NONE"]},
+    "status": {"enum": ["READY", "UNAVAILABLE", "UNSUPPORTED", "INVALID"]},
+    "enforced": {"type": "boolean"},
+    "allowedWritePaths": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "deniedWritePaths": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "profilePath": {"type": ["string", "null"]},
+    "profileSha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "reason": {"type": "string", "minLength": 1},
+    "checkedAt": {"type": "string", "format": "date-time"}
+  }
+}

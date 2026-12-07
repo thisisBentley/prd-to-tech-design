@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "status": "CONFIGURED",
+  "resources": [
+    {
+      "id": "zyui",
+      "type": "pack",
+      "name": "ZY-UI Product Prototype Pack",
+      "version": "1.2.0",
+      "path": "/opt/design/zy-prototype",
+      "platforms": ["web"],
+      "productTypes": ["b2b_admin"],
+      "enabled": true,
+      "generator": {
+        "skill": "zy-ui-html-prototyping",
+        "version": "1.1",
+        "entry": "SKILL.md"
+      },
+      "standards": {
+        "entry": "references/index.md"
+      }
+    }
+  ],
+  "updatedAt": "2026-11-27T00:00:00+00:00"
+}

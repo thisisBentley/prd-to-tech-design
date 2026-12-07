@@ -6,9 +6,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools")
+SCRIPTS = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools")
 TOOL = SCRIPTS / "resolve_evidence.py"
-SCHEMA_ROOT = ROOT / ("references" if ROOT.name == "ai-native-delivery" else "schemas")
+SCHEMA_ROOT = ROOT / ("references" if (ROOT / "references").exists() else "schemas")
 sys.path.insert(0, str(SCRIPTS))
 from validate_json_schemas import validate as validate_schema
 

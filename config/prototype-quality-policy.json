@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "policyId": "PROTOTYPE-QUALITY-V1",
+  "status": "ACTIVE",
+  "productRole": "PRODUCT_PROTOTYPE",
+  "artifactRoles": [
+    "PRODUCT_PROTOTYPE",
+    "VALIDATION_FIXTURE",
+    "RUNTIME_EVIDENCE",
+    "BINDING_MANIFEST",
+    "BUILD_METADATA"
+  ],
+  "maxProductSessions": 5,
+  "allowedRuntimeModes": [
+    "SELF_CONTAINED",
+    "RELATIVE_ASSETS",
+    "INTRANET_REMOTE"
+  ],
+  "allowedBindingTypes": [
+    "UI_VISIBLE",
+    "UI_INTERACTION",
+    "DATA_EVIDENCE",
+    "RUNTIME_EVIDENCE",
+    "NON_APPLICABLE"
+  ],
+  "forbiddenHtmlPatterns": [
+    {
+      "id": "HIDDEN_BINDING_MARKER",
+      "pattern": "assistant-log-binding-markers"
+    },
+    {
+      "id": "AC_PLACEHOLDER",
+      "pattern": "data-ai-id=[\"']binding-ac-"
+    },
+    {
+      "id": "ABSOLUTE_MACHINE_PATH",
+      "pattern": "/Users/|/home/|[A-Za-z]:\\\\"
+    }
+  ],
+  "testOnlyLabels": [
+    "全场景命中示例",
+    "FAQ 标题与答案均为空示例",
+    "图片地址失效示例",
+    "语义模型输出缺失示例",
+    "多能力图片解析失败示例",
+    "FAQ 答案为空示例",
+    "FAQ 链接异常示例",
+    "未命中知识示例",
+    "上线前历史会话"
+  ],
+  "testOnlySessionMarkers": [
+    "S-ALL-SCENARIOS"
+  ],
+  "requiredDecisionFields": [
+    "semanticDecisionId",
+    "canonicalDecision",
+    "rejectedInterpretations",
+    "sourceEvidence",
+    "affectedArtifacts",
+    "regressionCases",
+    "confirmedBy"
+  ],
+  "requireArtifactRole": true,
+  "requireSemanticDecisionLedger": true
+}

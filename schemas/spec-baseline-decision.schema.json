@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Specification Baseline Decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "decisionId",
+    "sourceId",
+    "status",
+    "createdAt",
+    "updatedAt",
+    "decisionOwner",
+    "source",
+    "options",
+    "approval",
+    "invariants"
+  ],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "decisionId": {"type": "string", "pattern": "^SBD-[A-F0-9]{16}$"},
+    "sourceId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"},
+    "status": {"enum": ["PENDING", "APPROVED", "INVALIDATED"]},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "updatedAt": {"type": "string", "format": "date-time"},
+    "decisionOwner": {"type": "string", "minLength": 1},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "scope",
+        "head",
+        "branch",
+        "remote",
+        "sourceState",
+        "verificationStatus",
+        "dirtyFiles",
+        "committedFiles",
+        "candidateFiles",
+        "dirtySnapshot",
+        "diffSha256",
+        "diffStat",
+        "evidenceFingerprint"
+      ],
+      "properties": {
+        "repository": {"type": "string", "minLength": 1},
+        "scope": {"type": "string", "minLength": 1},
+        "head": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+        "branch": {"type": ["string", "null"]},
+        "remote": {"type": ["string", "null"]},
+        "sourceState": {"enum": ["COMMITTED_CLEAN", "DIRTY_WORKTREE", "NO_COMMIT", "NON_GIT", "MISSING"]},
+        "verificationStatus": {"enum": ["VERIFIED_PINNED", "VERIFIED_REMOTE", "UNVERIFIED", "MISMATCH", "UNREACHABLE"]},
+        "dirtyFiles": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "committedFiles": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "sha256", "sizeBytes"],
+            "properties": {
+              "path": {"type": "string", "minLength": 1},
+              "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "sizeBytes": {"type": "integer", "minimum": 0}
+            }
+          }
+        },
+        "candidateFiles": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "sha256", "sizeBytes"],
+            "properties": {
+              "path": {"type": "string", "minLength": 1},
+              "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "sizeBytes": {"type": "integer", "minimum": 0}
+            }
+          }
+        },
+        "dirtySnapshot": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "path", "kind", "sha256"],
+            "properties": {
+              "status": {"type": "string", "minLength": 1},
+              "path": {"type": "string", "minLength": 1},
+              "kind": {"enum": ["TRACKED_CHANGE", "UNTRACKED_FILE", "DELETED_FILE", "UNKNOWN"]},
+              "sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"}
+            }
+          }
+        },
+        "diffSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "diffStat": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["filesChanged", "insertions", "deletions"],
+          "properties": {
+            "filesChanged": {"type": "integer", "minimum": 0},
+            "insertions": {"type": "integer", "minimum": 0},
+            "deletions": {"type": "integer", "minimum": 0}
+          }
+        },
+        "evidenceFingerprint": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "options": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["optionId", "label", "effect", "immediateActions", "blockedUntil", "productionEligibility"],
+        "properties": {
+          "optionId": {"enum": ["ADOPT_COMMITTED_BASELINE", "COMMIT_LOCAL_CHANGE"]},
+          "label": {"type": "string", "minLength": 1},
+          "effect": {"type": "string", "minLength": 1},
+          "immediateActions": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "blockedUntil": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "productionEligibility": {"enum": ["AFTER_CLEAN_SOURCE_LOCK", "AFTER_COMMIT_AND_NEW_SOURCE_LOCK"]}
+        }
+      }
+    },
+    "approval": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["selectedOption", "approvedBy", "approvedAt", "approvalRef", "rationale"],
+      "properties": {
+        "selectedOption": {"enum": ["ADOPT_COMMITTED_BASELINE", "COMMIT_LOCAL_CHANGE"]},
+        "approvedBy": {"type": "string", "minLength": 1},
+        "approvedAt": {"type": "string", "format": "date-time"},
+        "approvalRef": {"type": "string", "minLength": 1},
+        "rationale": {"type": "string", "minLength": 1}
+      }
+    },
+    "invariants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["humanDecisionRequired", "automaticApproval", "externalGateInherited", "oldRevisionRole"],
+      "properties": {
+        "humanDecisionRequired": {"const": true},
+        "automaticApproval": {"const": false},
+        "externalGateInherited": {"const": false},
+        "oldRevisionRole": {"const": "HISTORICAL_ONLY"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "APPROVED"}}, "required": ["status"]},
+      "then": {"properties": {"approval": {"type": "object"}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "PENDING"}}, "required": ["status"]},
+      "then": {"properties": {"approval": {"type": "null"}}}
+    }
+  ]
+}

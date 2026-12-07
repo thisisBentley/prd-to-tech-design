@@ -8,7 +8,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = "scripts" if ROOT.name == "ai-native-delivery" else "tools"
+SCRIPTS = "scripts" if (ROOT / "scripts").exists() else "tools"
+sys.path.insert(0, str(ROOT / SCRIPTS))
 TOOL = ROOT / SCRIPTS / "semantic_consistency_review.py"
 VALIDATOR = ROOT / SCRIPTS / "validate_agent_contracts.py"
 COVERAGE = ROOT / SCRIPTS / "build_semantic_coverage.py"
@@ -160,7 +161,7 @@ class SemanticEvidenceBuilderTests(unittest.TestCase):
             out = root / "semantic.json"
             prd.write_text("# PRD\n\n- FR-001: Submit\n- AC-001: Accepted\n- AC-002: Rejected\n- 筛选后展示筛选结果\n- 无数据时显示当前数据为空\n", encoding="utf-8")
             proto.write_text('<div data-ai-id="UI-1" data-ai-fr="FR-001" data-ai-ac="AC-001 AC-002">Submit</div>', encoding="utf-8")
-            manifest.write_text(json.dumps({"elements": [{"uiElementId": "UI-1", "frIds": ["FR-001"], "acIds": ["AC-001", "AC-002"], "states": ["default", "empty", "filtered"], "permissions": []}]}), encoding="utf-8")
+            manifest.write_text(json.dumps({"elements": [{"uiElementId": "UI-1", "frIds": ["FR-001"], "acIds": ["AC-001", "AC-002"], "states": [{"stateId": "default", "kind": "PAGE", "precondition": "initial load", "sourceState": "entry"}, {"stateId": "empty", "kind": "PAGE", "precondition": "no rows", "sourceState": "default"}, {"stateId": "filtered", "kind": "PAGE", "precondition": "filter applied", "sourceState": "default"}], "permissions": []}]}), encoding="utf-8")
             result = mod.build(prd, proto, manifest, None, "WF", "r1", "prd-producer")
             out.write_text(json.dumps(result), encoding="utf-8")
             self.assertEqual(result["interactionElements"][0]["acIds"], ["AC-001", "AC-002"])
@@ -168,6 +169,39 @@ class SemanticEvidenceBuilderTests(unittest.TestCase):
             state_map = {item["stateId"]: item for item in result["stateAssumptions"]}
             self.assertTrue(state_map["empty"]["preconditionDefined"])
             self.assertTrue(state_map["filtered"]["preconditionDefined"])
+
+    def test_legacy_string_states_are_component_states_and_page_objects_are_gated(self):
+        import importlib.util
+        tool = ROOT / SCRIPTS / "build_semantic_evidence.py"
+        spec = importlib.util.spec_from_file_location("build_semantic_evidence_legacy", tool)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            prd = root / "prd.md"
+            proto = root / "prototype.html"
+            manifest = root / "manifest.json"
+            prd.write_text("# PRD\n\n- FR-001: Submit\n- AC-001: Accepted\n", encoding="utf-8")
+            proto.write_text('<div data-ai-id="UI-1" data-ai-fr="FR-001" data-ai-ac="AC-001">Submit</div>', encoding="utf-8")
+            manifest.write_text(json.dumps({"elements": [{"uiElementId": "UI-1", "frIds": ["FR-001"], "acIds": ["AC-001"], "states": ["saving", "success", {"stateId": "page-ready", "kind": "PAGE", "precondition": "loaded", "sourceState": "entry"}]}]}), encoding="utf-8")
+            result = mod.build(prd, proto, manifest, None, "WF", "r1", "prd-producer")
+            self.assertEqual({item["stateId"] for item in result["stateAssumptions"]}, {"page-ready"})
+            self.assertTrue(result["stateAssumptions"][0]["preconditionDefined"])
+
+    def test_prd_full_width_colon_states_are_parsed_and_notes_are_skipped(self):
+        import importlib.util
+        tool = ROOT / SCRIPTS / "build_semantic_evidence.py"
+        spec = importlib.util.spec_from_file_location("build_semantic_evidence_cn_states", tool)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            prd = root / "prd.md"
+            prd.write_text("# PRD\n\n- FR-001: Submit\n- AC-001: Accepted\n\n#### 1.1 状态\n\n- 已加载且开关关闭：仅展示总开关。\n- `@` 浮层：占位符未满额时显示。\n- 无冒号说明不是状态\n\n#### 1.2 数据\n", encoding="utf-8")
+            result = mod.build(prd, None, None, None, "WF", "r1", "prd-producer")
+            state_map = {item["stateId"]: item for item in result["stateAssumptions"]}
+            self.assertEqual(set(state_map), {"已加载且开关关闭", "@ 浮层"})
+            self.assertTrue(all(item["preconditionDefined"] for item in state_map.values()))
 
 
 class QualityExitSemanticGateTests(unittest.TestCase):

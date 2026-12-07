@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "repo": "vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "path": "skills/web-design-guidelines/references/command.md",
+      "licenseStatus": "NO_LICENSE_FOUND",
+      "licenseEvidence": "The full agent-skills tar archive at commit 5a37a6329fbad3666c3207392a6a7c0110e92efb contains no LICENSE, NOTICE, or COPYING file. Treat the rules as publication-blocked until explicit permission is obtained.",
+      "usedBy": [
+        "baseline"
+      ]
+    },
+    {
+      "repo": "jakubkrehel/make-interfaces-feel-better",
+      "commit": "6d9f2f1df10e8ce2ae1708598a73b0506fb98794",
+      "path": "skills/make-interfaces-feel-better",
+      "licenseStatus": "VERIFIED",
+      "licenseEvidence": "MIT License copied to config/ui-capability-pack/provenance/licenses/make-interfaces-feel-better-LICENSE.txt.",
+      "usedBy": [
+        "craft"
+      ]
+    },
+    {
+      "repo": "emilkowalski/skills",
+      "commit": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
+      "path": "skills/emil-design-eng/SKILL.md",
+      "licenseStatus": "VERIFIED",
+      "licenseEvidence": "MIT License from the repository archive; copied to config/ui-capability-pack/provenance/licenses/emil-design-eng-LICENSE.txt.",
+      "usedBy": [
+        "motion"
+      ]
+    }
+  ]
+}

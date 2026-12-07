@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Normalized Case Family",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "familyId", "canonicalKey", "title", "aliases", "sourceArtifacts", "versionChain", "decisionDeltas", "findingRepairPairs", "episodeRefs", "trainingUses", "notAllowedAs", "observedOutcome", "status", "createdAt"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "familyId": {"type": "string", "pattern": "^CASEFAM-[A-Z0-9_-]+$"},
+    "canonicalKey": {"type": "string", "minLength": 1},
+    "title": {"type": "string", "minLength": 1},
+    "aliases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "role", "relation"],
+        "properties": {
+          "key": {"type": "string", "minLength": 1},
+          "role": {"enum": ["CANONICAL", "SOURCE_REQUIREMENT", "DERIVATIVE_REOPEN", "RELATED"]},
+          "relation": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "sourceArtifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256", "kind"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "kind": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "versionChain": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "decisionDeltas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["deltaId", "category", "before", "after", "evidenceRefs"],
+        "properties": {
+          "deltaId": {"type": "string", "minLength": 1},
+          "category": {"enum": ["BUSINESS_DECISION", "SOURCE_CONFLICT", "ARTIFACT_CONTRACT", "RUNTIME_AC", "VERSION_REBIND"]},
+          "before": {"type": "string", "minLength": 1},
+          "after": {"type": "string", "minLength": 1},
+          "authority": {"type": "string"},
+          "evidenceRefs": {"type": "array", "items": {"type": "string", "minLength": 1}}
+        }
+      }
+    },
+    "findingRepairPairs": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "episodeRefs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "trainingUses": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "notAllowedAs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "observedOutcome": {"type": "object", "additionalProperties": true},
+    "status": {"enum": ["READY_FOR_REVIEW", "INCOMPLETE", "BLOCKED"]},
+    "createdAt": {"type": "string", "format": "date-time"}
+  }
+}

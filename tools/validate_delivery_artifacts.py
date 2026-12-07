@@ -11,6 +11,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from jira_projection import validate_projection
+
 FR_RE = re.compile(r"\bFR-[0-9]{3}\b")
 AC_RE = re.compile(r"\bAC-[0-9]{3}\b")
 BR_RE = re.compile(r"\bBR-[0-9]{3}\b")
@@ -56,7 +58,7 @@ def check(check_id: str, passed: bool, observed: Any, expected: Any, evidence: l
     }
 
 
-def validate(prd: Path, profile: str, producer_mode: str, prototype: Path | None = None, manifest_path: Path | None = None, overview: Path | None = None, jira: Path | None = None, prd_producer_mode: str | None = None, runtime_path: Path | None = None) -> dict[str, Any]:
+def validate(prd: Path, profile: str, producer_mode: str, prototype: Path | None = None, manifest_path: Path | None = None, overview: Path | None = None, jira: Path | None = None, prd_producer_mode: str | None = None, runtime_path: Path | None = None, projection_contract: Path | None = None) -> dict[str, Any]:
     prd_producer_mode = prd_producer_mode or producer_mode
     prd_text = prd.read_text(encoding="utf-8")
     prd_lower = prd_text.lower()
@@ -66,6 +68,12 @@ def validate(prd: Path, profile: str, producer_mode: str, prototype: Path | None
     checks: list[dict[str, Any]] = []
     quality_defects: list[str] = []
     evidence = [str(prd.resolve())]
+    projection_contract_data = None
+    if projection_contract and projection_contract.exists():
+        try:
+            projection_contract_data = json.loads(projection_contract.read_text(encoding="utf-8"))
+        except Exception:
+            projection_contract_data = None
     checks.append(check("PRD.PRESENT", prd.exists() and bool(prd_text.strip()), {"bytes": len(prd_text)}, "non-empty PRD", evidence))
     checks.append(check("PRD.IDENTIFIERS", bool(frs) and bool(acs), {"FR": frs, "AC": acs, "BR": brs}, "at least one FR and AC", evidence))
     missing_sections = [section for section in REQUIRED_PRD_SECTIONS if section not in prd_lower]
@@ -135,7 +143,11 @@ def validate(prd: Path, profile: str, producer_mode: str, prototype: Path | None
         jira_text = jira.read_text(encoding="utf-8", errors="replace")
         source_hash = digest(prd)
         checks.append(check("JIRA.PRESENT", True, str(jira), "Jira Description exists", [str(jira.resolve())]))
-        checks.append(check("JIRA.SOURCE_HASH", bool(source_hash and source_hash in jira_text), {"sourceHash": source_hash}, "projection embeds current PRD hash", [str(jira.resolve()), str(prd.resolve())]))
+        if projection_contract_data:
+            declared_hash = ((projection_contract_data.get("artifacts") or {}).get("prd") or {}).get("sha256")
+            checks.append(check("JIRA.SOURCE_HASH", declared_hash, source_hash, "projection contract binds the current PRD hash", [str(projection_contract.resolve()), str(prd.resolve())]))
+        else:
+            checks.append(check("JIRA.SOURCE_HASH", bool(source_hash and source_hash in jira_text), {"sourceHash": source_hash}, "projection embeds current PRD hash", [str(jira.resolve()), str(prd.resolve())]))
         missing_jira_sections = [section for section in REQUIRED_JIRA_SECTIONS if section not in jira_text]
         checks.append(check("JIRA.SECTIONS", not missing_jira_sections, {"missing": missing_jira_sections}, "four required sections present", [str(jira.resolve())]))
         missing_jira_frs = sorted(set(frs) - set(FR_RE.findall(jira_text)))
@@ -144,6 +156,21 @@ def validate(prd: Path, profile: str, producer_mode: str, prototype: Path | None
             quality_defects.append("Jira Description is incomplete")
     else:
         checks.append(check("JIRA.PRESENT", False, str(jira or ""), "Jira Description exists", [str(prd.resolve())]))
+
+    projection_report = None
+    if projection_contract:
+        if not jira or not jira.exists():
+            projection_report = {"status": "BLOCKED", "reason": "Jira Description is required for projection validation."}
+        else:
+            try:
+                contract = projection_contract_data or json.loads(projection_contract.read_text(encoding="utf-8"))
+                projection_report = validate_projection(contract, {"prd": prd.resolve(), "jiraDescription": jira.resolve(), **({"overview": overview.resolve()} if overview and overview.exists() else {}), **({"prototype": prototype.resolve()} if prototype and prototype.exists() else {})})
+            except Exception as exc:
+                projection_report = {"status": "BLOCKED", "reason": str(exc)}
+        projection_ok = projection_report.get("status") == "PASS"
+        checks.append(check("JIRA.PROJECTION_CONTRACT", projection_ok, projection_report.get("status"), "PASS", [str(projection_contract.resolve())]))
+        if not projection_ok:
+            quality_defects.append("Jira projection contract is blocked")
 
     if prd_producer_mode == "deterministic" or prd_producer_mode == "unknown":
         quality_defects.append("PRD producer is not proven semantic/provided and is baseline-only")
@@ -188,6 +215,7 @@ def validate(prd: Path, profile: str, producer_mode: str, prototype: Path | None
         "qualityDefects": quality_defects,
         "blockingCount": len(structural_failed),
         "artifactHashes": artifact_hashes,
+        "projectionReport": projection_report,
         "checkedAt": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -203,9 +231,10 @@ def main() -> int:
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--overview", type=Path)
     parser.add_argument("--jira", type=Path)
+    parser.add_argument("--projection-contract", type=Path, help="Optional Jira Projection Contract to enforce identity/title/status projection gates.")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    result = validate(args.prd, args.artifact_profile, args.producer_mode, args.prototype, args.manifest, args.overview, args.jira, args.prd_producer_mode, args.runtime)
+    result = validate(args.prd, args.artifact_profile, args.producer_mode, args.prototype, args.manifest, args.overview, args.jira, args.prd_producer_mode, args.runtime, args.projection_contract)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": result["status"], "qualityLevel": result["qualityLevel"], "productionCandidate": result["productionCandidate"], "defects": len(result["qualityDefects"]), "out": str(args.out)}, ensure_ascii=False))

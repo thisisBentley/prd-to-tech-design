@@ -10,6 +10,8 @@ from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
+
+from prototype_state_model import state_id as normalize_state_id, state_ids as normalize_state_ids
 from urllib.parse import urlparse
 
 from validate_json_schemas import load as schema_load, validate as schema_validate
@@ -500,7 +502,7 @@ def build_contract(
             if not merged["runtimeScenarioIds"]:
                 finding("MISSING_RUNTIME_SCENARIO", f"Event {event_id} has no runtime scenario.", [str(manifest_path), str(model_path)], ui_id, event_id)
         render_states = []
-        state_names = [str(item) for item in manifest_element.get("states", []) if str(item).strip()]
+        state_names = normalize_state_ids(manifest_element.get("states", []))
         overlay_states = [str(item) for item in overlay_element.get("renderStates", []) if str(item).strip()]
         state_names = list(dict.fromkeys([*state_names, *overlay_states]))
         indicator_kinds = {item.get("kind") for item in model.get("stateIndicators", [])}

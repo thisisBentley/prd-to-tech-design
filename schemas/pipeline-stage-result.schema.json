@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pipeline Stage Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "stageId", "status", "returnCode", "command", "outputs", "errors", "startedAt", "finishedAt", "durationSeconds"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "stageId": {"type": "string", "pattern": "^[A-Z][A-Z0-9_.-]+$"},
+    "status": {"enum": ["PASS", "BLOCKED", "FAILED", "PARTIAL", "SKIPPED"]},
+    "returnCode": {"type": "integer"},
+    "command": {"type": "array", "items": {"type": "string"}},
+    "outputs": {"type": "array", "items": {"type": "string"}},
+    "errors": {"type": "array", "items": {"type": "string"}},
+    "startedAt": {"type": "string", "format": "date-time"},
+    "finishedAt": {"type": "string", "format": "date-time"},
+    "durationSeconds": {"type": "number", "minimum": 0},
+    "result": {}
+  }
+}

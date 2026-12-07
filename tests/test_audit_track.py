@@ -8,8 +8,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools")
-DATA = ROOT / ("references" if ROOT.name == "ai-native-delivery" else "")
+SCRIPTS = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools")
+DATA = ROOT / ("references" if (ROOT / "references").exists() else "")
 POLICY_LOCK = SCRIPTS / "build_policy_lock.py"
 BUILD_AUDIT = SCRIPTS / "build_audit_plan.py"
 VALIDATE_AUDIT = SCRIPTS / "validate_audit_results.py"

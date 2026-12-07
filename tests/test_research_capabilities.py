@@ -1,6 +1,6 @@
 import importlib.util, json, os, subprocess, sys, tempfile, unittest
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]; SCRIPTS='scripts' if ROOT.name=='ai-native-delivery' else 'tools'; TOOL=ROOT/SCRIPTS/'detect_research_capabilities.py'
+ROOT=Path(__file__).resolve().parents[1]; SCRIPTS='scripts' if (ROOT / 'scripts').exists() else 'tools'; TOOL=ROOT/SCRIPTS/'detect_research_capabilities.py'
 class ResearchCapabilityTests(unittest.TestCase):
     def test_jira_token_file_alias_is_supported(self):
         spec=importlib.util.spec_from_file_location('research_capabilities',TOOL)

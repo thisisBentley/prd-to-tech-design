@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools")
+SCRIPTS = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools")
 BUNDLE_AUDIT = SCRIPTS / "run_delivery_audit_stage.py"
 LOCK = SCRIPTS / "build_policy_lock.py"
 FAKE_WORKER = ROOT / "tests" / "fixtures" / "audit" / "fake_audit_worker.py"

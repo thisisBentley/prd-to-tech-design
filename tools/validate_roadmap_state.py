@@ -17,10 +17,14 @@ def main() -> int:
     parser.add_argument("--version-manifest", type=Path, required=True)
     parser.add_argument("--dataset-status", type=Path, required=True)
     parser.add_argument("--expected-milestone", required=True)
+    parser.add_argument("--expected-dataset-milestone")
+    parser.add_argument("--expected-milestone-status")
+    parser.add_argument("--expected-milestone-slice")
+    parser.add_argument("--expected-run-id")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     snapshot = load(args.snapshot.resolve())
-    rebuilt = build_state(args.roadmap, args.changelog, args.version_manifest, args.dataset_status, args.expected_milestone)
+    rebuilt = build_state(args.roadmap, args.changelog, args.version_manifest, args.dataset_status, args.expected_milestone, args.expected_dataset_milestone, args.expected_milestone_status, args.expected_milestone_slice, args.expected_run_id)
     errors = validate_state(snapshot, rebuilt)
     result = {"schemaVersion": 1, "status": "PASS" if not errors else "FAIL", "errors": errors, "canonical": rebuilt["canonical"]}
     if args.out:

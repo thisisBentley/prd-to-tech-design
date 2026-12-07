@@ -31,8 +31,9 @@ Line numbers and natural-language source references are supplementary evidence, 
 - All seven gates exist and pass, or are explicitly not applicable.
 - Every Gate Result shares one `reviewRunId`.
 - Gate `objectHashes` match the candidate seal and current bytes.
-- Final-seal artifact hashes match current bytes.
+- Final-seal content artifact hashes match current bytes.
 - Final-seal gate results match the Gate Result files.
+- `Gates.md` and `Workflow.md` match both the projection manifest and the Gate Result tables; the Final Seal binds them with `gateProjectionHashes`.
 - Any hash-stability observation inside a gate equals that gate's `objectHashes`.
 - Independent execution and unchanged-artifact flags are both true.
 - When `.delivery/findings.json` exists, its Ledger is schema-valid, bound to the current workflow/revision, and has no unresolved or open blocking finding.

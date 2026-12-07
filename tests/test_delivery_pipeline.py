@@ -10,9 +10,12 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = "scripts" if ROOT.name == "ai-native-delivery" else "tools"
+SCRIPTS = "scripts" if (ROOT / "scripts").exists() else "tools"
 PIPELINE = ROOT / SCRIPTS / "delivery_pipeline.py"
 REDERIVE = ROOT / SCRIPTS / "rederive_delivery_evidence.py"
+sys.path.insert(0, str(ROOT / SCRIPTS))
+from compile_rule_pack import compile_pack
+from run_capability_repair_cycle import run_cycle
 
 
 class DeliveryPipelineTests(unittest.TestCase):
@@ -66,6 +69,8 @@ class DeliveryPipelineTests(unittest.TestCase):
         self.assertNotIn("COMPLETE.EVIDENCE_FILES", failed)
         self.assertNotIn("COMPLETE.SEMANTIC_REVIEW", failed)
         report = json.loads((root / ".agents" / "quality" / "delivery-pipeline-report.json").read_text())
+        self.assertEqual(report.get("evidenceStatus"), "RECORDED")
+        self.assertTrue((root / ".agents" / "evidence" / "runs" / report["evidenceRunId"]).is_dir())
         self.assertIn(report.get("deliveryControlPlaneStatus"), {"PASS", "SKIPPED"})
         if report.get("deliveryControlPlaneStatus") == "PASS":
             control_plane = json.loads(Path(report["deliveryControlPlane"]).read_text())
@@ -92,6 +97,13 @@ class DeliveryPipelineTests(unittest.TestCase):
         self.assertGreaterEqual(procedure["metrics"]["toolRoutes"], 1)
         package = json.loads((root / ".agents" / "quality" / "package-evidence.json").read_text())
         self.assertEqual(package["revision"], result["finalRevision"])
+        context_path = root / ".agents" / "run-context.json"
+        self.assertTrue(context_path.is_file())
+        context = json.loads(context_path.read_text())
+        self.assertEqual(context["workflowId"], "WF-PIPELINE")
+        self.assertEqual(context["revision"], result["finalRevision"])
+        self.assertEqual(Path(package["runContextPath"]).resolve(), context_path.resolve())
+        self.assertEqual(package["runContextSha256"], hashlib.sha256(context_path.read_bytes()).hexdigest())
         self.assertEqual(package["costRevisionLedgerPath"], str(cost_ledger_path))
         self.assertEqual(package["costRevisionLedgerSha256"], hashlib.sha256(cost_ledger_path.read_bytes()).hexdigest())
         self.assertEqual(package["deliveryOperatingProcedurePath"], str(procedure_path))
@@ -219,6 +231,91 @@ class DeliveryPipelineTests(unittest.TestCase):
             self.assertEqual(cost_ledger["metrics"]["revisionCount"], 2)
             self.assertEqual(cost_ledger["metrics"]["repairRounds"], 1)
             self.assertTrue(any(item["revision"] == "r2" for item in cost_ledger["revisions"]))
+
+    def test_pipeline_gate_binds_capability_repair_cycle_report(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            root = base / "run"
+            requirement = self.requirement(base)
+            policy_path = ROOT / "core" / "gate-policy-current.json"
+            if not policy_path.exists():
+                policy_path = ROOT / "references" / "gate-policy-current.json"
+            pack = compile_pack(
+                policy_path,
+                ROOT / "config" / "audit-crosswalk" / "delivery-toolbox-v2.json",
+                ROOT / "config" / "ui-capability-pack" / "pack.json",
+            )
+            evidence_dir = base / "capability-evidence"
+            evidence_dir.mkdir()
+            pack_path = evidence_dir / "rule-pack.json"
+            pack_path.write_text(json.dumps(pack, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            artifact_root = evidence_dir / "artifacts"
+            artifact_root.mkdir()
+            check_path = evidence_dir / "capability-check.json"
+            check = {
+                "schemaVersion": 1,
+                "adapterId": "capability-adapter",
+                "adapterVersion": "1.0.0",
+                "rulePackId": pack["packId"],
+                "rulePackSha256": hashlib.sha256(pack_path.read_bytes()).hexdigest(),
+                "workflowId": "WF-PIPELINE",
+                "revision": "r1",
+                "status": "PASS",
+                "checks": [{
+                    "ruleId": "R0.ARTIFACT_SET",
+                    "status": "passed",
+                    "observed": "fixture pass",
+                    "expected": "fixture pass",
+                    "evidenceRefs": [str(check_path)],
+                    "findingId": None,
+                }],
+                "findings": [],
+                "metrics": {
+                    "selected": 1, "passed": 1, "failed": 0,
+                    "notExecutable": 0, "notApplicable": 0, "findings": 0,
+                },
+                "artifactRoot": str(artifact_root),
+                "checkedAt": "2026-11-30T00:00:00+00:00",
+            }
+            check_path.write_text(json.dumps(check, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            report = run_cycle(pack_path, check_path, artifact_root, base, None, None)
+            self.assertEqual(report["status"], "NO_REPAIR")
+            report_path = evidence_dir / "capability-repair-cycle.json"
+            report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+            result = self.run_pipeline(
+                root, requirement, "PRD_ONLY", "NOT_TRIGGERED", "NONE", 0,
+                "--capability-repair-mode", "gate",
+                "--capability-repair-cycle", report_path,
+            )
+            self.assertEqual(result["status"], "PACKAGE_READY")
+            self.assertEqual(result["capabilityRepairMode"], "gate")
+            self.assertEqual(result["capabilityRepairCycleStatus"], "NO_REPAIR")
+            self.assertEqual(result["capabilityRepairStatus"], "PASS")
+            self.assertTrue(result["capabilityRepairProductionEligible"])
+            bundle_cycle = root / "01-delivery" / ".delivery" / "capability-repair-cycle.json"
+            bundle_check = root / "01-delivery" / ".delivery" / "capability-repair-check.json"
+            self.assertTrue(bundle_cycle.is_file())
+            self.assertTrue(bundle_check.is_file())
+            cycle = json.loads(bundle_cycle.read_text())
+            self.assertEqual(cycle["checkResult"], "capability-repair-check.json")
+            package = json.loads((root / ".agents" / "quality" / "package-evidence.json").read_text())
+            self.assertEqual(package["capabilityRepairCycleMode"], "gate")
+            self.assertEqual(Path(package["capabilityRepairCyclePath"]).resolve(), bundle_cycle.resolve())
+            self.assertEqual(package["capabilityRepairCycleSha256"], hashlib.sha256(bundle_cycle.read_bytes()).hexdigest())
+            self.assertEqual(package["capabilityRepairStatus"], "PASS")
+            self.assertTrue(package["capabilityRepairProductionEligible"])
+
+    def test_pipeline_prototype_quality_gate_blocks_legacy_prototype(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "run"
+            requirement = self.requirement(Path(td))
+            result = self.run_pipeline(
+                root, requirement, "PRD_PLUS_PROTOTYPE", "TRIGGERED", "LOCAL", 1,
+                "--prototype-quality-mode", "gate",
+                "--semantic-decisions", Path(td) / "missing-semantic-decisions.json",
+            )
+            self.assertEqual(result["status"], "PROTOTYPE_QUALITY_BLOCKED")
 
     def test_pipeline_advisory_challenger_records_detected_scenarios(self):
         with tempfile.TemporaryDirectory() as td:
@@ -393,9 +490,36 @@ declarations = [{{"obligationId": item["obligationId"], "ruleId": item["ruleId"]
             self.assertEqual(result["status"], "PACKAGE_BLOCKED")
             self.assertFalse(result["readiness"]["designReady"])
             self.assertTrue(Path(result["readiness"]["readinessPath"]).exists())
+            self.assertTrue((root / "01-delivery" / ".delivery" / "candidate-seal.json").is_file())
+            gate_dir = root / "01-delivery" / ".delivery" / "gate-results" / "r1"
+            self.assertTrue((gate_dir / "summary.json").is_file())
+            self.assertTrue((root / "01-delivery" / ".delivery" / "gate-projections-manifest.json").is_file())
+            self.assertTrue((root / "01-delivery" / "Gates.md").is_file())
+            self.assertFalse((root / "01-delivery" / ".delivery" / "final-seal.json").exists())
             report = json.loads(Path(result["report"]).read_text())
             self.assertEqual(report["status"], "PACKAGE_BLOCKED")
             self.assertFalse(report["designReady"])
+            self.assertEqual(report["finalGateStatus"], "BLOCKED")
+            self.assertEqual(report["finalSealStatus"], "BLOCKED")
+
+    def test_prd_only_pipeline_binds_one_rule_pack_content_hash(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "run"
+            requirement = self.requirement(Path(td))
+            result = self.run_pipeline(root, requirement, "PRD_ONLY", "NOT_TRIGGERED", "NONE")
+            self.assertEqual(result["status"], "PACKAGE_READY")
+            pack = json.loads((root / "01-delivery" / ".delivery" / "rule-pack.json").read_text())
+            obligations = json.loads((root / "01-delivery" / ".delivery" / "generation-obligations.json").read_text())
+            declarations = json.loads((root / "01-delivery" / ".delivery" / "obligation-declarations.json").read_text())
+            self.assertEqual(obligations["rulePackContentSha256"], pack["contentSha256"])
+            self.assertEqual(declarations["rulePackContentSha256"], pack["contentSha256"])
+            self.assertEqual(result["rulePackContentSha256"], pack["contentSha256"])
+            self.assertEqual(result["rulePackSha256"], __import__("hashlib").sha256((root / "01-delivery" / ".delivery" / "rule-pack.json").read_bytes()).hexdigest())
+            self.assertEqual(result["agentEnforcementMode"], "advisory")
+            self.assertIn(result["agentEnforcementStatus"], {"PASS", "PARTIAL", "FAIL"})
+            enforcement = json.loads((root / ".agents" / "quality" / "agent-enforcement.json").read_text())
+            self.assertEqual(Path(result["agentEnforcement"]).resolve(), (root / ".agents" / "quality" / "agent-enforcement.json").resolve())
+            self.assertEqual(enforcement["status"], result["agentEnforcementStatus"])
 
     def test_prd_only_pipeline_builds_all_non_ui_artifacts(self):
         with tempfile.TemporaryDirectory() as td:
@@ -419,6 +543,14 @@ declarations = [{{"obligationId": item["obligationId"], "ruleId": item["ruleId"]
             self.assertEqual(query_result["status"], "COMPLETE")
             package = json.loads((root / ".agents" / "quality" / "package-evidence.json").read_text())
             self.assertIn("researchQueryResult", package)
+
+    def test_pipeline_spec_governance_gate_requires_source_lock(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "run"
+            requirement = self.requirement(Path(td))
+            result = self.run_pipeline(root, requirement, "PRD_ONLY", "NOT_TRIGGERED", "NONE", 1, "--spec-governance-mode", "gate")
+            self.assertEqual(result["status"], "POLICY_LOCK_BLOCKED")
+            self.assertEqual(result["policy"]["result"]["errors"], ["SPEC_SOURCE_LOCK_REQUIRED"])
 
     def test_external_production_artifacts_are_validated_and_packaged(self):
         prd_markdown = """# PRD_DELIVERY
@@ -467,6 +599,7 @@ if manifest.get("role") in {"prd-producer","prd-repair-agent"}:
 ''', encoding="utf-8")
             source = base / "external"
             source.mkdir()
+            (source / "PRD_DELIVERY.md").write_text(prd_markdown, encoding="utf-8")
             prd_hash = hashlib.sha256(prd_markdown.encode()).hexdigest()
             prototype_text = '<!doctype html><html><body><section data-ai-id="result-panel" data-ai-fr="FR-001" data-ai-ac="AC-001" data-ai-state="default" data-ai-permission-edge="P-1"><h1>Result</h1><button>Retry</button></section></body></html>\n'
             (source / "Prototype.html").write_text(prototype_text, encoding="utf-8")
@@ -479,6 +612,7 @@ if manifest.get("role") in {"prd-producer","prd-repair-agent"}:
                 "schemaVersion": 2, "status": "PASS", "executionMode": "real-browser",
                 "runtimeEvidenceLevel": "REAL_BROWSER", "prototypePath": str(source / "Prototype.html"),
                 "prototypeHash": hashlib.sha256(prototype_text.encode()).hexdigest(),
+                "workflowId": "WF-PIPELINE", "prototypeRevision": "r1", "runRoot": str(root),
                 "consoleErrors": [], "pageErrors": [], "requestFailures": [], "checks": [],
                 "checkedAt": "2026-11-10T00:00:00Z",
             }), encoding="utf-8")
@@ -494,6 +628,7 @@ if manifest.get("role") in {"prd-producer","prd-repair-agent"}:
             self.assertEqual(result["status"], "PACKAGE_READY")
             self.assertEqual(result["prdProducerMode"], "semantic")
             self.assertEqual(result["downstreamProducerMode"], "provided")
+            self.assertEqual((root / "01-delivery" / "PRD_DELIVERY.md").read_text(encoding="utf-8"), prd_markdown)
             if result["artifactQualityLevel"] != "PRODUCTION_CANDIDATE":
                 self.fail((Path(result["artifactQuality"]).read_text() if Path(result["artifactQuality"]).exists() else "missing quality"))
             self.assertEqual(result["artifactQualityLevel"], "PRODUCTION_CANDIDATE")
@@ -513,6 +648,26 @@ if manifest.get("role") in {"prd-producer","prd-repair-agent"}:
             semantic = json.loads(Path(result["semanticReview"]).read_text())
             self.assertEqual(semantic["verdict"], "ACCEPTED")
             self.assertTrue(any(check["checkId"] == "SEMANTIC.COVERAGE" for check in semantic["checks"]))
+
+    def test_rebind_supplied_artifacts_updates_manifest_and_overview(self):
+        from delivery_pipeline import rebind_supplied_artifacts
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            prd = root / "PRD_DELIVERY.md"
+            prd.write_text("# PRD\n", encoding="utf-8")
+            manifest = root / "prototype-manifest.json"
+            manifest.write_text(json.dumps({"schemaVersion": 1, "prototypeRevision": "r44", "elements": []}), encoding="utf-8")
+            overview = root / "Overview.html"
+            overview.write_text('<html><head><meta name="source-prd-sha256" content="old"><meta name="pair-revision" content="r44"></head></html>', encoding="utf-8")
+            prototype = root / "Prototype.html"
+            prototype.write_text('<html><head><meta name="prototype-skill-path" content="/Users/demo/.codex/skills/zy-prototype/SKILL.md"></head></html>', encoding="utf-8")
+            rebind_supplied_artifacts(overview, manifest, prd, "r1", prototype)
+            self.assertEqual(json.loads(manifest.read_text())["prototypeRevision"], "r1")
+            self.assertNotIn("/Users/demo", prototype.read_text())
+            self.assertEqual(json.loads(manifest.read_text())["prototypeHash"], hashlib.sha256(prototype.read_bytes()).hexdigest())
+            text = overview.read_text()
+            self.assertIn(f'name="source-prd-sha256" content="{hashlib.sha256(prd.read_bytes()).hexdigest()}"', text)
+            self.assertIn('name="pair-revision" content="r1"', text)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "adapters": [
+    {
+      "adapterId": "gitlab-prd-tool",
+      "displayName": "GitLab PRD Tool V2.3.0",
+      "toolVersion": "V2.3.0",
+      "enabled": false,
+      "command": [],
+      "workingDirectory": null,
+      "timeoutSeconds": 300,
+      "status": "UNCONFIGURED",
+      "notes": "Bind the actual read-only GitLab/G1 command here before claiming external parity.",
+      "profilePath": "../external-skills/gitlab-prd-tool-parity.profile.json"
+    },
+    {
+      "adapterId": "local-fixture-check",
+      "displayName": "Local Fixture External Check",
+      "toolVersion": "fixture-v1",
+      "enabled": true,
+      "command": [
+        "python3",
+        "-B",
+        "-c",
+        "import json; print(json.dumps({\"status\":\"PASS\"}))"
+      ],
+      "workingDirectory": null,
+      "timeoutSeconds": 30,
+      "status": "CONFIGURED",
+      "notes": "Deterministic local adapter for contract tests only; not an external organization gate."
+    },
+    {
+      "adapterId": "local-fixture-parity",
+      "displayName": "Local Parity Fixture",
+      "toolVersion": "V2.3.0",
+      "toolCommit": "0000000",
+      "enabled": true,
+      "command": [
+        "python3",
+        "-B",
+        "{repoRoot}/examples/external-parity/fixture_adapter.py",
+        "{case}"
+      ],
+      "workingDirectory": null,
+      "timeoutSeconds": 30,
+      "status": "CONFIGURED",
+      "notes": "Deterministic parity fixture only; never external or production evidence.",
+      "profilePath": "../examples/external-parity/local-fixture.profile.json"
+    }
+  ]
+}

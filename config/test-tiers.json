@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "tiers": [
+    {
+      "tierId": "fast",
+      "description": "Contract-light fast feedback for control-plane changes.",
+      "mode": "modules",
+      "modules": [
+        "tests.test_status_registry",
+        "tests.test_run_context"
+      ]
+    },
+    {
+      "tierId": "contract",
+      "description": "Schema and cross-tool contract regression.",
+      "mode": "modules",
+      "modules": [
+        "tests.test_status_registry",
+        "tests.test_run_context",
+        "tests.test_capability_repair_cycle",
+        "tests.test_case_family",
+        "tests.test_case_family_tasks",
+        "tests.test_gate_results_builder"
+      ]
+    },
+    {
+      "tierId": "pipeline",
+      "description": "Delivery, Audit and Case Family regression.",
+      "mode": "modules",
+      "modules": [
+        "tests.test_delivery_pipeline",
+        "tests.test_audit_repair_cycle",
+        "tests.test_capability_repair_cycle",
+        "tests.test_run_context",
+        "tests.test_case_family_tasks",
+        "tests.test_gate_results_builder",
+        "tests.test_artifact_sync_loop",
+        "tests.test_runtime_verifier"
+      ]
+    },
+    {
+      "tierId": "release",
+      "description": "Complete release regression.",
+      "mode": "discover",
+      "modules": []
+    }
+  ]
+}

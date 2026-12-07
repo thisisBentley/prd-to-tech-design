@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "extensionId": "PEXT-CAPABILITY",
+  "domain": "CAPABILITY",
+  "status": "PASS",
+  "productionEligible": false,
+  "sourceRefs": [".agents/quality/capability-repair-validation.json"],
+  "data": {"capabilityRepairStatus": "PASS"},
+  "createdAt": "2026-12-01T00:00:00+08:00"
+}

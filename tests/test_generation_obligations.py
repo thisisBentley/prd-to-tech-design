@@ -6,10 +6,13 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools")
+SCRIPTS = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools")
 LOCK = SCRIPTS / "build_policy_lock.py"
 OBLIGATIONS = SCRIPTS / "build_generation_obligations.py"
+COMPILE_RULE_PACK = SCRIPTS / "compile_rule_pack.py"
 FACTORY = SCRIPTS / "agent_task_factory.py"
+sys.path.insert(0, str(SCRIPTS))
+from final_gatekeeper import rule_pack_generation_binding
 
 
 class GenerationObligationTests(unittest.TestCase):
@@ -38,6 +41,23 @@ class GenerationObligationTests(unittest.TestCase):
             self.assertTrue(any(item["ruleId"] == "U1.MANIFEST_BINDING" and item["ownerRole"] == "prototype-producer" for item in data["obligations"]))
             self.assertEqual(data["policyLockSha256"], __import__("hashlib").sha256(lock.read_bytes()).hexdigest())
 
+    def test_rule_pack_binding_is_frozen_and_mismatch_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            lock = self.lock(root)
+            rule_pack = root / "rule-pack.json"
+            self.run_tool(COMPILE_RULE_PACK, "--out", rule_pack)
+            out = root / "obligations.json"
+            result = self.run_tool(OBLIGATIONS, "--policy-lock", lock, "--rule-pack", rule_pack, "--workflow-id", "WF-1", "--out", out)
+            self.assertEqual(result["source"], "RULE_PACK")
+            data = json.loads(out.read_text())
+            pack = json.loads(rule_pack.read_text())
+            self.assertEqual(data["rulePackContentSha256"], pack["contentSha256"])
+            self.assertEqual(data["rulePackFileSha256"], __import__("hashlib").sha256(rule_pack.read_bytes()).hexdigest())
+            self.assertTrue(all(item["executionKind"] in {"DETERMINISTIC", "SEMANTIC_REVIEW_REQUIRED", "LICENSE_BLOCKED"} for item in data["obligations"]))
+            self.assertTrue(any(item["executionKind"] == "SEMANTIC_REVIEW_REQUIRED" for item in data["obligations"]))
+            self.assertTrue(any(item["executionKind"] == "DETERMINISTIC" for item in data["obligations"]))
+
     def test_prd_only_excludes_prototype_obligations(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -46,6 +66,25 @@ class GenerationObligationTests(unittest.TestCase):
             self.run_tool(OBLIGATIONS, "--policy-lock", lock, "--workflow-id", "WF-1", "--out", out)
             data = json.loads(out.read_text())
             self.assertFalse(any(item["ruleId"].startswith(("U1.", "U2.")) for item in data["obligations"]))
+
+    def test_final_gate_rejects_rule_pack_drift_after_obligations(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            delivery = root / "01-delivery"
+            dd = delivery / ".delivery"
+            dd.mkdir(parents=True)
+            lock = self.lock(root)
+            rule_pack = dd / "rule-pack.json"
+            obligations = dd / "generation-obligations.json"
+            self.run_tool(COMPILE_RULE_PACK, "--out", rule_pack)
+            self.run_tool(OBLIGATIONS, "--policy-lock", lock, "--rule-pack", rule_pack, "--workflow-id", "WF-1", "--out", obligations)
+            self.assertEqual(rule_pack_generation_binding(delivery)["status"], "passed")
+            data = json.loads(rule_pack.read_text())
+            data["version"] = "tampered"
+            rule_pack.write_text(json.dumps(data), encoding="utf-8")
+            binding = rule_pack_generation_binding(delivery)
+            self.assertEqual(binding["status"], "failed")
+            self.assertTrue(any("rulePackFileSha256" in item for item in binding["observed"]["errors"]))
 
     def test_agent_task_freezes_policy_and_obligation_inputs(self):
         with tempfile.TemporaryDirectory() as td:
@@ -72,6 +111,9 @@ class GenerationObligationTests(unittest.TestCase):
             self.assertIn(".agents/policy/policy-lock.json", paths)
             self.assertIn(".agents/policy/generation-obligations.json", paths)
             self.assertTrue(any("Generation obligations" in item for item in task["constraints"]))
+            self.assertTrue(task.get("authorityCharterPath"))
+            self.assertEqual(task.get("authorityCharterSha256"), __import__("hashlib").sha256((ROOT / "config" / "agent-authority-charter.json").read_bytes()).hexdigest())
+            self.assertTrue(any(item["path"].endswith("config/agent-authority-charter.json") for item in task["inputs"]))
 
 
 if __name__ == "__main__":

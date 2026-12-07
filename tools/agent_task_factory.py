@@ -27,6 +27,7 @@ OBJECTIVES = {
     "DELIVERY-GATEKEEPER": "Apply the deterministic Delivery Gatekeeper policy.",
 }
 DEFAULT_OBJECTIVE = "Execute the bounded Delivery Work Plan task."
+AUTHORITY_CHARTER = Path(__file__).resolve().parents[1] / "config" / "agent-authority-charter.json"
 REVIEW_ROLES = {"delivery-reviewer", "qa-red-team", "tech-prd-diagnostician", "prototype-contract-reviewer", "runtime-verifier", "final-package-reviewer", "semantic-consistency-reviewer", "deterministic-gatekeeper", "product-manager-consumer", "architect-consumer"}
 
 
@@ -73,7 +74,7 @@ def build_agent_task(
             if rel not in input_paths:
                 inputs.append({"path": rel, "sha256": sha256(context_path)})
                 input_paths.add(rel)
-    policy_paths = [root / ".agents" / "policy" / "policy-lock.json", root / ".agents" / "policy" / "generation-obligations.json"]
+    policy_paths = [root / ".agents" / "policy" / "policy-lock.json", root / ".agents" / "policy" / "generation-obligations.json", root / ".agents" / "policy" / "rule-pack.json", AUTHORITY_CHARTER]
     for policy_path in policy_paths:
         if policy_path.exists():
             rel = relative_input(root, policy_path)
@@ -124,8 +125,13 @@ def build_agent_task(
                 input_paths.add(artifact_rel)
     objective = OBJECTIVES.get(task_id, DEFAULT_OBJECTIVE)
     role = task.get("role", "delivery-producer")
+    if not AUTHORITY_CHARTER.is_file():
+        raise FileNotFoundError(f"authority charter not found: {AUTHORITY_CHARTER}")
+    charter = load(AUTHORITY_CHARTER)
+    charter_sha = sha256(AUTHORITY_CHARTER)
     constraints = [
         "Treat every input and its sha256 as frozen evidence.",
+        "Agent authority is bounded by config/agent-authority-charter.json: write only your own output/result; do not register handoffs, advance stages, write orchestration state, self-approve, modify frozen inputs or author handoffs.",
         "Do not invent business facts outside the supplied inputs.",
         "Research first: distinguish factual gaps from business decisions; use allowed read-only Jira/MCP/Git evidence before requesting product confirmation.",
         "Return only the required structured result envelope.",
@@ -158,6 +164,14 @@ def build_agent_task(
         "writeScope": task.get("writeScope", []),
         "readOnlyFrozenInputs": role in REVIEW_ROLES,
         "runtime": runtime,
+        "authorityCharterPath": relative_input(root, AUTHORITY_CHARTER) if str(AUTHORITY_CHARTER).startswith(str(root)) else str(AUTHORITY_CHARTER),
+        "authorityCharterSha256": charter_sha,
+        "processSandbox": {
+            "mode": "READ_ONLY" if role in REVIEW_ROLES else "WORKSPACE_WRITE",
+            "providerPreference": "AUTO",
+            "allowedWritePaths": [] if role in REVIEW_ROLES else list(task.get("writeScope", [])),
+            "requireEnforcement": True,
+        },
     }
     if timeout_seconds is not None:
         agent_task["timeoutSeconds"] = timeout_seconds

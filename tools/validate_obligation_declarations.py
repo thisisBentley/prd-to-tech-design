@@ -26,6 +26,11 @@ def validate_declarations(obligations_doc: dict[str, Any], declarations_doc: dic
         by_id[obligation_id] = declaration
     if declarations_doc.get("policyLockSha256") != obligations_doc.get("policyLockSha256"):
         errors.append("declaration policyLockSha256 does not match generation obligations")
+    if obligations_doc.get("rulePackSource") == "RULE_PACK":
+        if not obligations_doc.get("rulePackContentSha256"):
+            errors.append("generation obligations lack rulePackContentSha256")
+        elif declarations_doc.get("rulePackContentSha256") != obligations_doc.get("rulePackContentSha256"):
+            errors.append("declaration rulePackContentSha256 does not match generation obligations")
     if declarations_doc.get("workflowId") != obligations_doc.get("workflowId"):
         errors.append("declaration workflowId does not match generation obligations")
     if declarations_doc.get("targetRevision") != obligations_doc.get("targetRevision"):

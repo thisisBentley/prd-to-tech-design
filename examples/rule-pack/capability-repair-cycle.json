@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "cycleId": "CRC-0123456789ab",
+  "status": "AUTO_REPAIRED",
+  "rulePackSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "checkResult": "/workspace/checks/capability-check.json",
+  "checkResultSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "repairPlan": {
+    "status": "PLANNED",
+    "summary": {
+      "AUTO_FIX": 1,
+      "ASK_HUMAN": 0,
+      "ESCALATE": 0
+    }
+  },
+  "findingsBefore": [
+    {
+      "findingId": "CAP-0123456789ab",
+      "ruleId": "R0.ARTIFACT_SET",
+      "severity": "BLOCKING",
+      "status": "OPEN"
+    }
+  ],
+  "findingsAfter": [],
+  "rounds": [
+    {
+      "roundId": "round-1",
+      "autoFixFindingIds": [
+        "CAP-0123456789ab"
+      ],
+      "beforeHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "afterHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "changedArtifacts": [
+        ".delivery/candidate-seal.json"
+      ],
+      "workerStatus": "PASS",
+      "checkStatus": "PASS",
+      "verifyStatus": "PASS",
+      "closedFindingIds": [
+        "CAP-0123456789ab"
+      ],
+      "openFindingIds": [],
+      "errors": []
+    }
+  ],
+  "evidenceEventIds": [
+    "evt-000010",
+    "evt-000011"
+  ],
+  "checkedAt": "2026-11-30T00:00:00+00:00",
+  "rulePackContentSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+}

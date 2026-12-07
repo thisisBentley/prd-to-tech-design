@@ -20,6 +20,20 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def selector_matches(selector: str, html: str) -> bool:
+    selector = selector.strip()
+    if not selector:
+        return False
+    match = re.fullmatch(r"\[data-ai-id=['\"]?([^'\"\]]+)['\"]?\]", selector)
+    if match:
+        return bool(re.search(r"\bdata-ai-id\s*=\s*[\"']" + re.escape(match.group(1)) + r"[\"']", html, re.I))
+    if selector.startswith("#"):
+        return bool(re.search(r"\bid\s*=\s*[\"']" + re.escape(selector[1:]) + r"[\"']", html, re.I))
+    if selector.startswith("."):
+        return bool(re.search(r"\bclass\s*=\s*[\"'][^\"']*\b" + re.escape(selector[1:]) + r"\b", html, re.I))
+    return selector in html
+
+
 def attr(tag: str, name: str) -> list[str]:
     pattern = r"\b" + re.escape(name) + r"\s*=\s*[\"']([^\"']*)[\"']"
     match = re.search(pattern, tag, re.I)
@@ -55,24 +69,49 @@ def validate(prototype: Path, manifest_path: Path, prd: Path | None = None) -> d
     html = prototype.read_text(encoding="utf-8", errors="replace")
     tags = {match.group(1): match.group(0) for match in TAG_RE.finditer(html)}
     manifest_ids = {item.get("uiElementId") for item in elements if item.get("uiElementId")}
-    check("BINDING.DATA_AI_IDS", bool(tags), sorted(tags), "Prototype contains data-ai-id attributes")
-    check("BINDING.MANIFEST_HTML_IDS", manifest_ids == set(tags), {"manifestOnly": sorted(manifest_ids - set(tags)), "htmlOnly": sorted(set(tags) - manifest_ids)}, "Manifest UI IDs equal Prototype data-ai-id IDs")
+    product_mode = manifest.get("artifactRole") == "PRODUCT_PROTOTYPE" or any(item.get("bindingType") for item in elements)
+    if product_mode:
+        check("BINDING.PRODUCT_MODE", True, {"artifactRole": manifest.get("artifactRole")}, "Product prototype uses selector/bindingType bindings")
+        check("BINDING.DATA_AI_IDS", bool(tags), sorted(tags), "Prototype contains stable data-ai-id hooks")
+    else:
+        check("BINDING.DATA_AI_IDS", bool(tags), sorted(tags), "Prototype contains data-ai-id attributes")
+        check("BINDING.MANIFEST_HTML_IDS", manifest_ids == set(tags), {"manifestOnly": sorted(manifest_ids - set(tags)), "htmlOnly": sorted(set(tags) - manifest_ids)}, "Manifest UI IDs equal Prototype data-ai-id IDs")
+    ac_placeholders = re.findall(r"data-ai-id\s*=\s*[\"']binding-ac-[^\"']*[\"']", html, re.I)
+    marker_blocks = re.findall(r"assistant-log-binding-markers", html, re.I)
+    check("BINDING.NO_HIDDEN_AC_PLACEHOLDER", not ac_placeholders and not marker_blocks, {"acPlaceholders": len(ac_placeholders), "markerBlocks": len(marker_blocks)}, "No hidden AC placeholder or binding-marker block")
+    machine_paths = re.findall(r"/Users/|/home/|[A-Za-z]:\\", html)
+    check("BINDING.NO_MACHINE_PATH", not machine_paths, len(machine_paths), "No local machine path in the product prototype")
 
     binding_errors: list[dict[str, Any]] = []
-    for element in elements:
-        ui_id = element.get("uiElementId", "")
-        tag = tags.get(ui_id, "")
-        if not tag:
-            continue
-        html_fr = attr(tag, "data-ai-fr")
-        html_ac = attr(tag, "data-ai-ac")
-        expected_fr = element.get("frIds", [])
-        expected_ac = element.get("acIds", [])
-        if html_fr != expected_fr or html_ac != expected_ac:
-            binding_errors.append({"uiElementId": ui_id, "htmlFr": html_fr, "htmlAc": html_ac, "manifestFr": expected_fr, "manifestAc": expected_ac})
-        if not html_ac:
-            binding_errors.append({"uiElementId": ui_id, "error": "missing data-ai-ac"})
-    check("BINDING.HTML_FR_AC", not binding_errors, binding_errors, "Every Manifest element carries matching data-ai-fr/data-ai-ac in HTML")
+    if product_mode:
+        for element in elements:
+            ui_id = element.get("uiElementId", "")
+            binding_type = element.get("bindingType")
+            selector = str(element.get("selector") or "")
+            if binding_type in {"UI_VISIBLE", "UI_INTERACTION"}:
+                if not selector or not selector_matches(selector, html):
+                    binding_errors.append({"uiElementId": ui_id, "error": "selector does not resolve", "selector": selector})
+            if binding_type == "UI_INTERACTION":
+                for field in ("action", "expectedResult", "evidenceRef"):
+                    if not element.get(field):
+                        binding_errors.append({"uiElementId": ui_id, "error": f"missing {field}"})
+            if binding_type in {"DATA_EVIDENCE", "RUNTIME_EVIDENCE", "NON_APPLICABLE"} and not element.get("evidenceRef"):
+                binding_errors.append({"uiElementId": ui_id, "error": f"missing evidenceRef for {binding_type}"})
+    else:
+        for element in elements:
+            ui_id = element.get("uiElementId", "")
+            tag = tags.get(ui_id, "")
+            if not tag:
+                continue
+            html_fr = attr(tag, "data-ai-fr")
+            html_ac = attr(tag, "data-ai-ac")
+            expected_fr = element.get("frIds", [])
+            expected_ac = element.get("acIds", [])
+            if html_fr != expected_fr or html_ac != expected_ac:
+                binding_errors.append({"uiElementId": ui_id, "htmlFr": html_fr, "htmlAc": html_ac, "manifestFr": expected_fr, "manifestAc": expected_ac})
+            if not html_ac:
+                binding_errors.append({"uiElementId": ui_id, "error": "missing data-ai-ac"})
+    check("BINDING.HTML_FR_AC", not binding_errors, binding_errors, "Every binding resolves to real target behavior")
 
     missing_states = [item.get("uiElementId") for item in elements if not item.get("states")]
     check("BINDING.STATES", not missing_states, missing_states, "Every UI element declares meaningful states")

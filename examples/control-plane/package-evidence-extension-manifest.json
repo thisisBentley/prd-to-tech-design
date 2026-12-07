@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "status": "PASS",
+  "extensions": [
+    {
+      "extensionId": "PEXT-CAPABILITY",
+      "domain": "CAPABILITY",
+      "path": ".agents/quality/package-evidence-extensions/capability.json",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "status": "PASS",
+      "productionEligible": false
+    }
+  ],
+  "createdAt": "2026-12-01T00:00:00+08:00"
+}

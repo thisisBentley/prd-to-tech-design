@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "lockId": "SPEC-0123456789AB",
+  "sourceId": "bot-prd-specs-gitlab",
+  "sourceState": "COMMITTED_CLEAN",
+  "verificationStatus": "VERIFIED_PINNED",
+  "status": "VERIFIED",
+  "repository": {
+    "root": "/workspace/bot-prd-specs",
+    "resolvedRoot": "/workspace/bot-prd-specs",
+    "gitRoot": "/workspace/bot-prd-specs",
+    "branch": "master",
+    "head": "2f8c8d171486e79dbf8be4b78910f64819b87194",
+    "headSubject": "docs: update prototype specification",
+    "remote": "ssh://git@example.invalid/pd-assets/bot-prd-specs.git",
+    "worktreeDirty": false
+  },
+  "scope": {
+    "root": "/workspace/bot-prd-specs/AI_Native_PRD_V2.0",
+    "resolvedRoot": "/workspace/bot-prd-specs/AI_Native_PRD_V2.0",
+    "requiredFiles": ["GENERIC_PRD_PROTOTYPE_SKILLS.md"],
+    "dirty": false,
+    "dirtyFiles": []
+  },
+  "files": [
+    {
+      "path": "GENERIC_PRD_PROTOTYPE_SKILLS.md",
+      "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "sizeBytes": 12345
+    }
+  ],
+  "remoteVerification": {
+    "status": "NOT_CHECKED",
+    "method": "EXPECTED_COMMIT",
+    "expectedCommitStatus": "MATCH",
+    "expectedCommit": "2f8c8d171486e79dbf8be4b78910f64819b87194",
+    "remote": null,
+    "ref": null,
+    "observedCommit": "2f8c8d171486e79dbf8be4b78910f64819b87194",
+    "checkedAt": "2026-11-27T00:00:00+00:00",
+    "reason": null
+  },
+  "lockedAt": "2026-11-27T00:00:00+00:00",
+  "lockedBy": "delivery-orchestrator"
+}

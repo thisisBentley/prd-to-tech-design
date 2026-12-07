@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "policyId": "spec-governance-current",
+  "version": "1.0.0",
+  "production": {
+    "allowedSourceStates": ["COMMITTED_CLEAN"],
+    "allowedVerificationStatuses": ["VERIFIED_PINNED", "VERIFIED_REMOTE"],
+    "canonicalUiProfiles": ["PRD_PLUS_PROTOTYPE", "EXISTING_PROTOTYPE_REVIEW"],
+    "allowHistoricalLegacyProfiles": true
+  },
+  "impact": {
+    "prototypeArtifacts": [
+      "PROTOTYPE",
+      "PROTOTYPE_MANIFEST",
+      "RUNTIME_EVIDENCE",
+      "UI_RESOURCE_RESOLUTION"
+    ],
+    "prototypeGates": ["R0", "U1", "U2", "QA", "Q1", "G1"],
+    "nonPrototypeArtifacts": ["PRD", "OVERVIEW", "JIRA_DESCRIPTION"],
+    "nonPrototypeGates": ["R0", "G1", "O1", "QA", "Q1"]
+  }
+}

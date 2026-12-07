@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = "scripts" if ROOT.name == "ai-native-delivery" else "tools"
+SCRIPTS = "scripts" if (ROOT / "scripts").exists() else "tools"
 ORCH = ROOT / SCRIPTS / "orchestrate.py"
 LOOP = ROOT / SCRIPTS / "delivery_loop.py"
 

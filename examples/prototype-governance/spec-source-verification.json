@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "status": "PASS",
+  "lockPath": "/workspace/locks/spec-source-lock.json",
+  "lockSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "sourceState": "COMMITTED_CLEAN",
+  "verificationStatus": "VERIFIED_PINNED",
+  "fileDrift": false,
+  "errors": [],
+  "observed": {
+    "head": "2f8c8d171486e79dbf8be4b78910f64819b87194",
+    "scopeDirty": false,
+    "dirtyFiles": [],
+    "missingFiles": [],
+    "changedFiles": []
+  },
+  "checkedAt": "2026-11-27T00:00:00+00:00"
+}

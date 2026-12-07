@@ -16,6 +16,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from prototype_state_model import normalize_state
+
 FR_RE = re.compile(r"\bFR-[0-9]{3}\b")
 AC_RE = re.compile(r"\bAC-[0-9]{3}\b")
 BR_RE = re.compile(r"\bBR-[0-9]{3}\b")
@@ -113,11 +115,22 @@ def build(prd_path: Path, prototype_path: Path | None, manifest_path: Path | Non
     permission_edges: list[dict[str, Any]] = []
     interaction_elements = []
     for manifest_element in manifest.get("elements", []):
-        for state in manifest_element.get("states", []):
-            states.setdefault(str(state), {
-                "stateId": str(state), "assumedBy": "PROTOTYPE", "reachableFrom": ["prototype-root"],
-                "preconditionDefined": state_precondition_defined(str(state), prd),
+        for raw_state in manifest_element.get("states", []):
+            state = normalize_state(raw_state)
+            if state["kind"] != "PAGE":
+                continue
+            state_id = state["stateId"]
+            declared_precondition = bool(state.get("precondition"))
+            source_state = state.get("sourceState") or "prototype-root"
+            states.setdefault(state_id, {
+                "stateId": state_id,
+                "assumedBy": "PROTOTYPE",
+                "stateKind": "PAGE",
+                "reachableFrom": [source_state],
+                "preconditionDefined": declared_precondition or state_precondition_defined(state_id, prd),
                 "evidenceRefs": [str((manifest_path or prototype_path).resolve())],
+                **({"precondition": state["precondition"]} if state.get("precondition") else {}),
+                **({"transition": state["transition"]} if state.get("transition") else {}),
             })
         for index, permission in enumerate(manifest_element.get("permissions", [])):
             decision = "UNSPECIFIED" if "as defined" in str(permission).lower() or not permission else ("DENIED" if "deny" in str(permission).lower() else "ALLOWED")
@@ -153,10 +166,17 @@ def build(prd_path: Path, prototype_path: Path | None, manifest_path: Path | Non
         } for index, item in enumerate(prd_permissions)]
     if prd_states:
         for index, item in enumerate(prd_states):
-            state_id = item.split(":", 1)[0].strip().split()[0]
+            parts = re.split(r"[:：]", item, maxsplit=1)
+            if len(parts) != 2:
+                continue
+            state_id = parts[0].strip().replace("`", "").strip()
+            if not state_id or state_id.startswith("|"):
+                continue
+            precondition = parts[1].strip()
             states[state_id] = {
-                "stateId": state_id, "assumedBy": "PRD", "reachableFrom": ["prd-entry"],
-                "preconditionDefined": bool(re.search(r"precondition|前置|when|当|reachable|可达", item, re.IGNORECASE) or ":" in item),
+                "stateId": state_id, "assumedBy": "PRD", "stateKind": "PAGE", "reachableFrom": ["prd-entry"],
+                "preconditionDefined": bool(precondition),
+                "precondition": precondition or item,
                 "evidenceRefs": [str(prd_path.resolve())],
             }
     cross_claims = [{

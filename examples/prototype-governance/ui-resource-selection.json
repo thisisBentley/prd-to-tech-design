@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "mode": "PACK",
+  "resourceId": "zyui",
+  "reason": "Local B-end requirement uses the configured team pack.",
+  "qualityProfile": "TEAM_UI_PACK",
+  "selectedBy": "product-owner",
+  "selectedAt": "2026-11-27T00:00:00+00:00"
+}

@@ -120,6 +120,31 @@ def build_baseline(local_root: Path, open_root: Path, manifest: dict[str, Any]) 
     }
 
 
+
+
+def check_local_baseline(local_root: Path, baseline: dict[str, Any]) -> dict[str, Any]:
+    """Verify installed files against a baseline without requiring the source checkout."""
+    errors: list[str] = []
+    for item in baseline.get("files", []):
+        local_path = local_root / item["local"]
+        if not local_path.is_file():
+            errors.append(f"local file missing: {item['local']}")
+            continue
+        local_hash = digest(local_path)
+        if local_hash != item["localSha256"]:
+            errors.append(f"local hash drift: {item['local']}")
+        if item.get("localSha256") != item.get("openSourceSha256"):
+            errors.append(f"baseline itself records a mismatched pair: {item['local']}")
+    return {
+        "schemaVersion": 1,
+        "baselineId": baseline.get("baselineId"),
+        "status": "PASS" if not errors else "FAIL",
+        "expectedOpenSourceCommit": baseline.get("openSourceCommit"),
+        "fileCount": len(baseline.get("files", [])),
+        "errors": errors,
+        "checkedAt": datetime.now(timezone.utc).isoformat(),
+    }
+
 def check_baseline(local_root: Path, open_root: Path, manifest: dict[str, Any], baseline: dict[str, Any], allow_commit_change: bool = False) -> dict[str, Any]:
     errors: list[str] = []
     expected_commit = str(manifest["openSource"].get("commit") or "")

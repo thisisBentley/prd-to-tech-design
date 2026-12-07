@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools")
+SCRIPTS = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools")
 DECISION = SCRIPTS / "build_decision_impact_graph.py"
 RUNTIME = SCRIPTS / "validate_runtime_ac_coverage.py"
 EXTERNAL = SCRIPTS / "validate_external_skill_contract.py"

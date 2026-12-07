@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UI Resource Selection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "mode", "reason", "selectedBy", "selectedAt", "qualityProfile"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "mode": {"enum": ["PACK", "CUSTOM"]},
+    "resourceId": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+    "reason": {"type": "string", "minLength": 1},
+    "selectedBy": {"type": "string", "minLength": 1},
+    "selectedAt": {"type": "string", "format": "date-time"},
+    "qualityProfile": {"enum": ["TEAM_UI_PACK", "MOBILE_BASELINE", "CUSTOM_DESIGN", "INTERACTION_ONLY"]},
+    "designDirectionPath": {"type": "string", "minLength": 1},
+    "approvalEvidence": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"mode": {"const": "PACK"}}},
+      "then": {"required": ["resourceId"]}
+    },
+    {
+      "if": {"properties": {"mode": {"const": "CUSTOM"}}},
+      "then": {"required": ["designDirectionPath"]}
+    }
+  ]
+}

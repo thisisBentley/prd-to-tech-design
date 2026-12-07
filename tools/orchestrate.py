@@ -24,6 +24,7 @@ from build_delivery_plan import build as build_delivery_plan
 from reconcile_delivery import reconcile
 from consolidate_findings import consolidate
 from validate_artifact_profile import validate_profile, validate_prototype_contract
+from execution_evidence import EvidenceError, EvidenceWriter
 from validate_agent_contracts import (
     validate_decision,
     validate_escalation,
@@ -113,6 +114,40 @@ def append_history(state: dict[str, Any], event: str, details: dict[str, Any] | 
     state["updatedAt"] = now()
 
 
+def evidence_writer(root: Path, state: dict[str, Any]) -> EvidenceWriter | None:
+    bundle = state.get("evidenceBundlePath")
+    if bundle:
+        path = Path(bundle)
+        if not path.is_absolute():
+            path = root / path
+        if path.exists():
+            return EvidenceWriter(path)
+    run_id = state.get("evidenceRunId")
+    if run_id:
+        candidate = root / ".agents" / "evidence" / "runs" / str(run_id)
+        if candidate.exists():
+            return EvidenceWriter(candidate)
+    return None
+
+
+def append_evidence(root: Path, state: dict[str, Any], method: str, payload: dict[str, Any]) -> None:
+    writer = evidence_writer(root, state)
+    if writer is None:
+        return
+    try:
+        if method == "record_stage_transition":
+            writer.record_stage_transition(
+                payload.get("fromStage"),
+                str(payload["toStage"]),
+                str(payload["status"]),
+                payload,
+            )
+        else:
+            getattr(writer, method)(payload)
+    except EvidenceError as exc:
+        raise EvidenceError(f"evidence write failed: {exc}") from exc
+
+
 @locked_mutation
 def init_workflow(args: argparse.Namespace) -> dict[str, Any]:
     root = args.run_root.resolve()
@@ -146,7 +181,28 @@ def init_workflow(args: argparse.Namespace) -> dict[str, Any]:
         "history": [{"at": stamp, "event": "workflow_initialized"}],
     }
     save(path, state)
-    return {"status": "READY", "state": str(path), "currentStage": state["currentStage"]}
+    try:
+        writer = EvidenceWriter.create(
+            root,
+            workflow_id=args.workflow_id,
+            case_id=getattr(args, "case_id", None),
+            parent_run_id=getattr(args, "parent_run_id", None),
+            run_id=getattr(args, "evidence_run_id", None),
+            executor_id=getattr(args, "executor_id", "orchestrator"),
+            authority_id=getattr(args, "authority_id", "mainline"),
+            rule_pack_id=getattr(args, "rule_pack_id", None),
+            rule_pack_hash=getattr(args, "rule_pack_hash", None),
+            policy_path=getattr(args, "evidence_policy", None),
+        )
+        state["evidenceRunId"] = writer.run_id
+        state["evidenceBundlePath"] = str(writer.bundle_dir.relative_to(root))
+        save(path, state)
+    except Exception as exc:
+        state["status"] = "FAILED"
+        append_history(state, "evidence_bundle_init_failed", {"error": str(exc)})
+        save(path, state)
+        return {"status": "FAIL", "state": str(path), "errors": [f"evidence bundle init failed: {exc}"]}
+    return {"status": "READY", "state": str(path), "currentStage": state["currentStage"], "evidenceRunId": state["evidenceRunId"], "evidenceBundlePath": state["evidenceBundlePath"]}
 
 
 @locked_mutation
@@ -180,6 +236,10 @@ def register_handoff(args: argparse.Namespace) -> dict[str, Any]:
     if rel not in state["handoffs"]:
         state["handoffs"].append(rel)
     append_history(state, "handoff_registered", {"handoffId": handoff["handoffId"], "phase": handoff["phase"], "path": rel})
+    try:
+        append_evidence(root, state, "record_action", {"action": "handoff_registered", "handoffId": handoff["handoffId"], "phase": handoff["phase"], "path": rel, "revision": handoff.get("revision")})
+    except EvidenceError as exc:
+        return {"status": "FAIL", "errors": [str(exc)]}
     save(spath, state)
     return {"status": "REGISTERED", "handoffId": handoff["handoffId"], "phase": handoff["phase"]}
 
@@ -235,6 +295,10 @@ def register_review(args: argparse.Namespace) -> dict[str, Any]:
     if r_rel not in state["reviews"]:
         state["reviews"].append(r_rel)
     append_history(state, "review_registered", {"reviewRunId": review["reviewRunId"], "reviewerRole": review["reviewerRole"], "verdict": review["verdict"], "targetHandoffId": review["targetHandoffId"]})
+    try:
+        append_evidence(root, state, "record_action", {"action": "review_registered", "reviewRunId": review["reviewRunId"], "reviewerRole": review["reviewerRole"], "verdict": review["verdict"], "targetHandoffId": review["targetHandoffId"], "targetRevision": review.get("targetRevision"), "blockingCount": review.get("blockingCount")})
+    except EvidenceError as exc:
+        return {"status": "FAIL", "errors": [str(exc)]}
     save(spath, state)
     return {"status": "REGISTERED", "reviewRunId": review["reviewRunId"], "verdict": review["verdict"]}
 
@@ -258,6 +322,10 @@ def register_decision(args: argparse.Namespace) -> dict[str, Any]:
         if not open_decisions and state.get("status") == "BLOCKED_DECISION":
             state["status"] = "IN_PROGRESS"
     append_history(state, "decision_registered", {"decisionId": data["decisionId"], "status": data.get("status", "open")})
+    try:
+        append_evidence(root, state, "record_decision", {"decisionId": data["decisionId"], "status": data.get("status", "open"), "decisionRequired": data.get("decisionRequired", True), "owner": data.get("owner"), "option": data.get("option"), "decision": data.get("decision"), "path": rel})
+    except EvidenceError as exc:
+        return {"status": "FAIL", "errors": [str(exc)]}
     save(spath, state); return {"status": "REGISTERED", "decisionId": data["decisionId"]}
 
 
@@ -274,6 +342,10 @@ def register_research(args: argparse.Namespace) -> dict[str, Any]:
     records = state.setdefault("researchRecords", [])
     if rel not in records: records.append(rel)
     append_history(state, "research_registered", {"researchId": data["researchId"], "verdict": data.get("verdict"), "decisionRequired": data.get("decisionRequired")})
+    try:
+        append_evidence(root, state, "record_action", {"action": "research_registered", "researchId": data["researchId"], "verdict": data.get("verdict"), "decisionRequired": data.get("decisionRequired")})
+    except EvidenceError as exc:
+        return {"status": "FAIL", "errors": [str(exc)]}
     save(spath, state)
     return {"status": "REGISTERED", "researchId": data["researchId"], "verdict": data.get("verdict")}
 
@@ -288,6 +360,10 @@ def register_escalation(args: argparse.Namespace) -> dict[str, Any]:
     if rel not in state["escalations"]: state["escalations"].append(rel)
     state["status"] = "ESCALATED" if data.get("status") == "open" else state["status"]
     append_history(state, "escalation_registered", {"escalationId": data["escalationId"], "status": data.get("status")})
+    try:
+        append_evidence(root, state, "record_action", {"action": "escalation_registered", "escalationId": data["escalationId"], "status": data.get("status"), "ownerRole": data.get("ownerRole"), "closeCondition": data.get("closeCondition")})
+    except EvidenceError as exc:
+        return {"status": "FAIL", "errors": [str(exc)]}
     save(spath, state); return {"status": "REGISTERED", "escalationId": data["escalationId"]}
 
 
@@ -333,6 +409,79 @@ def review_pair_verdict(root: Path, state: dict[str, Any], stage: str) -> tuple[
     if any(v == "INCOMPLETE" for v in verdicts): return "INCOMPLETE", errors
     if all(v in ACCEPTED for v in verdicts): return "ACCEPTED", errors
     return None, errors
+
+
+@locked_mutation
+def reentry(args: argparse.Namespace) -> dict[str, Any]:
+    root = args.run_root.resolve()
+    spath, state = read_state(root)
+    errors: list[str] = []
+    handoff_path = Path(args.handoff).resolve()
+    handoff = load(handoff_path) if handoff_path.is_file() else {}
+    if not handoff:
+        errors.append(f"missing handoff: {handoff_path}")
+    if handoff:
+        errors.extend(validate_handoff(handoff, str(handoff_path)))
+    if handoff.get("workflowId") != state.get("workflowId"):
+        errors.append("reentry handoff workflowId does not match state")
+    if str(handoff.get("revision")) != str(args.revision):
+        errors.append("reentry revision does not match handoff")
+    reverify_path = Path(args.reverify).resolve()
+    reverify = load(reverify_path) if reverify_path.is_file() else {}
+    if not reverify:
+        errors.append(f"missing reverify report: {reverify_path}")
+    if str(reverify.get("status") or "").upper() not in {"CLOSED", "PASS", "RESOLVED"}:
+        errors.append("reverify report is not CLOSED/PASS/RESOLVED")
+    closed = {str(item) for item in reverify.get("closedFindingIds") or []}
+    if reverify.get("findingId"):
+        closed.add(str(reverify["findingId"]))
+    missing_closed = [item for item in args.finding_ids if item not in closed]
+    if missing_closed:
+        errors.append(f"findings not closed: {missing_closed}")
+    new_blocking = [str(item) for item in reverify.get("newBlockingFindingIds") or []]
+    if new_blocking:
+        errors.append(f"reverify introduced blocking findings: {new_blocking}")
+    allowed_targets = {
+        "DELIVERY_AUTHORING", "DELIVERY_SEALED", "DELIVERY_REVIEW",
+        "TECH_PRD_DIAGNOSIS", "TECH_AUTHORING", "TECH_SEALED", "TECH_REVIEW",
+        "PRODUCT_ACCEPTANCE_REVIEW", "FINAL_GATEKEEPER",
+    }
+    if args.to_stage not in allowed_targets:
+        errors.append(f"invalid reentry target stage: {args.to_stage}")
+    for artifact in handoff.get("artifacts", []) if isinstance(handoff, dict) else []:
+        artifact_path = Path(str(artifact.get("path", "")))
+        if not artifact_path.is_absolute():
+            artifact_path = root / artifact_path
+        if not artifact_path.is_file():
+            errors.append(f"reentry artifact does not exist: {artifact_path}")
+        elif sha256(artifact_path) != artifact.get("sha256"):
+            errors.append(f"reentry artifact hash mismatch: {artifact_path}")
+    if errors:
+        return {"status": "FAIL", "errors": errors}
+    from_stage = state.get("currentStage")
+    writer = evidence_writer(root, state)
+    if writer is None:
+        return {"status": "FAIL", "errors": ["reentry requires an active evidence bundle"]}
+    record = {
+        "schemaVersion": 1,
+        "workflowId": state.get("workflowId"),
+        "fromStage": from_stage,
+        "toStage": args.to_stage,
+        "acceptedRevision": str(args.revision),
+        "handoffPath": relative_or_absolute(root, handoff_path),
+        "reverifyPath": relative_or_absolute(root, reverify_path),
+        "closedFindingIds": sorted(closed),
+        "newBlockingFindingIds": [],
+        "acceptedAt": now(),
+    }
+    state.setdefault("reentry", []).append(record)
+    state["currentStage"] = args.to_stage
+    state["status"] = "IN_PROGRESS"
+    append_history(state, "mainline_reentry_accepted", {"acceptedRevision": record["acceptedRevision"], "fromStage": from_stage, "toStage": args.to_stage, "closedFindingIds": record["closedFindingIds"]})
+    writer.record_reentry(record)
+    writer.record_stage_transition(from_stage, args.to_stage, "IN_PROGRESS", {"reason": "mainline_reentry", "acceptedRevision": str(args.revision)})
+    save(spath, state)
+    return {"status": "ACCEPTED", "acceptedRevision": str(args.revision), "fromStage": from_stage, "toStage": args.to_stage, "closedFindingIds": record["closedFindingIds"]}
 
 
 def advance_stage(root: Path, state: dict[str, Any]) -> dict[str, Any]:
@@ -382,6 +531,11 @@ def advance_stage(root: Path, state: dict[str, Any]) -> dict[str, Any]:
     event = {"from": original, "to": state["currentStage"], "status": state["status"]}
     if event != {"from": original, "to": original, "status": "READY"}:
         append_history(state, "stage_advanced", event)
+        try:
+            append_evidence(root, state, "record_stage_transition", {"fromStage": original, "toStage": state["currentStage"], "status": state["status"], "workflowStageEvent": True})
+        except EvidenceError:
+            state["status"] = "FAILED"
+            append_history(state, "evidence_write_failed", {"event": "stage_advanced"})
     return event
 
 
@@ -463,6 +617,10 @@ def gatekeeper(args: argparse.Namespace) -> dict[str, Any]:
     if errors:
         state["status"] = "FAILED"
         append_history(state, "gatekeeper_failed", {"errors": errors})
+        try:
+            append_evidence(root, state, "record_final_gate", {"status": "FAIL", "errors": errors, "checks": checks, "currentStage": state.get("currentStage")})
+        except EvidenceError as exc:
+            errors.append(str(exc))
         save(spath, state)
         return {"status": "FAIL", "errors": errors, "checks": checks}
     review_id = "gatekeeper-" + datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S") + "-" + secrets.token_hex(3)
@@ -499,6 +657,13 @@ def gatekeeper(args: argparse.Namespace) -> dict[str, Any]:
     state["reviews"].append(relative_or_absolute(root, out))
     state.update(status="READY", currentStage="READY")
     append_history(state, "gatekeeper_accepted", {"reviewRunId": review_id})
+    try:
+        append_evidence(root, state, "record_final_gate", {"status": "READY", "reviewRunId": review_id, "reviewPath": relative_or_absolute(root, out), "checks": checks, "currentStage": "READY"})
+    except EvidenceError as exc:
+        state["status"] = "FAILED"
+        append_history(state, "evidence_write_failed", {"error": str(exc)})
+        save(spath, state)
+        return {"status": "FAIL", "errors": [str(exc)]}
     save(spath, state)
     return {"status": "READY", "review": str(out), "reviewRunId": review_id}
 
@@ -778,6 +943,14 @@ def main() -> int:
     init.add_argument("--artifact-profile", choices=["PRD_ONLY", "PRD_PLUS_PROTOTYPE", "EXISTING_PROTOTYPE_REVIEW", "EXTERNAL_UI_BOUNDARY", "UNKNOWN"], default="UNKNOWN")
     init.add_argument("--prototype-status", choices=["TRIGGERED", "NOT_TRIGGERED", "UNKNOWN"], default="UNKNOWN")
     init.add_argument("--ui-ownership", choices=["LOCAL", "EXTERNAL", "NONE", "UNKNOWN"], default="UNKNOWN")
+    init.add_argument("--case-id")
+    init.add_argument("--parent-run-id")
+    init.add_argument("--evidence-run-id")
+    init.add_argument("--evidence-policy", type=Path)
+    init.add_argument("--executor-id", default="orchestrator")
+    init.add_argument("--authority-id", default="mainline")
+    init.add_argument("--rule-pack-id")
+    init.add_argument("--rule-pack-hash")
     init.add_argument("--force", action="store_true")
     handoff = sub.add_parser("register-handoff")
     handoff.add_argument("--run-root", type=Path, required=True); handoff.add_argument("--file", type=Path, required=True)
@@ -790,6 +963,13 @@ def main() -> int:
     escalation = sub.add_parser("register-escalation")
     escalation.add_argument("--run-root", type=Path, required=True); escalation.add_argument("--file", type=Path, required=True)
     adv = sub.add_parser("advance"); adv.add_argument("--run-root", type=Path, required=True)
+    reentry_parser = sub.add_parser("reentry", help="accept a repaired revision back into the mainline")
+    reentry_parser.add_argument("--run-root", type=Path, required=True)
+    reentry_parser.add_argument("--handoff", type=Path, required=True)
+    reentry_parser.add_argument("--revision", required=True)
+    reentry_parser.add_argument("--reverify", type=Path, required=True)
+    reentry_parser.add_argument("--finding-ids", nargs="+", default=[])
+    reentry_parser.add_argument("--to-stage", required=True, choices=["DELIVERY_AUTHORING", "DELIVERY_SEALED", "DELIVERY_REVIEW", "TECH_PRD_DIAGNOSIS", "TECH_AUTHORING", "TECH_SEALED", "TECH_REVIEW", "PRODUCT_ACCEPTANCE_REVIEW", "FINAL_GATEKEEPER"])
     gate = sub.add_parser("gatekeeper"); gate.add_argument("--run-root", type=Path, required=True)
     sync_delivery = sub.add_parser("sync-delivery", help="Register a completed Delivery handoff and synchronize stage")
     sync_delivery.add_argument("--run-root", type=Path, required=True)
@@ -868,6 +1048,7 @@ def main() -> int:
     elif args.command == "register-decision": result = register_decision(args)
     elif args.command == "register-escalation": result = register_escalation(args)
     elif args.command == "advance": result = advance(args)
+    elif args.command == "reentry": result = reentry(args)
     elif args.command == "gatekeeper": result = gatekeeper(args)
     elif args.command == "sync-delivery": result = sync_delivery_completion(args)
     elif args.command == "validate":

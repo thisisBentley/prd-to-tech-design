@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = "scripts" if ROOT.name == "ai-native-delivery" else "tools"
+SCRIPTS = "scripts" if (ROOT / "scripts").exists() else "tools"
 ORCH = ROOT / SCRIPTS / "orchestrate.py"
 VALIDATE = ROOT / SCRIPTS / "validate_agent_contracts.py"
 
@@ -88,6 +88,13 @@ class OrchestrationTests(unittest.TestCase):
 
     def advance(self):
         return self.run_cli("advance", "--run-root", self.root)
+
+    def test_reviewer_cannot_author_producer_handoff(self):
+        self.run_cli("init", "--run-root", self.root, "--workflow-id", "WF-DEMO", "--requirement-name", "Demo")
+        path = self.write_handoff("HO-BAD", "delivery", "delivery-reviewer", ["tech-reviewer"], "prd.md")
+        result = self.run_cli("register-handoff", "--run-root", self.root, "--file", path, expect=1)
+        self.assertEqual(result["status"], "FAIL")
+        self.assertTrue(any("must be authored by one of" in item and "delivery-reviewer" in item for item in result["errors"]))
 
     def test_handoff_profile_propagates_to_state(self):
         self.run_cli("init", "--run-root", self.root, "--workflow-id", "WF-DEMO", "--requirement-name", "Demo")

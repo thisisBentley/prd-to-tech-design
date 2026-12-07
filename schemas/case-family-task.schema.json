@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Case Family Review Repair Evaluation Task",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "taskVersion",
+    "taskId",
+    "familyId",
+    "split",
+    "taskType",
+    "capabilityMode",
+    "title",
+    "instruction",
+    "prompt",
+    "evidenceRefs",
+    "expectedBehavior",
+    "forbiddenBehavior",
+    "regressionRuleIds",
+    "referenceCompletion",
+    "sourceApprovalStatus",
+    "trainingApproved",
+    "allowedForTraining",
+    "provenance",
+    "createdAt"
+  ],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "taskVersion": {"const": "v1"},
+    "taskId": {"type": "string", "pattern": "^CF-TASK-[A-Z0-9_-]+$"},
+    "familyId": {"type": "string", "pattern": "^CASEFAM-[A-Z0-9_-]+$"},
+    "split": {"enum": ["validation", "test"]},
+    "taskType": {"enum": ["REVIEW", "REPAIR", "EVALUATION"]},
+    "capabilityMode": {"enum": ["CASE_FAMILY_REVIEW", "CASE_FAMILY_REPAIR", "CASE_FAMILY_EVALUATION"]},
+    "title": {"type": "string", "minLength": 1},
+    "instruction": {"type": "string", "minLength": 1},
+    "prompt": {"type": "string", "minLength": 1},
+    "evidenceRefs": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "expectedBehavior": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "forbiddenBehavior": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "regressionRuleIds": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "referenceCompletion": {"type": "object", "additionalProperties": true},
+    "sourceApprovalStatus": {"const": "PENDING_MANUAL_APPROVAL"},
+    "trainingApproved": {"const": false},
+    "allowedForTraining": {"const": false},
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceFamilyPath", "sourceFamilySha256", "familySplitUnit", "sourceAliases", "generatedBy"],
+      "properties": {
+        "sourceFamilyPath": {"type": "string", "minLength": 1},
+        "sourceFamilySha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "familySplitUnit": {"const": true},
+        "sourceAliases": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "generatedBy": {"type": "string", "minLength": 1}
+      }
+    },
+    "createdAt": {"type": "string", "format": "date-time"}
+  }
+}

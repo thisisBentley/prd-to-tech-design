@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "status": "RESOLVED",
+  "mode": "PACK",
+  "qualityProfile": "TEAM_UI_PACK",
+  "reason": "Selected UI resource 'zyui' resolved from the deployment registry.",
+  "errors": [],
+  "resource": {
+    "id": "zyui",
+    "type": "pack",
+    "name": "ZY-UI Product Prototype Pack",
+    "version": "1.2.0",
+    "path": "/opt/design/zy-prototype"
+  },
+  "generator": {
+    "skill": "zy-ui-html-prototyping",
+    "version": "1.1",
+    "entry": "SKILL.md"
+  },
+  "standardsEntry": "references/index.md",
+  "registryPath": "/workspace/ui-resources.json",
+  "registrySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "selectionPath": "/workspace/ui-resource-selection.json",
+  "selectionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "generatorSourceSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "standardsSourceSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "resolvedAt": "2026-11-27T00:00:00+00:00"
+}

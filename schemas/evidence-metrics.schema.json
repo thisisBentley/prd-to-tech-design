@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Evidence-derived Iteration Metrics",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "status",
+    "runId",
+    "workflowId",
+    "caseId",
+    "classification",
+    "finalRevision",
+    "bundlePath",
+    "chainRoot",
+    "metrics",
+    "unverifiedMetrics",
+    "notes",
+    "computedAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "status": {
+      "enum": [
+        "PASS",
+        "FAIL"
+      ]
+    },
+    "runId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workflowId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "caseId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "classification": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "finalRevision": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "bundlePath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "chainRoot": {
+      "type": "string",
+      "minLength": 1
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "findingCount",
+        "blockingFindingCount",
+        "closedFindingCount",
+        "closedBlockingFindingCount",
+        "findingClosureRate",
+        "decisionRequiredCount",
+        "humanDecisionCount",
+        "humanInterventionRate",
+        "patchCount",
+        "repairRounds",
+        "specialistTakeoverCount",
+        "reentryCount",
+        "reentrySuccessCount",
+        "reentrySuccessRate",
+        "externalCheckCount",
+        "externalCheckPassCount",
+        "externalPassRate",
+        "externalZeroBlocking",
+        "runDurationSeconds",
+        "falsePositiveRate",
+        "falseNegativeRate"
+      ],
+      "properties": {
+        "findingCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blockingFindingCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "closedFindingCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "findingClosureRate": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "decisionRequiredCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "humanDecisionCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "humanInterventionRate": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "patchCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "repairRounds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "specialistTakeoverCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reentryCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reentrySuccessCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reentrySuccessRate": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "externalCheckCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "externalCheckPassCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "externalPassRate": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "externalZeroBlocking": {
+          "type": "boolean"
+        },
+        "runDurationSeconds": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "falsePositiveRate": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "falseNegativeRate": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "closedBlockingFindingCount": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "unverifiedMetrics": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "computedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

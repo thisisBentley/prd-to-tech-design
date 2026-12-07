@@ -5,12 +5,17 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+from execution_evidence import EvidenceError, EvidenceWriter, latest_bundle
+from validate_capability_repair_evidence import resolve_report_path as resolve_capability_check_path
+from pipeline_stage import run_stage
 
 PAIR_PROFILES = {"PRD_PLUS_PROTOTYPE", "EXISTING_PROTOTYPE_REVIEW"}
 
@@ -41,6 +46,32 @@ def run(argv: list[str], cwd: Path, expect_zero: bool = True) -> dict[str, Any]:
         raise RuntimeError(f"command failed ({process.returncode}): {' '.join(argv)}\n{process.stdout}\n{process.stderr}")
     return result
 
+
+
+def rebind_supplied_artifacts(overview: Path, manifest: Path, prd: Path, revision: str, prototype: Path | None = None) -> None:
+    """Bind supplied Overview/Manifest metadata to the current run revision and final PRD bytes."""
+    data = load(manifest, {})
+    data["prototypeRevision"] = revision
+    if prototype and prototype.is_file():
+        prototype_text = prototype.read_text(encoding="utf-8")
+        prototype_text = re.sub(r'(?<=["\'])/(?:Users|home|private|tmp)/[^"\'<>\s]+', "redacted://local-path", prototype_text)
+        prototype.write_text(prototype_text, encoding="utf-8")
+        data["prototypeHash"] = digest(prototype)
+        data["prototypePath"] = prototype.name
+    save(manifest, data)
+
+    text = overview.read_text(encoding="utf-8")
+    replacements = {
+        "source-prd-sha256": digest(prd),
+        "pair-revision": revision,
+    }
+    for name, value in replacements.items():
+        pattern = rf'(<meta\s+name="{re.escape(name)}"\s+content=")[^"]*("\s*/?>)'
+        if re.search(pattern, text, flags=re.IGNORECASE):
+            text = re.sub(pattern, lambda match: match.group(1) + value + match.group(2), text, count=1, flags=re.IGNORECASE)
+        else:
+            text = text.replace("</head>", f'<meta name="{name}" content="{value}">\n</head>', 1)
+    overview.write_text(text, encoding="utf-8")
 
 def add_semantic_review_task(root: Path, plan_path: Path, workflow_id: str, review_path: Path, coverage_path: Path, input_path: Path) -> str:
     plan = load(plan_path)
@@ -77,6 +108,42 @@ def add_semantic_review_task(root: Path, plan_path: Path, workflow_id: str, revi
     return task_id
 
 
+
+
+def stage_active_artifacts(delivery_dir: Path, overview: Path, jira: Path, prototype: Path | None, manifest: Path | None, decision_context: Path | None = None) -> None:
+    """Stage final active artifacts before validators that read bundle-root paths."""
+    pairs = [(overview, "Overview.html"), (jira, "Jira_Description.md")]
+    if prototype and manifest:
+        pairs.extend([(prototype, "Prototype.html"), (manifest, "prototype-manifest.json")])
+    for source, name in pairs:
+        destination = delivery_dir / name
+        if source.is_file() and source.resolve() != destination.resolve():
+            shutil.copyfile(source, destination)
+    if decision_context and decision_context.is_file():
+        destination = delivery_dir / ".delivery" / "decision-context.json"
+        if decision_context.resolve() != destination.resolve():
+            shutil.copyfile(decision_context, destination)
+
+def materialize_candidate_bundle(delivery_dir: Path, final_prd: Path, overview: Path, jira: Path, prototype: Path | None, manifest: Path | None, workflow_id: str, requirement_id: str, requirement_name: str, revision: str, out: Path) -> dict[str, Any]:
+    """Expose supplied active artifacts at bundle root and create a candidate seal."""
+    supplied_decision = delivery_dir.parent / ".agents" / "m2" / "decision-context.json"
+    stage_active_artifacts(delivery_dir, overview, jira, prototype, manifest, supplied_decision if supplied_decision.is_file() else None)
+    cmd = [
+        sys.executable, str(Path(__file__).resolve().parent / "build_candidate_bundle.py"),
+        "--bundle", str(delivery_dir), "--workflow-id", workflow_id,
+        "--requirement-id", requirement_id, "--requirement-name", requirement_name,
+        "--revision", revision, "--prd", str(final_prd), "--overview", str(delivery_dir / "Overview.html"),
+        "--jira", str(delivery_dir / "Jira_Description.md"), "--out", str(out),
+    ]
+    if prototype and manifest:
+        cmd.extend(["--prototype", str(delivery_dir / "Prototype.html"), "--manifest", str(delivery_dir / "prototype-manifest.json")])
+    process = subprocess.run(cmd, text=True, capture_output=True, check=False)
+    try:
+        payload = json.loads(process.stdout) if process.stdout.strip() else {}
+    except json.JSONDecodeError:
+        payload = {}
+    return {"returnCode": process.returncode, "stdout": process.stdout, "stderr": process.stderr, "result": payload}
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-root", type=Path, required=True)
@@ -97,6 +164,10 @@ def main() -> int:
     parser.add_argument("--benchmark-input", type=Path)
     parser.add_argument("--producer-mode", choices=["deterministic", "provided", "semantic"], default="deterministic")
     parser.add_argument("--artifact-source-dir", type=Path, help="Externally produced Prototype/Overview/Jira artifacts to validate and package.")
+    parser.add_argument("--projection-contract", type=Path, help="Jira Projection Contract to enforce before package readiness.")
+    parser.add_argument("--jira-snapshot", type=Path, help="Current Jira issue snapshot used to compile a Projection Contract after PRD production.")
+    parser.add_argument("--title-mapping-reason", default="", help="Required when the PRD title intentionally differs from the current Jira Summary.")
+    parser.add_argument("--version-history-mode", choices=["off", "advisory", "gate"], default="gate", help="Validate PRD change-history ordering when a Jira snapshot is supplied.")
     parser.add_argument("--producer-registry", type=Path, help="Registry of semantic/provided artifact producers.")
     parser.add_argument("--runtime-evidence", type=Path, help="Real-browser runtime evidence for externally produced Prototype artifacts.")
     parser.add_argument("--browser-runner", nargs="+", help="Real browser adapter command used by M2 runtime verification.")
@@ -109,9 +180,12 @@ def main() -> int:
     parser.add_argument("--challenger-worker", nargs="+", help="Challenger worker command: receives --job and --out.")
     parser.add_argument("--challenger-timeout", type=float, default=300)
     parser.add_argument("--generation-contract-mode", choices=["off", "advisory", "gate"], default="advisory", help="Pre-PRD generation contract enforcement mode.")
+    parser.add_argument("--semantic-consistency-mode", choices=["off", "advisory", "gate"], default="gate", help="Final semantic consistency review mode; gate is the production default.")
     parser.add_argument("--semantic-decomposition-mode", choices=["off", "advisory", "gate"], default="advisory", help="Semantic unit decomposition and layered review enforcement mode.")
     parser.add_argument("--semantic-aggregate", type=Path, help="Independent semantic review aggregate for gate mode.")
     parser.add_argument("--readiness-mode", choices=["advisory", "gate"], default="gate", help="Enforce CONTENT/EVIDENCE/BUNDLE readiness at pipeline finalize.")
+    parser.add_argument("--final-gate-mode", choices=["off", "advisory", "gate"], default="gate", help="Recompute the seven current-revision gates, project Gates/Workflow, and create a Final Seal when gate mode is used.")
+    parser.add_argument("--declarations-mode", choices=["auto", "provided", "evidence"], default="auto", help="Use externally supplied declarations or project them from accepted semantic and quality evidence.")
     parser.add_argument("--audit-mode", choices=["off", "gate"], default="off", help="Run the pre-finalization Audit Track against a sealed candidate.")
     parser.add_argument("--audit-profile", type=Path, default=Path(__file__).resolve().parents[1] / "config" / "audit-profiles" / "prd-prototype.json")
     parser.add_argument("--audit-crosswalk", type=Path, default=Path(__file__).resolve().parents[1] / "config" / "audit-crosswalk" / "delivery-toolbox-v2.json")
@@ -135,6 +209,19 @@ def main() -> int:
     parser.add_argument("--external-skill-id", help="Stable external Skill identifier for external Finding identity.")
     parser.add_argument("--external-skill-source", type=Path, help="Override the external Skill source lock path.")
     parser.add_argument("--timeout", type=float, default=60)
+    parser.add_argument("--evidence-mode", choices=["off", "advisory", "required"], default="advisory", help="Record the run into .agents/evidence; required makes evidence write failure blocking.")
+    parser.add_argument("--prototype-quality-mode", choices=["off", "advisory", "gate"], default="advisory", help="Validate product prototype role purity and behavioral bindings.")
+    parser.add_argument("--prototype-quality-policy", type=Path, default=Path(__file__).resolve().parents[1] / "config" / "prototype-quality-policy.json")
+    parser.add_argument("--semantic-decisions", type=Path, help="Semantic Decision Ledger for permanent user-correction regressions.")
+    parser.add_argument("--agent-enforcement-mode", choices=["off", "advisory", "gate"], default="advisory", help="Audit Agent Task/Runtime/Result authority and process sandbox enforcement.")
+    parser.add_argument("--capability-repair-mode", choices=["off", "advisory", "gate"], default="off", help="Bind a schema-valid Capability Repair Cycle report before package finalization.")
+    parser.add_argument("--capability-repair-cycle", type=Path, help="Capability Repair Cycle report produced by run_capability_repair_cycle.py.")
+    parser.add_argument("--capability-repair-worker", nargs="+", help="Capability Repair worker command used by the integrated Audit/Delivery repair cycle.")
+    parser.add_argument("--spec-governance-mode", choices=["off", "advisory", "gate"], default="advisory", help="Bind external specification source and UI-resource evidence to delivery eligibility.")
+    parser.add_argument("--spec-source-lock", type=Path, help="Byte-bound external specification source lock.")
+    parser.add_argument("--ui-resource-selection", type=Path, help="UI resource selection bound to this delivery.")
+    parser.add_argument("--ui-resource-resolution", type=Path, help="Resolved UI resource evidence bound to this delivery.")
+    parser.add_argument("--spec-governance-policy", type=Path, default=Path(__file__).resolve().parents[1] / "config" / "spec-governance-policy.json")
     args = parser.parse_args()
     if args.repair_mode == "bounded" and not args.repair_worker:
         print(json.dumps({"status": "REPAIR_CONFIG_BLOCKED", "error": "--repair-worker is required with --repair-mode bounded"}, ensure_ascii=False))
@@ -152,6 +239,11 @@ def main() -> int:
     root.mkdir(parents=True, exist_ok=True)
     scripts = Path(__file__).resolve().parent
     py = sys.executable
+    run_context_path = root / ".agents" / "run-context.json"
+    run_context_run = None
+    extension_dir = root / ".agents" / "quality" / "package-evidence-extensions"
+    extension_manifest_path = root / ".agents" / "quality" / "package-evidence-extensions.json"
+    extension_run = None
     state_path = root / ".agents" / "orchestration.json"
     if not state_path.exists():
         run([py, str(scripts / "orchestrate.py"), "init", "--run-root", str(root), "--workflow-id", args.workflow_id, "--requirement-name", args.requirement_name, "--requirement-id", args.requirement_id or "", "--artifact-profile", args.artifact_profile, "--prototype-status", args.prototype_status, "--ui-ownership", args.ui_ownership], root)
@@ -231,6 +323,10 @@ def main() -> int:
         "--prototype-status", args.prototype_status, "--ui-ownership", args.ui_ownership,
         "--out", str(policy_lock_path),
     ]
+    if args.spec_governance_mode != "off":
+        policy_cmd.extend(["--spec-source-mode", args.spec_governance_mode])
+    if args.spec_source_lock:
+        policy_cmd.extend(["--spec-source-lock", str(args.spec_source_lock.resolve())])
     policy_run = run(policy_cmd, root, expect_zero=False)
     if policy_run.get("result", {}).get("status") != "PASS":
         print(json.dumps({"status": "POLICY_LOCK_BLOCKED", "policy": policy_run}, ensure_ascii=False, indent=2))
@@ -238,16 +334,65 @@ def main() -> int:
     delivery_policy_lock = delivery_dir / ".delivery" / "policy-lock.json"
     delivery_policy_lock.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(policy_lock_path, delivery_policy_lock)
+    delivery_spec_lock = delivery_dir / ".delivery" / "spec-source-lock.json"
+    delivery_ui_selection = delivery_dir / ".delivery" / "ui-resource-selection.json"
+    delivery_ui_resolution = delivery_dir / ".delivery" / "ui-resource-resolution.json"
+    if args.spec_source_lock:
+        shutil.copyfile(args.spec_source_lock.resolve(), delivery_spec_lock)
+    if args.ui_resource_selection:
+        shutil.copyfile(args.ui_resource_selection.resolve(), delivery_ui_selection)
+    if args.ui_resource_resolution:
+        shutil.copyfile(args.ui_resource_resolution.resolve(), delivery_ui_resolution)
     obligations_path = root / ".agents" / "policy" / "generation-obligations.json"
-    obligations_run = run([
+    rule_pack_path = root / ".agents" / "policy" / "rule-pack.json"
+    rule_pack_run = run_stage("RULE_PACK_COMPILE", [
+        py, str(scripts / "compile_rule_pack.py"),
+        "--out", str(rule_pack_path),
+    ], root, expect_zero=False)
+    if rule_pack_run.get("result", {}).get("status") not in {"READY", "PARTIAL"} or not rule_pack_path.is_file():
+        print(json.dumps({"status": "RULE_PACK_BLOCKED", "rulePack": rule_pack_run, "path": str(rule_pack_path)}, ensure_ascii=False, indent=2))
+        return 1
+    obligations_run = run_stage("GENERATION_OBLIGATIONS", [
         py, str(scripts / "build_generation_obligations.py"), "--policy-lock", str(policy_lock_path),
+        "--rule-pack", str(rule_pack_path),
         "--workflow-id", args.workflow_id, "--revision", "r1", "--out", str(obligations_path),
     ], root, expect_zero=False)
     if obligations_run.get("result", {}).get("status") != "PASS":
         print(json.dumps({"status": "GENERATION_OBLIGATIONS_BLOCKED", "obligations": obligations_run}, ensure_ascii=False, indent=2))
         return 1
     delivery_obligations = delivery_dir / ".delivery" / "generation-obligations.json"
+    delivery_rule_pack = delivery_dir / ".delivery" / "rule-pack.json"
+    shutil.copyfile(rule_pack_path, delivery_rule_pack)
     shutil.copyfile(obligations_path, delivery_obligations)
+    run_context_run = run([
+        py, str(scripts / "build_run_context.py"),
+        "--workflow-id", args.workflow_id, "--revision", "r1",
+        "--run-root", str(root), "--artifact-root", str(delivery_dir),
+        "--artifact-profile", args.artifact_profile,
+        "--prototype-status", args.prototype_status,
+        "--ui-ownership", args.ui_ownership,
+        "--requirement-types", ",".join(requirement_types),
+        "--policy-lock", str(delivery_policy_lock),
+        "--rule-pack", str(delivery_rule_pack),
+        "--generation-obligations", str(delivery_obligations),
+        "--evidence-root", str(root / ".agents" / "evidence"),
+        "--audit-mode", args.audit_mode,
+        "--capability-repair-mode", args.capability_repair_mode,
+        "--agent-enforcement-mode", args.agent_enforcement_mode,
+        "--spec-governance-mode", args.spec_governance_mode,
+        "--out", str(run_context_path),
+    ], root, expect_zero=False)
+    if run_context_run.get("returnCode") != 0:
+        print(json.dumps({"status": "RUN_CONTEXT_BLOCKED", "run": run_context_run, "path": str(run_context_path)}, ensure_ascii=False, indent=2))
+        return 1
+    capability_repair_check_path = root / ".agents" / "quality" / "capability-repair-check.json"
+    capability_repair_cycle_path = root / ".agents" / "quality" / "capability-repair-cycle.json"
+    capability_repair_validation_path = root / ".agents" / "quality" / "capability-repair-validation.json"
+    capability_repair_bundle_path = delivery_dir / ".delivery" / "capability-repair-cycle.json"
+    capability_repair_bundle_check_path = delivery_dir / ".delivery" / "capability-repair-check.json"
+    capability_repair_validation: dict[str, Any] = {}
+    capability_repair_validation_run = None
+    repair_cycle = None
     procedure_path = root / ".agents" / "control" / "delivery-operating-procedure.json"
     procedure_validation_path = root / ".agents" / "control" / "delivery-operating-procedure-validation.json"
     repo_root = scripts.parent
@@ -282,13 +427,17 @@ def main() -> int:
     if procedure_validation_run.get("returnCode") != 0:
         print(json.dumps({"status": "DELIVERY_OPERATING_PROCEDURE_BLOCKED", "validation": procedure_validation_run, "path": str(procedure_path)}, ensure_ascii=False, indent=2))
         return 1
-    core = run([py, str(scripts / "delivery_loop.py"), "--run-root", str(root), "--plan", str(plan_path), "--requirement", str(args.requirement.resolve()), "--worker", str(args.worker.resolve()), "--runtime", args.runtime, "--stop-after-core", "--timeout", str(args.timeout)], root, expect_zero=False)
+    core = run_stage("DELIVERY_CORE", [py, str(scripts / "delivery_loop.py"), "--run-root", str(root), "--plan", str(plan_path), "--requirement", str(args.requirement.resolve()), "--worker", str(args.worker.resolve()), "--runtime", args.runtime, "--stop-after-core", "--timeout", str(args.timeout)], root, expect_zero=False)
     if core.get("result", {}).get("status") not in {"PRD_CORE_READY", "M1_CONTRACT_COMPLETE"}:
         print(json.dumps({"status": "PRD_CORE_BLOCKED", "core": core}, ensure_ascii=False, indent=2))
         return 1
 
     plan = load(plan_path)
     prd = root / ".agents" / "artifacts" / "PRD_DELIVERY.md"
+    if args.producer_mode == "provided" and args.artifact_source_dir:
+        supplied_prd = args.artifact_source_dir.resolve() / "PRD_DELIVERY.md"
+        if supplied_prd.is_file():
+            prd = supplied_prd
     if not prd.exists():
         print(json.dumps({"status": "PRD_MISSING", "path": str(prd)}, ensure_ascii=False))
         return 1
@@ -297,6 +446,32 @@ def main() -> int:
     final_prd = delivery_dir / "PRD_DELIVERY.md"
     if final_prd.resolve() != prd.resolve():
         shutil.copyfile(prd, final_prd)
+    version_history_path = None
+    if args.jira_snapshot and args.version_history_mode != "off":
+        version_history_path = root / ".agents" / "quality" / "prd-version-history.json"
+        version_history_run = run([
+            py, str(scripts / "validate_prd_version_history.py"),
+            "--prd", str(final_prd), "--out", str(version_history_path),
+        ], root, expect_zero=False)
+        version_history_status = load(version_history_path, {}).get("status", "BLOCKED")
+        if args.version_history_mode == "gate" and version_history_status == "BLOCKED":
+            print(json.dumps({"status": "PRD_VERSION_HISTORY_BLOCKED", "report": str(version_history_path), "run": version_history_run}, ensure_ascii=False, indent=2))
+            return 1
+    if args.jira_snapshot:
+        contract_path = args.projection_contract.resolve() if args.projection_contract else root / ".agents" / "quality" / "jira-projection-contract.json"
+        contract_path.parent.mkdir(parents=True, exist_ok=True)
+        contract_run = run([
+            py, str(scripts / "compile_jira_projection_contract.py"),
+            "--jira-snapshot", str(args.jira_snapshot.resolve()),
+            "--prd", str(final_prd),
+            "--workflow-id", args.workflow_id,
+            "--out", str(contract_path),
+            *( ["--title-mapping-reason", args.title_mapping_reason] if args.title_mapping_reason else [] ),
+        ], root, expect_zero=False)
+        if contract_run.get("result", {}).get("status") == "BLOCKED":
+            print(json.dumps({"status": "PROJECTION_CONTRACT_BLOCKED", "contract": str(contract_path), "compile": contract_run}, ensure_ascii=False, indent=2))
+            return 1
+        args.projection_contract = contract_path
     overview = delivery_dir / "Overview.html"
     jira = delivery_dir / "Jira_Description.md"
     m2 = root / ".agents" / "m2"
@@ -378,6 +553,7 @@ def main() -> int:
             shutil.copyfile(source_dir / "Prototype.html", prototype)
             shutil.copyfile(source_dir / "prototype-manifest.json", manifest)
             shutil.copyfile(source_dir / "Overview.html", overview)
+            rebind_supplied_artifacts(overview, manifest, final_prd, "r1", prototype)
             manifest_data = load(manifest, {})
             if manifest_data.get("prototypeHash") != digest(prototype):
                 print(json.dumps({"status": "ARTIFACT_SOURCE_BLOCKED", "error": "prototype manifest hash does not match supplied Prototype.html"}, ensure_ascii=False))
@@ -388,7 +564,7 @@ def main() -> int:
                 py, str(scripts / "artifact_sync_loop.py"), "--workflow-id", args.workflow_id,
                 "--prd", str(final_prd), "--prototype", str(prototype), "--manifest", str(manifest),
                 "--previous-manifest", str(previous_manifest), "--overview", str(overview),
-                "--from-revision", "r1", "--to-revision", "r1", "--m2-complete", "--out-dir", str(m2),
+                "--from-revision", "r1", "--to-revision", "r1", "--m2-complete", "--out-dir", str(m2), "--run-root", str(root),
             ]
             if args.browser_runner:
                 m2_cmd.extend(["--browser-runner", *args.browser_runner])
@@ -399,7 +575,7 @@ def main() -> int:
                 m2_cmd.extend(["--runtime-evidence", str(inherited_runtime.resolve())])
             m2_run = run(m2_cmd, root, expect_zero=False)
         else:
-            m2_cmd = [py, str(scripts / "m2_pipeline.py"), "--workflow-id", args.workflow_id, "--prd", str(final_prd), "--out-dir", str(m2), "--revision", "r1"]
+            m2_cmd = [py, str(scripts / "m2_pipeline.py"), "--workflow-id", args.workflow_id, "--prd", str(final_prd), "--out-dir", str(m2), "--revision", "r1", "--run-root", str(root)]
             if args.browser_runner:
                 m2_cmd.extend(["--browser-runner", *args.browser_runner])
             if args.require_real_browser:
@@ -423,7 +599,10 @@ def main() -> int:
         if source_dir:
             shutil.copyfile(source_dir / "Overview.html", overview)
         else:
-            run([py, str(scripts / "generate_prd_overview.py"), "--prd", str(final_prd), "--revision", "r1", "--out", str(overview)], root)
+            overview_cmd = [py, str(scripts / "generate_prd_overview.py"), "--prd", str(final_prd), "--revision", "r1", "--out", str(overview)]
+            if args.projection_contract:
+                overview_cmd.extend(["--contract", str(args.projection_contract.resolve())])
+            run(overview_cmd, root)
         save(pair_path, {"schemaVersion": 1, "pairId": "not-applicable", "workflowId": args.workflow_id, "artifactProfile": args.artifact_profile, "prdRevision": "r1", "prototypeRevision": "r1", "pairStatus": "NOT_APPLICABLE", "prdPath": str(final_prd), "prdHash": digest(final_prd), "prototypePath": "", "prototypeHash": "0" * 64, "createdAt": datetime.now(timezone.utc).isoformat(), "updatedAt": datetime.now(timezone.utc).isoformat()})
         save(consistency_path, {"schemaVersion": 1, "workflowId": args.workflow_id, "status": "PASS", "blockingCount": 0, "checks": [], "findings": [], "checkedAt": datetime.now(timezone.utc).isoformat()})
         save(runtime_path, {"status": "PASS", "consoleErrors": 0})
@@ -436,7 +615,12 @@ def main() -> int:
     if source_dir:
         shutil.copyfile(source_dir / "Jira_Description.md", jira)
     else:
-        run([py, str(scripts / "generate_jira_description.py"), "--prd", str(final_prd), "--requirement-key", args.requirement_id or args.workflow_id, "--out", str(jira)], root)
+        jira_cmd = [py, str(scripts / "generate_jira_description.py"), "--prd", str(final_prd), "--requirement-key", args.requirement_id or args.workflow_id, "--out", str(jira)]
+        if args.projection_contract:
+            jira_cmd.extend(["--contract", str(args.projection_contract.resolve()), "--metadata-out", str(root / ".agents" / "quality" / "jira-projection-manifest.json")])
+        run(jira_cmd, root)
+    decision_context_source = (source_dir / ".delivery" / "decision-context.json") if source_dir else None
+    stage_active_artifacts(delivery_dir, overview, jira, prototype, manifest, decision_context_source)
 
     hardening_dir = root / ".agents" / "hardening"
     hardening_dir.mkdir(parents=True, exist_ok=True)
@@ -585,17 +769,22 @@ def main() -> int:
         if capability_path.exists(): cmd.extend(["--capability-context", str(capability_path)])
         run(cmd, root)
     coverage_path = root / ".agents" / "reviews" / "SEMANTIC-FINAL-PACKAGE-REVIEW.coverage.json"
-    coverage_cmd = [py, str(scripts / "build_semantic_coverage.py"), "--semantic-input", str(semantic_input_path), "--prd", str(final_prd), "--out", str(coverage_path)]
-    if prototype: coverage_cmd.extend(["--prototype", str(prototype)])
-    if manifest: coverage_cmd.extend(["--manifest", str(manifest)])
-    if capability_path.exists(): coverage_cmd.extend(["--capability-context", str(capability_path)])
-    coverage_run = run(coverage_cmd, root, expect_zero=False)
     review_path = root / ".agents" / "reviews" / "SEMANTIC-FINAL-PACKAGE-REVIEW.review.json"
-    review_run = run([py, str(scripts / "semantic_consistency_review.py"), "--input", str(semantic_input_path), "--coverage", str(coverage_path), "--out", str(review_path)], root, expect_zero=False)
-    if review_run.get("result", {}).get("status") != "ACCEPTED":
-        print(json.dumps({"status": "SEMANTIC_BLOCKED", "coverage": coverage_run.get("result"), "review": review_run.get("result"), "semanticInput": str(semantic_input_path), "reviewPath": str(review_path)}, ensure_ascii=False, indent=2))
-        return 1
-    add_semantic_review_task(root, plan_path, args.workflow_id, review_path, coverage_path, semantic_input_path)
+    coverage_run = {"result": {"status": "SKIPPED"}}
+    review_run = {"result": {"status": "SKIPPED", "blockingCount": 0}}
+    semantic_consistency_status = "SKIPPED"
+    if args.semantic_consistency_mode != "off":
+        coverage_cmd = [py, str(scripts / "build_semantic_coverage.py"), "--semantic-input", str(semantic_input_path), "--prd", str(final_prd), "--out", str(coverage_path)]
+        if prototype: coverage_cmd.extend(["--prototype", str(prototype)])
+        if manifest: coverage_cmd.extend(["--manifest", str(manifest)])
+        if capability_path.exists(): coverage_cmd.extend(["--capability-context", str(capability_path)])
+        coverage_run = run(coverage_cmd, root, expect_zero=False)
+        review_run = run([py, str(scripts / "semantic_consistency_review.py"), "--input", str(semantic_input_path), "--coverage", str(coverage_path), "--out", str(review_path)], root, expect_zero=False)
+        semantic_consistency_status = str(review_run.get("result", {}).get("status", "BLOCKED"))
+        if semantic_consistency_status != "ACCEPTED" and args.semantic_consistency_mode == "gate":
+            print(json.dumps({"status": "SEMANTIC_BLOCKED", "coverage": coverage_run.get("result"), "review": review_run.get("result"), "semanticInput": str(semantic_input_path), "reviewPath": str(review_path)}, ensure_ascii=False, indent=2))
+            return 1
+        add_semantic_review_task(root, plan_path, args.workflow_id, review_path, coverage_path, semantic_input_path)
 
     semantic_model_path = root / ".agents" / "semantics" / "delivery-semantic-model.json"
     semantic_integration_path = root / ".agents" / "semantics" / "semantic-integration-review.json"
@@ -647,16 +836,67 @@ def main() -> int:
     prd_producer_result = load(root / ".agents" / "results" / "PRD-PRODUCE.result.json", {})
     prd_producer_mode = prd_producer_result.get("producerMode", "unknown")
     quality_cmd = [py, str(scripts / "validate_delivery_artifacts.py"), "--prd", str(final_prd), "--artifact-profile", args.artifact_profile, "--producer-mode", args.producer_mode, "--prd-producer-mode", prd_producer_mode, "--overview", str(overview), "--jira", str(jira), "--runtime", str(runtime_path), "--out", str(artifact_quality_path)]
+    if args.projection_contract:
+        quality_cmd.extend(["--projection-contract", str(args.projection_contract.resolve())])
     if prototype:
         quality_cmd.extend(["--prototype", str(prototype), "--manifest", str(manifest)])
     artifact_quality_run = run(quality_cmd, root, expect_zero=False)
     if artifact_quality_run.get("result", {}).get("status") != "PASS":
         print(json.dumps({"status": "ARTIFACT_QUALITY_BLOCKED", "quality": artifact_quality_run}, ensure_ascii=False, indent=2))
         return 1
+    prototype_quality_path = root / ".agents" / "quality" / "prototype-quality.json"
+    prototype_quality_status = "SKIPPED"
+    prototype_quality_run = None
+    agent_enforcement_path = root / ".agents" / "quality" / "agent-enforcement.json"
+    agent_enforcement = {}
+    agent_enforcement_run = None
+    if args.agent_enforcement_mode != "off":
+        agent_enforcement_run = run([
+            py, str(scripts / "audit_agent_enforcement.py"),
+            "--run-root", str(root), "--workflow-id", args.workflow_id,
+            "--revision", str(load(delivery_dir / ".delivery" / "candidate-seal.json", {}).get("revision") or "r1"),
+            "--out", str(agent_enforcement_path),
+        ], root, expect_zero=False)
+        agent_enforcement = load(agent_enforcement_path, {}) if agent_enforcement_path.exists() else {}
+        if args.agent_enforcement_mode == "gate" and not (
+            agent_enforcement.get("status") == "PASS"
+            and agent_enforcement.get("productionEligible") is True
+        ):
+            blocked = {
+                "schemaVersion": 1, "status": "AGENT_ENFORCEMENT_BLOCKED",
+                "workflowId": args.workflow_id, "artifactProfile": args.artifact_profile,
+                "agentEnforcement": str(agent_enforcement_path) if agent_enforcement_path.exists() else None,
+                "agentEnforcementStatus": agent_enforcement.get("status", "MISSING"),
+                "agentEnforcementProductionEligible": agent_enforcement.get("productionEligible", False),
+                "agentEnforcementRun": agent_enforcement_run,
+                "checkedAt": datetime.now(timezone.utc).isoformat(),
+            }
+            save(root / ".agents" / "quality" / "delivery-pipeline-report.json", blocked)
+            print(json.dumps(blocked, ensure_ascii=False, indent=2))
+            return 2
+    if prototype and manifest and args.prototype_quality_mode != "off":
+        prototype_quality_cmd = [
+            py, str(scripts / "validate_prototype_quality.py"),
+            "--prototype", str(prototype), "--manifest", str(manifest),
+            "--policy", str(args.prototype_quality_policy.resolve()),
+            "--out", str(prototype_quality_path),
+        ]
+        if args.semantic_decisions:
+            prototype_quality_cmd.extend(["--semantic-decisions", str(args.semantic_decisions.resolve())])
+        if runtime_path.exists():
+            prototype_quality_cmd.extend(["--runtime-evidence", str(runtime_path)])
+        prototype_quality_run = run(prototype_quality_cmd, root, expect_zero=False)
+        prototype_quality_status = load(prototype_quality_path, {}).get("status", "BLOCKED") if prototype_quality_path.exists() else "BLOCKED"
+        if args.prototype_quality_mode == "gate" and prototype_quality_status != "PASS":
+            print(json.dumps({"status": "PROTOTYPE_QUALITY_BLOCKED", "prototypeQuality": prototype_quality_run, "path": str(prototype_quality_path)}, ensure_ascii=False, indent=2))
+            return 1
     package_evidence = {
         "schemaVersion": 1, "workflowId": args.workflow_id, "artifactProfile": args.artifact_profile, "revision": "r1",
         "artifacts": artifacts,
         "artifactQualityPath": str(artifact_quality_path),
+        "prototypeQualityPath": str(prototype_quality_path) if prototype_quality_path.exists() else None,
+        "prototypeQualityStatus": prototype_quality_status,
+        "prototypeQualityMode": args.prototype_quality_mode,
         "runtimeEvidencePath": str(runtime_path),
         **({"prototypeManifestPath": str(manifest.resolve())} if manifest else {}),
         "gates": {
@@ -666,6 +906,8 @@ def main() -> int:
         "technicalGapsPath": str((root / ".agents" / "context" / "technical-gaps.json").resolve()),
         **({"researchQueryResult": str(research_query_result_path)} if research_query_result_path.exists() else {}),
         **({"generationContract": str(generation_contract_path)} if generation_contract_path.exists() else {}),
+        **({"jiraProjectionContract": str(args.projection_contract.resolve())} if args.projection_contract else {}),
+        **({"prdVersionHistory": str(version_history_path.resolve())} if version_history_path else {}),
         "deliveryOperatingProcedurePath": str(procedure_path),
         "deliveryOperatingProcedureSha256": digest(procedure_path),
         "deliveryOperatingProcedureStatus": procedure.get("status"),
@@ -678,6 +920,26 @@ def main() -> int:
         "policyLockSha256": digest(delivery_policy_lock),
         "generationObligationsPath": str(delivery_obligations),
         "generationObligationsSha256": digest(delivery_obligations),
+        "rulePackPath": str(delivery_rule_pack),
+        "rulePackSha256": digest(delivery_rule_pack),
+        "rulePackContentSha256": load(delivery_rule_pack, {}).get("contentSha256"),
+        "agentEnforcementPath": str(agent_enforcement_path) if agent_enforcement_path.exists() else None,
+        "agentEnforcementSha256": digest(agent_enforcement_path) if agent_enforcement_path.exists() else None,
+        "agentEnforcementStatus": agent_enforcement.get("status", "SKIPPED") if args.agent_enforcement_mode != "off" else "SKIPPED",
+        "agentEnforcementProductionEligible": bool(agent_enforcement.get("productionEligible")) if agent_enforcement else False,
+        "agentEnforcementMode": args.agent_enforcement_mode,
+        "capabilityRepairCyclePath": str(capability_repair_bundle_path) if capability_repair_bundle_path.is_file() else None,
+        "capabilityRepairCycleSha256": digest(capability_repair_bundle_path) if capability_repair_bundle_path.is_file() else None,
+        "capabilityRepairCycleStatus": capability_repair_validation.get("reportStatus", "SKIPPED"),
+        "capabilityRepairCycleMode": args.capability_repair_mode,
+        "capabilityRepairRulePackSha256": capability_repair_validation.get("rulePackSha256"),
+        "capabilityRepairRulePackContentSha256": capability_repair_validation.get("rulePackContentSha256"),
+        "capabilityRepairStatus": capability_repair_validation.get("status", "SKIPPED"),
+        "capabilityRepairProductionEligible": bool(capability_repair_validation.get("productionEligible")),
+        "capabilityRepairValidationPath": str(capability_repair_validation_path) if capability_repair_validation_path.is_file() else None,
+        "capabilityRepairOutcome": (repair_cycle or {}).get("capabilityRepairOutcome", "NO_REPAIR"),
+        "runContextPath": str(run_context_path),
+        "runContextSha256": digest(run_context_path),
         "hardeningSummaryPath": str(hardening_summary_path),
         "hardeningSummarySha256": digest(hardening_summary_path),
         "hardening": hardening_summary,
@@ -723,7 +985,6 @@ def main() -> int:
             return 1
     audit_stage_path = root / ".agents" / "audit" / "delivery-audit-stage.json"
     audit_stage = None
-    repair_cycle = None
     if args.audit_mode == "gate":
         if args.repair_mode == "bounded":
             repair_cycle_path = root / ".agents" / "audit" / "repair-cycle-report.json"
@@ -750,8 +1011,14 @@ def main() -> int:
                 "--source-root", str(args.audit_source_root.resolve()),
                 "--requirement", str(args.requirement.resolve()),
                 "--declarations-dir", str(root / ".agents" / "policy" / "declarations"),
+                "--capability-repair-mode", args.capability_repair_mode,
+                "--capability-rule-pack", str(delivery_rule_pack),
+                "--requirement-types", ",".join(requirement_types),
+                "--prototype-status", args.prototype_status,
+                "--ui-ownership", args.ui_ownership,
                 *(["--external-findings", str(args.external_findings.resolve()), "--external-skill-id", args.external_skill_id] if args.external_findings else []),
                 *(["--producer-registry", str(args.producer_registry.resolve())] if args.producer_registry else []),
+                *( ["--capability-repair-worker", *args.capability_repair_worker] if args.capability_repair_worker else [] ),
             ], root, expect_zero=False)
             repair_cycle = load(repair_cycle_path, {}) if repair_cycle_path.exists() else {}
             audit_stage_path = repair_cycle_path
@@ -828,23 +1095,67 @@ def main() -> int:
         if review_path.is_file():
             add_semantic_review_task(root, plan_path, args.workflow_id, review_path, root / ".agents" / "reviews" / "SEMANTIC-FINAL-PACKAGE-REVIEW.coverage.json", semantic_input_path)
     finalize_worker = scripts / "deterministic_worker.py"
-    full = run([py, str(scripts / "delivery_loop.py"), "--run-root", str(root), "--plan", str(plan_path), "--requirement", str(args.requirement.resolve()), "--worker", str(finalize_worker), "--runtime", "noop", "--timeout", str(args.timeout)], root, expect_zero=False)
+    full = run_stage("DELIVERY_FINALIZE", [py, str(scripts / "delivery_loop.py"), "--run-root", str(root), "--plan", str(plan_path), "--requirement", str(args.requirement.resolve()), "--worker", str(finalize_worker), "--runtime", "noop", "--timeout", str(args.timeout)], root, expect_zero=False)
     status = full.get("result", {}).get("status")
     if status != "M1_CONTRACT_COMPLETE":
         print(json.dumps({"status": "FINALIZATION_BLOCKED", "core": core.get("result"), "full": full, "artifactPhase": "PASS", "semanticInput": str(semantic_input_path)}, ensure_ascii=False, indent=2))
         return 1
+    candidate_build_path = root / ".agents" / "audit" / "candidate-build-report.json"
+    if args.readiness_mode == "gate" and not (delivery_dir / ".delivery" / "candidate-seal.json").is_file():
+        if args.artifact_source_dir:
+            supplied_decision_context = args.artifact_source_dir.resolve() / ".delivery" / "decision-context.json"
+            if supplied_decision_context.is_file():
+                shutil.copyfile(supplied_decision_context, delivery_dir / ".delivery" / "decision-context.json")
+        candidate_materialize_run = materialize_candidate_bundle(
+            delivery_dir, final_prd, overview, jira, prototype, manifest,
+            args.workflow_id, args.requirement_id or args.workflow_id, args.requirement_name,
+            final_revision, candidate_build_path,
+        )
+        if candidate_materialize_run.get("result", {}).get("status") != "PASS":
+            print(json.dumps({"status": "CANDIDATE_SEAL_BLOCKED", "candidateBuild": candidate_materialize_run, "path": str(candidate_build_path)}, ensure_ascii=False, indent=2))
+            return 1
     handoff = root / ".agents" / "handoffs" / "delivery-ready.handoff.json"
     quality_exit = root / ".agents" / "quality" / "delivery-quality-exit.json"
     state_consistency = root / ".agents" / "quality" / "state-consistency.json"
     run([py, str(scripts / "validate_delivery_state_consistency.py"), "--run-root", str(root), "--plan", str(plan_path), "--out", str(state_consistency)], root)
     declarations_path = root / ".agents" / "policy" / "obligation-declarations.json"
-    collect_cmd = [
-        py, str(scripts / "collect_obligation_declarations.py"), "--obligations", str(obligations_path),
-        "--declarations-dir", str(root / ".agents" / "policy" / "declarations"), "--out", str(declarations_path),
-    ]
-    if source_dir and (source_dir / "obligation-declarations.json").exists():
-        collect_cmd.extend(["--input", str(source_dir / "obligation-declarations.json")])
-    declaration_collect_run = run(collect_cmd, root, expect_zero=False)
+    declarations_dir = root / ".agents" / "policy" / "declarations"
+    supplied_declarations = source_dir / "obligation-declarations.json" if source_dir else None
+    has_supplied_declarations = bool(
+        (supplied_declarations and supplied_declarations.is_file())
+        or (declarations_dir.is_dir() and any(declarations_dir.glob("*.json")))
+    )
+    declarations_mode = args.declarations_mode
+    if declarations_mode == "auto":
+        declarations_mode = "provided" if has_supplied_declarations else "evidence"
+    declaration_generation_run: dict[str, Any]
+    if declarations_mode == "evidence":
+        declaration_generation_run = run([
+            py, str(scripts / "build_obligation_declarations.py"),
+            "--obligations", str(obligations_path),
+            "--semantic-review", str(review_path),
+            "--quality-exit", str(quality_exit),
+            "--artifact-root", str(delivery_dir),
+            "--out", str(declarations_path),
+        ], root, expect_zero=False)
+    else:
+        collect_cmd = [
+            py, str(scripts / "collect_obligation_declarations.py"), "--obligations", str(obligations_path),
+            "--declarations-dir", str(declarations_dir), "--out", str(declarations_path),
+        ]
+        if supplied_declarations and supplied_declarations.is_file():
+            collect_cmd.extend(["--input", str(supplied_declarations)])
+        declaration_generation_run = run(collect_cmd, root, expect_zero=False)
+    if not declarations_path.is_file():
+        # Keep a schema-valid, explicitly empty declaration file so the blocker
+        # is reported by the validator rather than as a missing-file crash.
+        fallback_collect_run = run([
+            py, str(scripts / "collect_obligation_declarations.py"),
+            "--obligations", str(obligations_path),
+            "--declarations-dir", str(declarations_dir),
+            "--out", str(declarations_path),
+        ], root, expect_zero=False)
+        declaration_generation_run = {"blockedGeneration": declaration_generation_run, "fallbackCollect": fallback_collect_run}
     declarations_validation_path = root / ".agents" / "policy" / "obligation-declarations-validation.json"
     declaration_validation_run = run([
         py, str(scripts / "validate_obligation_declarations.py"), "--obligations", str(obligations_path),
@@ -863,6 +1174,51 @@ def main() -> int:
     })
     save(package_evidence_path, package_evidence)
     obligation_declarations_ok = declaration_validation_run.get("returnCode") == 0
+    final_gate_mode_effective = args.final_gate_mode
+    if args.readiness_mode != "gate" and final_gate_mode_effective == "gate":
+        final_gate_mode_effective = "advisory"
+    final_gate_status = "SKIPPED"
+    final_seal_status = "SKIPPED"
+    final_gate_build_run = None
+    gate_projection_run = None
+    final_seal_run = None
+    gate_results_dir = delivery_dir / ".delivery" / "gate-results" / final_revision
+    gate_projection_manifest = delivery_dir / ".delivery" / "gate-projections-manifest.json"
+    final_seal_path = delivery_dir / ".delivery" / "final-seal.json"
+    if final_gate_mode_effective != "off" and (delivery_dir / ".delivery" / "candidate-seal.json").is_file():
+        if final_seal_path.is_file():
+            archive_dir = delivery_dir / ".delivery" / "archive" / f"pre-final-gate-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')}"
+            archive_dir.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(final_seal_path), str(archive_dir / "final-seal.json"))
+        final_gate_build_run = run([
+            py, str(scripts / "build_gate_results_from_evidence.py"),
+            "--bundle", str(delivery_dir),
+            "--workflow-id", args.workflow_id,
+            "--revision", final_revision,
+            "--m2-dir", str(m2),
+            "--semantic-review", str(review_path),
+            "--quality-exit", str(quality_exit),
+            "--declarations-validation", str(declarations_validation_path),
+            "--out-dir", str(gate_results_dir),
+        ], root, expect_zero=False)
+        gate_summary = load(gate_results_dir / "summary.json", {})
+        gate_projection_run = run([
+            py, str(scripts / "build_gate_projections.py"),
+            "--bundle", str(delivery_dir),
+            "--revision", final_revision,
+            "--gate-dir", str(gate_results_dir),
+            "--out-manifest", str(gate_projection_manifest),
+        ], root, expect_zero=False)
+        final_gate_status = "PASS" if all(value == "PASS" for value in (gate_summary.get("results") or {}).values()) and bool(gate_summary.get("results")) else "BLOCKED"
+        if final_gate_mode_effective == "gate":
+            final_seal_run = run([
+                py, str(scripts / "build_final_seal.py"),
+                "--bundle", str(delivery_dir),
+                "--revision", final_revision,
+            ], root, expect_zero=False)
+            final_seal_status = "DESIGN_READY" if final_seal_run.get("returnCode") == 0 and final_seal_path.is_file() else "BLOCKED"
+        else:
+            final_seal_status = "ADVISORY_ONLY"
     readiness_path = root / ".agents" / "delivery-readiness.json"
     readiness_run = run([
         py, str(scripts / "verify_delivery_bundle_integrity.py"),
@@ -872,6 +1228,60 @@ def main() -> int:
     readiness = load(readiness_path, {}) if readiness_path.exists() else {}
     readiness_status = str(readiness.get("status", "BUNDLE_BLOCKED"))
     readiness_ok = readiness_status == "DESIGN_READY" and readiness.get("designReady") is True
+    spec_governance_path = root / ".agents" / "quality" / "spec-governance.json"
+    spec_governance_delivery = delivery_dir / ".delivery" / "spec-governance.json"
+    spec_governance: dict[str, Any] = {}
+    spec_governance_run = None
+    if args.spec_governance_mode != "off":
+        spec_cmd = [
+            py, str(scripts / "validate_spec_governance.py"),
+            "--delivery-root", str(delivery_dir),
+            "--artifact-profile", args.artifact_profile,
+            "--policy-lock", str(delivery_policy_lock),
+            "--policy", str(args.spec_governance_policy.resolve()),
+            "--workflow-id", args.workflow_id,
+            "--artifact-revision", final_revision,
+            "--mode", args.spec_governance_mode,
+            "--out", str(spec_governance_path),
+        ]
+        if delivery_spec_lock.is_file():
+            spec_cmd.extend(["--spec-source-lock", str(delivery_spec_lock)])
+        if delivery_ui_selection.is_file():
+            spec_cmd.extend(["--ui-resource-selection", str(delivery_ui_selection)])
+        if delivery_ui_resolution.is_file():
+            spec_cmd.extend(["--ui-resource-resolution", str(delivery_ui_resolution)])
+        spec_governance_run = run(spec_cmd, root, expect_zero=False)
+        spec_governance = load(spec_governance_path, {}) if spec_governance_path.exists() else {}
+        if spec_governance_path.exists():
+            shutil.copyfile(spec_governance_path, spec_governance_delivery)
+            package_evidence = load(package_evidence_path, {})
+            package_evidence.update({
+                "specGovernancePath": str(spec_governance_delivery),
+                "specGovernanceSha256": digest(spec_governance_delivery),
+                "specGovernanceStatus": spec_governance.get("status"),
+                "specGovernanceProfile": spec_governance.get("validationProfile"),
+                "productionEligible": spec_governance.get("productionEligible", False),
+            })
+            save(package_evidence_path, package_evidence)
+        spec_gate_ok = spec_governance.get("status") == "PASS" and spec_governance.get("productionEligible") is True
+        if args.spec_governance_mode == "gate" and not spec_gate_ok:
+            blocked_report = {
+                "schemaVersion": 1,
+                "status": "SPEC_GOVERNANCE_BLOCKED",
+                "workflowId": args.workflow_id,
+                "artifactProfile": args.artifact_profile,
+                "artifacts": artifacts,
+                "handoff": str(handoff),
+                "specGovernance": str(spec_governance_path) if spec_governance_path.exists() else None,
+                "specGovernanceStatus": spec_governance.get("status", "MISSING"),
+                "specGovernanceProfile": spec_governance.get("validationProfile", "UNKNOWN"),
+                "productionEligible": spec_governance.get("productionEligible", False),
+                "specGovernanceRun": spec_governance_run,
+                "checkedAt": datetime.now(timezone.utc).isoformat(),
+            }
+            save(root / ".agents" / "quality" / "delivery-pipeline-report.json", blocked_report)
+            print(json.dumps({"status": "SPEC_GOVERNANCE_BLOCKED", "specGovernance": blocked_report, "report": str(root / ".agents" / "quality" / "delivery-pipeline-report.json")}, ensure_ascii=False, indent=2))
+            return 2
     if args.readiness_mode == "gate" and not readiness_ok:
         readiness_evidence = {
             "status": readiness_status,
@@ -891,6 +1301,15 @@ def main() -> int:
             "handoff": str(handoff),
             "readinessMode": args.readiness_mode,
             "readinessStatus": readiness_status,
+            "finalGateMode": final_gate_mode_effective,
+            "finalGateStatus": final_gate_status,
+            "finalSealStatus": final_seal_status,
+            "gateResultsDir": str(gate_results_dir) if gate_results_dir.exists() else None,
+            "gateProjectionsManifest": str(gate_projection_manifest) if gate_projection_manifest.is_file() else None,
+            "finalSeal": str(final_seal_path) if final_seal_path.is_file() else None,
+            "finalGateBuildRun": final_gate_build_run,
+            "gateProjectionRun": gate_projection_run,
+            "finalSealRun": final_seal_run,
             "contentReady": readiness_evidence["contentReady"],
             "evidenceReady": readiness_evidence["evidenceReady"],
             "bundleReady": readiness_evidence["bundleReady"],
@@ -900,6 +1319,9 @@ def main() -> int:
             "policyLockSha256": digest(delivery_policy_lock),
             "generationObligations": str(delivery_obligations),
             "generationObligationsSha256": digest(delivery_obligations),
+            "rulePack": str(delivery_rule_pack),
+            "rulePackSha256": digest(delivery_rule_pack),
+            "rulePackContentSha256": load(delivery_rule_pack, {}).get("contentSha256"),
             "obligationDeclarations": str(delivery_declarations),
             "obligationDeclarationsSha256": digest(delivery_declarations),
             "obligationDeclarationsValidation": str(delivery_declarations_validation),
@@ -919,11 +1341,17 @@ def main() -> int:
             py, str(scripts / "orchestrate.py"), "sync-delivery", "--run-root", str(root),
             "--handoff", str(handoff),
         ], root, expect_zero=False)
-        control_plane_run = run([
+        control_plane_cmd = [
             py, str(scripts / "validate_delivery_control_plane.py"), "--run-root", str(root),
             "--bundle", str(delivery_dir), "--readiness", str(readiness_path), "--handoff", str(handoff),
             "--out", str(control_plane_path),
-        ], root, expect_zero=False)
+        ]
+        if args.spec_governance_mode != "off":
+            control_plane_cmd.extend([
+                "--spec-governance-report", str(spec_governance_path),
+                "--spec-governance-mode", args.spec_governance_mode,
+            ])
+        control_plane_run = run(control_plane_cmd, root, expect_zero=False)
         control_plane = load(control_plane_path, {}) if control_plane_path.exists() else {}
         control_plane_ok = control_plane_sync.get("returnCode") == 0 and control_plane.get("status") == "PASS"
         if args.readiness_mode == "gate" and not control_plane_ok:
@@ -1212,11 +1640,157 @@ def main() -> int:
         "optimizerPreflightStatus": optimizer_preflight.get("status"),
         "optimizerPreflightProposalCount": len(optimizer_preflight.get("proposals") or []),
         "optimizerPreflightValidationPath": str(optimizer_preflight_validation_path),
+        "finalGateMode": final_gate_mode_effective,
+        "finalGateStatus": final_gate_status,
+        "gateResultsDir": str(gate_results_dir) if gate_results_dir.exists() else None,
+        "gateProjectionsManifestPath": str(gate_projection_manifest) if gate_projection_manifest.is_file() else None,
+        "gateProjectionsManifestSha256": digest(gate_projection_manifest) if gate_projection_manifest.is_file() else None,
+        "finalSealStatus": final_seal_status,
+        "finalSealPath": str(final_seal_path) if final_seal_path.is_file() else None,
+        "finalSealSha256": digest(final_seal_path) if final_seal_path.is_file() else None,
+    })
+    save(package_evidence_path, package_evidence)
+
+    run_context_run = run([
+        py, str(scripts / "build_run_context.py"),
+        "--workflow-id", args.workflow_id, "--revision", final_revision,
+        "--run-root", str(root), "--artifact-root", str(delivery_dir),
+        "--artifact-profile", args.artifact_profile,
+        "--prototype-status", args.prototype_status,
+        "--ui-ownership", args.ui_ownership,
+        "--requirement-types", ",".join(requirement_types),
+        "--policy-lock", str(delivery_policy_lock),
+        "--rule-pack", str(delivery_rule_pack),
+        "--generation-obligations", str(delivery_obligations),
+        "--evidence-root", str(root / ".agents" / "evidence"),
+        "--package-evidence", str(package_evidence_path),
+        "--audit-mode", args.audit_mode,
+        "--capability-repair-mode", args.capability_repair_mode,
+        "--agent-enforcement-mode", args.agent_enforcement_mode,
+        "--spec-governance-mode", args.spec_governance_mode,
+        "--existing", str(run_context_path), "--out", str(run_context_path),
+    ], root, expect_zero=False)
+    if run_context_run.get("returnCode") != 0:
+        print(json.dumps({"status": "RUN_CONTEXT_BLOCKED", "run": run_context_run, "path": str(run_context_path)}, ensure_ascii=False, indent=2))
+        return 1
+    package_evidence = load(package_evidence_path, package_evidence)
+    package_evidence.update({"runContextPath": str(run_context_path), "runContextSha256": digest(run_context_path)})
+    save(package_evidence_path, package_evidence)
+
+    # Capability Repair Cycle runs only after the final artifacts and readiness
+    # evidence exist. Generated evidence is rewritten into the sealed delivery
+    # directory with a bundle-local check-result reference, so it remains
+    # reproducible without the transient .agents workspace.
+    if args.capability_repair_mode != "off":
+        capability_repair_source = args.capability_repair_cycle.resolve() if args.capability_repair_cycle else None
+        if capability_repair_source is None and repair_cycle:
+            integrated_cycle = repair_cycle.get("capabilityRepairCycle")
+            if integrated_cycle:
+                capability_repair_source = Path(str(integrated_cycle)).expanduser().resolve()
+        if capability_repair_source is not None:
+            if not capability_repair_source.is_file():
+                capability_repair_validation = {
+                    "status": "FAIL",
+                    "errors": [f"CAPABILITY_REPAIR_REPORT_NOT_FOUND: {capability_repair_source}"],
+                }
+            else:
+                shutil.copyfile(capability_repair_source, capability_repair_cycle_path)
+        else:
+            capability_check_run = run([
+                py, str(scripts / "capability_adapter.py"), "check",
+                "--rule-pack", str(delivery_rule_pack),
+                "--artifact-root", str(delivery_dir),
+                "--run-root", str(root),
+                "--workflow-id", args.workflow_id,
+                "--revision", final_revision,
+                "--artifact-profile", args.artifact_profile,
+                "--requirement-types", ",".join(requirement_types),
+                "--prototype-status", args.prototype_status,
+                "--ui-ownership", args.ui_ownership,
+                "--out", str(capability_repair_check_path),
+            ], root, expect_zero=False)
+            if capability_repair_check_path.is_file():
+                capability_cycle_run = run([
+                    py, str(scripts / "run_capability_repair_cycle.py"),
+                    "--rule-pack", str(delivery_rule_pack),
+                    "--check-result", str(capability_repair_check_path),
+                    "--artifact-root", str(delivery_dir),
+                    "--run-root", str(root),
+                    "--out", str(capability_repair_cycle_path),
+                ], root, expect_zero=False)
+            else:
+                capability_cycle_run = {"returnCode": 1, "result": {"status": "BLOCKED"}, "stdout": "", "stderr": "capability check produced no report"}
+        if capability_repair_cycle_path.is_file():
+            cycle_document = load(capability_repair_cycle_path, {})
+            source_check = resolve_capability_check_path(capability_repair_cycle_path, str(cycle_document.get("checkResult") or ""))
+            if source_check.is_file():
+                shutil.copyfile(source_check, capability_repair_bundle_check_path)
+                cycle_document["checkResult"] = capability_repair_bundle_check_path.name
+                save(capability_repair_bundle_path, cycle_document)
+            else:
+                capability_repair_validation = {
+                    "status": "FAIL",
+                    "errors": [f"CHECK_RESULT_MISSING: {source_check}"],
+                }
+        capability_repair_validation_run = run([
+            py, str(scripts / "validate_capability_repair_evidence.py"),
+            "--rule-pack", str(delivery_rule_pack),
+            "--mode", args.capability_repair_mode,
+            *(["--report", str(capability_repair_bundle_path)] if capability_repair_bundle_path.is_file() else []),
+            "--out", str(capability_repair_validation_path),
+        ], root, expect_zero=(args.capability_repair_mode != "gate"))
+        if capability_repair_validation_path.is_file():
+            capability_repair_validation = load(capability_repair_validation_path, {})
+        package_evidence.update({
+            "capabilityRepairCyclePath": str(capability_repair_bundle_path) if capability_repair_bundle_path.is_file() else None,
+            "capabilityRepairCycleSha256": digest(capability_repair_bundle_path) if capability_repair_bundle_path.is_file() else None,
+            "capabilityRepairCycleStatus": capability_repair_validation.get("reportStatus", "SKIPPED"),
+            "capabilityRepairCycleMode": args.capability_repair_mode,
+            "capabilityRepairRulePackSha256": capability_repair_validation.get("rulePackSha256"),
+            "capabilityRepairRulePackContentSha256": capability_repair_validation.get("rulePackContentSha256"),
+            "capabilityRepairStatus": capability_repair_validation.get("status", "FAIL"),
+            "capabilityRepairProductionEligible": bool(capability_repair_validation.get("productionEligible")),
+            "capabilityRepairValidationPath": str(capability_repair_validation_path) if capability_repair_validation_path.is_file() else None,
+            "capabilityRepairOutcome": (repair_cycle or {}).get("capabilityRepairOutcome", "NO_REPAIR"),
+        })
+        save(package_evidence_path, package_evidence)
+        if args.capability_repair_mode == "gate" and capability_repair_validation.get("status") != "PASS":
+            blocked = {
+                "schemaVersion": 1,
+                "status": "CAPABILITY_REPAIR_BLOCKED",
+                "workflowId": args.workflow_id,
+                "artifactProfile": args.artifact_profile,
+                "capabilityRepairMode": args.capability_repair_mode,
+                "capabilityRepairCycle": str(capability_repair_bundle_path) if capability_repair_bundle_path.is_file() else None,
+                "capabilityRepairValidation": str(capability_repair_validation_path) if capability_repair_validation_path.is_file() else None,
+                "errors": capability_repair_validation.get("errors", ["capability repair validation did not pass"]),
+                "checkedAt": datetime.now(timezone.utc).isoformat(),
+            }
+            save(root / ".agents" / "quality" / "delivery-pipeline-report.json", blocked)
+            print(json.dumps(blocked, ensure_ascii=False, indent=2))
+            return 1
+
+    extension_run = run([
+        py, str(scripts / "build_package_evidence_extensions.py"),
+        "--package-evidence", str(package_evidence_path),
+        "--out-dir", str(extension_dir),
+        "--manifest-out", str(extension_manifest_path),
+    ], root, expect_zero=False)
+    if extension_run.get("returnCode") != 0 or not extension_manifest_path.is_file():
+        print(json.dumps({"status": "PACKAGE_EVIDENCE_EXTENSIONS_BLOCKED", "run": extension_run, "path": str(extension_manifest_path)}, ensure_ascii=False, indent=2))
+        return 1
+    extension_manifest = load(extension_manifest_path, {})
+    package_evidence = load(package_evidence_path, package_evidence)
+    package_evidence.update({
+        "extensionManifestPath": str(extension_manifest_path),
+        "extensionManifestSha256": digest(extension_manifest_path),
+        "extensionRefs": extension_manifest.get("extensions", []),
     })
     save(package_evidence_path, package_evidence)
 
     complete_input = root / ".agents" / "quality" / "delivery-complete-input.json"
-    evidence_paths = [quality_exit, final_gate_path, pair_path, consistency_path, state_consistency, benchmark_result, benchmark_data, review_path, semantic_input_path, recover_path, handoff, research_index_path, artifact_quality_path, hardening_summary_path, decision_graph_path, runtime_ac_path, external_contract_path, procedure_path, procedure_validation_path, cost_ledger_path, episode_path, episode_validation_path, collaboration_path, collaboration_markdown_path, collaboration_validation_path, rehearsal_path, rehearsal_markdown_path, rehearsal_validation_path, observer_path, observer_validation_path, optimizer_preflight_path, optimizer_preflight_validation_path, package_evidence_path]
+    extension_paths = [Path(item["path"]) for item in (extension_manifest.get("extensions") or []) if item.get("path")]
+    evidence_paths = [quality_exit, final_gate_path, pair_path, consistency_path, state_consistency, benchmark_result, benchmark_data, review_path, semantic_input_path, recover_path, handoff, research_index_path, artifact_quality_path, hardening_summary_path, decision_graph_path, runtime_ac_path, external_contract_path, procedure_path, procedure_validation_path, cost_ledger_path, episode_path, episode_validation_path, collaboration_path, collaboration_markdown_path, collaboration_validation_path, rehearsal_path, rehearsal_markdown_path, rehearsal_validation_path, observer_path, observer_validation_path, optimizer_preflight_path, optimizer_preflight_validation_path, package_evidence_path, run_context_path, extension_manifest_path, spec_governance_path, agent_enforcement_path, capability_repair_validation_path, capability_repair_bundle_path, capability_repair_bundle_check_path, *extension_paths]
     if challenger:
         evidence_paths.append(challenger_path)
     manifest = [{"path": path.name, "sha256": digest(path)} for path in evidence_paths if path.exists()]
@@ -1265,6 +1839,9 @@ def main() -> int:
         "workflowId": args.workflow_id,
         "artifactProfile": args.artifact_profile,
         "artifacts": artifacts,
+        "prototypeQualityMode": args.prototype_quality_mode,
+        "prototypeQualityStatus": prototype_quality_status,
+        "prototypeQuality": str(prototype_quality_path) if prototype_quality_path.exists() else None,
         "semanticReview": str(review_path),
         "qualityExit": str(quality_exit),
         "handoff": str(handoff),
@@ -1308,6 +1885,8 @@ def main() -> int:
         "generationContractMode": args.generation_contract_mode,
         "generationContractStatus": generation_contract_status,
         "generationContract": str(generation_contract_path) if generation_contract_path.exists() else None,
+        "jiraProjectionContract": str(args.projection_contract.resolve()) if args.projection_contract else None,
+        "prdVersionHistory": str(version_history_path.resolve()) if version_history_path else None,
         "semanticClosureMode": args.semantic_closure_mode,
         "decisionImpactStatus": hardening_statuses["decisionImpact"],
         "decisionImpactGraph": str(decision_graph_path) if decision_graph_path.exists() else None,
@@ -1318,6 +1897,8 @@ def main() -> int:
         "externalContractStatus": hardening_statuses["externalSkillContract"],
         "externalContract": str(external_contract_path) if external_contract_path.exists() else None,
         "hardeningSummary": str(hardening_summary_path),
+        "semanticConsistencyMode": args.semantic_consistency_mode,
+        "semanticConsistencyStatus": semantic_consistency_status,
         "semanticDecompositionMode": args.semantic_decomposition_mode,
         "semanticDecompositionStatus": semantic_decomposition_status,
         "semanticModel": str(semantic_model_path) if semantic_model_path.exists() else None,
@@ -1327,6 +1908,39 @@ def main() -> int:
         "semanticAggregate": str(semantic_aggregate_path) if semantic_aggregate_path.exists() else None,
         "readinessMode": args.readiness_mode,
         "readinessStatus": readiness_status,
+        "declarationsMode": args.declarations_mode,
+        "declarationGenerationRun": declaration_generation_run,
+        "finalGateMode": final_gate_mode_effective,
+        "finalGateStatus": final_gate_status,
+        "gateResultsDir": str(gate_results_dir) if gate_results_dir.exists() else None,
+        "gateProjectionsManifest": str(gate_projection_manifest) if gate_projection_manifest.is_file() else None,
+        "gateProjectionRun": gate_projection_run,
+        "finalSealStatus": final_seal_status,
+        "finalSeal": str(final_seal_path) if final_seal_path.is_file() else None,
+        "finalSealRun": final_seal_run,
+        "specGovernanceMode": args.spec_governance_mode,
+        "specGovernanceStatus": spec_governance.get("status", "SKIPPED"),
+        "specGovernanceProfile": spec_governance.get("validationProfile", "SKIPPED"),
+        "specGovernanceProductionEligible": spec_governance.get("productionEligible", False),
+        "specGovernance": str(spec_governance_path) if spec_governance_path.exists() else None,
+        "specGovernanceRun": spec_governance_run,
+        "agentEnforcementMode": args.agent_enforcement_mode,
+        "agentEnforcementStatus": agent_enforcement.get("status", "SKIPPED"),
+        "agentEnforcementProductionEligible": bool(agent_enforcement.get("productionEligible")) if agent_enforcement else False,
+        "agentEnforcement": str(agent_enforcement_path) if agent_enforcement_path.exists() else None,
+        "agentEnforcementRun": agent_enforcement_run,
+        "capabilityRepairMode": args.capability_repair_mode,
+        "capabilityRepairCycle": str(capability_repair_bundle_path) if capability_repair_bundle_path.is_file() else None,
+        "capabilityRepairCycleStatus": capability_repair_validation.get("reportStatus", "SKIPPED"),
+        "capabilityRepairStatus": capability_repair_validation.get("status", "SKIPPED"),
+        "capabilityRepairOutcome": (repair_cycle or {}).get("capabilityRepairOutcome", "NO_REPAIR"),
+        "capabilityRepairProductionEligible": bool(capability_repair_validation.get("productionEligible")),
+        "capabilityRepairValidation": str(capability_repair_validation_path) if capability_repair_validation_path.is_file() else None,
+        "capabilityRepairValidationRun": capability_repair_validation_run,
+        "runContext": str(run_context_path),
+        "runContextRun": run_context_run,
+        "extensionManifest": str(extension_manifest_path),
+        "extensionManifestRun": extension_run,
         "auditMode": args.audit_mode,
         "repairMode": args.repair_mode,
         "repairCycle": str(audit_stage_path) if repair_cycle is not None else None,
@@ -1352,6 +1966,9 @@ def main() -> int:
         "policyLockSha256": digest(delivery_policy_lock),
         "generationObligations": str(delivery_obligations),
         "generationObligationsSha256": digest(delivery_obligations),
+        "rulePack": str(delivery_rule_pack),
+        "rulePackSha256": digest(delivery_rule_pack),
+        "rulePackContentSha256": load(delivery_rule_pack, {}).get("contentSha256"),
         "obligationDeclarations": str(delivery_declarations),
         "obligationDeclarationsSha256": digest(delivery_declarations),
         "obligationDeclarationsValidation": str(delivery_declarations_validation),
@@ -1359,8 +1976,41 @@ def main() -> int:
         "obligationDeclarationsRun": declaration_validation_run,
         "checkedAt": datetime.now(timezone.utc).isoformat(),
     }
+    evidence_result: dict[str, Any] = {"status": "SKIPPED"}
+    if args.evidence_mode != "off":
+        try:
+            evidence_bundle = latest_bundle(root)
+            if evidence_bundle is None:
+                evidence_result = {"status": "MISSING", "errors": ["no evidence bundle under .agents/evidence"]}
+            else:
+                writer = EvidenceWriter(evidence_bundle)
+                event = writer.record_action({
+                    "action": "delivery_pipeline_completed",
+                    "status": report.get("status"),
+                    "finalRevision": report.get("finalRevision"),
+                    "completeGateStatus": report.get("completeGateStatus"),
+                    "reportPath": str(root / ".agents" / "quality" / "delivery-pipeline-report.json"),
+                })
+                writer.update_artifacts({
+                    "finalRevision": report.get("finalRevision"),
+                    "artifacts": report.get("artifacts", []),
+                    "completeGate": report.get("completeGate"),
+                    "handoff": report.get("handoff"),
+                    "specGovernance": report.get("specGovernance"),
+                })
+                evidence_result = {"status": "RECORDED", "runId": writer.run_id, "eventId": event["eventId"], "bundlePath": str(evidence_bundle)}
+        except (EvidenceError, OSError, ValueError, TypeError) as exc:
+            evidence_result = {"status": "FAIL", "errors": [str(exc)]}
+    report["evidenceMode"] = args.evidence_mode
+    report["evidenceStatus"] = evidence_result.get("status", "UNKNOWN")
+    report["evidenceRunId"] = evidence_result.get("runId")
+    report["evidenceBundlePath"] = evidence_result.get("bundlePath")
+    if evidence_result.get("errors"):
+        report["evidenceErrors"] = evidence_result["errors"]
     save(root / ".agents" / "quality" / "delivery-pipeline-report.json", report)
     print(json.dumps(report, ensure_ascii=False, indent=2))
+    if args.evidence_mode == "required" and evidence_result.get("status") not in {"RECORDED"}:
+        return 1
     return 0
 
 

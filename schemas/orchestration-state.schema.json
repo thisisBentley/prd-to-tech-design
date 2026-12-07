@@ -143,6 +143,28 @@
       "items": {
         "type": "string"
       }
+    },
+    "evidenceRunId": {"type": ["string", "null"]},
+    "evidenceBundlePath": {"type": ["string", "null"]},
+    "reentry": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["schemaVersion", "workflowId", "fromStage", "toStage", "acceptedRevision", "handoffPath", "reverifyPath", "closedFindingIds", "newBlockingFindingIds", "acceptedAt"],
+        "properties": {
+          "schemaVersion": {"const": 1},
+          "workflowId": {"type": "string"},
+          "fromStage": {"type": ["string", "null"]},
+          "toStage": {"type": "string", "minLength": 1},
+          "acceptedRevision": {"type": "string", "minLength": 1},
+          "handoffPath": {"type": "string", "minLength": 1},
+          "reverifyPath": {"type": "string", "minLength": 1},
+          "closedFindingIds": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "newBlockingFindingIds": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "acceptedAt": {"type": "string", "format": "date-time"}
+        }
+      }
     }
   }
 }

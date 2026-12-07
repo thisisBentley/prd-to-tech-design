@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Case Family Task Package Audit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "auditId",
+    "status",
+    "taskSet",
+    "approval",
+    "counts",
+    "familySplit",
+    "checks",
+    "blockingCount",
+    "trainingEligible",
+    "checkedAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "auditId": {
+      "type": "string",
+      "pattern": "^CF-AUDIT-[A-Z0-9_-]+$"
+    },
+    "status": {
+      "enum": [
+        "PASS",
+        "BLOCKED"
+      ]
+    },
+    "taskSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "taskSetId",
+        "status"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "taskSetId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "ledgerPath",
+        "ledgerSha256",
+        "approvedFamilies",
+        "rejectedFamilies",
+        "pendingFamilies"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "PENDING_MANUAL_APPROVAL",
+            "APPROVED",
+            "REJECTED"
+          ]
+        },
+        "ledgerPath": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ledgerSha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "approvedFamilies": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rejectedFamilies": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pendingFamilies": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "families",
+        "tasks",
+        "review",
+        "repair",
+        "evaluation"
+      ],
+      "properties": {
+        "families": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tasks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "review": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "repair": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evaluation": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "familySplit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "aliasLeakagePrevented",
+        "assignments"
+      ],
+      "properties": {
+        "unit": {
+          "const": "CASE_FAMILY"
+        },
+        "aliasLeakagePrevented": {
+          "const": true
+        },
+        "assignments": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "familyId",
+              "split",
+              "aliases",
+              "taskIds"
+            ],
+            "properties": {
+              "familyId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "split": {
+                "enum": [
+                  "validation",
+                  "test"
+                ]
+              },
+              "aliases": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "taskIds": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "checkId",
+          "status",
+          "observed",
+          "expected",
+          "evidenceRefs"
+        ],
+        "properties": {
+          "checkId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "failed"
+            ]
+          },
+          "observed": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "string"
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "blockingCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "trainingEligible": {
+      "const": false
+    },
+    "checkedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

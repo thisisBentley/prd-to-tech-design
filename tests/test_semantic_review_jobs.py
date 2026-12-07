@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools")
+SCRIPTS = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools")
 EXPORT = SCRIPTS / "export_semantic_review_jobs.py"
 CONSOLIDATE = SCRIPTS / "consolidate_semantic_review_results.py"
 RUNNER = SCRIPTS / "run_semantic_review_jobs.py"

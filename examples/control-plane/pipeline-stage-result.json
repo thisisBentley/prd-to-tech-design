@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "stageId": "TEST_STAGE",
+  "status": "PASS",
+  "returnCode": 0,
+  "command": ["python", "worker.py"],
+  "outputs": [],
+  "errors": [],
+  "startedAt": "2026-12-01T00:00:00+08:00",
+  "finishedAt": "2026-12-01T00:00:01+08:00",
+  "durationSeconds": 1,
+  "result": {"status": "PASS"}
+}

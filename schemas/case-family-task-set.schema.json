@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Case Family Task Set",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "taskSetId",
+    "status",
+    "sourceFamilies",
+    "familySplitPolicy",
+    "regressionRules",
+    "taskIds",
+    "taskFiles",
+    "counts",
+    "trainingApproval",
+    "createdAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "taskSetId": {
+      "type": "string",
+      "pattern": "^CF-TASKSET-[A-Z0-9_-]+$"
+    },
+    "status": {
+      "const": "READY_FOR_MANUAL_REVIEW"
+    },
+    "sourceFamilies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "familyId",
+          "path",
+          "sha256",
+          "split",
+          "aliases"
+        ],
+        "properties": {
+          "familyId": {
+            "type": "string",
+            "pattern": "^CASEFAM-[A-Z0-9_-]+$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "split": {
+            "enum": [
+              "validation",
+              "test"
+            ]
+          },
+          "aliases": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "familySplitPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "splitUnit",
+        "aliasLeakagePrevented",
+        "trainingApprovalRequired",
+        "assignments"
+      ],
+      "properties": {
+        "splitUnit": {
+          "const": "CASE_FAMILY"
+        },
+        "aliasLeakagePrevented": {
+          "const": true
+        },
+        "trainingApprovalRequired": {
+          "const": true
+        },
+        "assignments": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "familyId",
+              "split",
+              "aliases"
+            ],
+            "properties": {
+              "familyId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "split": {
+                "enum": [
+                  "validation",
+                  "test"
+                ]
+              },
+              "aliases": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "regressionRules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ruleId",
+          "familyIds",
+          "title",
+          "expected",
+          "evidenceRefs"
+        ],
+        "properties": {
+          "ruleId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "familyIds": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expected": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "taskFiles": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "taskType",
+          "path",
+          "sha256",
+          "count"
+        ],
+        "properties": {
+          "taskType": {
+            "enum": [
+              "REVIEW",
+              "REPAIR",
+              "EVALUATION"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "families",
+        "tasks",
+        "review",
+        "repair",
+        "evaluation"
+      ],
+      "properties": {
+        "families": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tasks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "review": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "repair": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "evaluation": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "trainingApproval": {
+      "const": "PENDING_MANUAL_APPROVAL"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "taskIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^CF-TASK-[A-Z0-9_-]+$"
+      }
+    }
+  }
+}

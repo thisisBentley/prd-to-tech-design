@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Agent Enforcement Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "workflowId", "revision", "status", "productionEligible", "charterSha256", "taskCount", "statusCounts", "findings", "tasks", "checkedAt"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "workflowId": {"type": "string", "minLength": 1},
+    "revision": {"type": "string", "minLength": 1},
+    "status": {"enum": ["PASS", "PARTIAL", "FAIL"]},
+    "productionEligible": {"type": "boolean"},
+    "charterSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "taskCount": {"type": "integer", "minimum": 0},
+    "statusCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["PASS", "PARTIAL", "FAIL"],
+      "properties": {
+        "PASS": {"type": "integer", "minimum": 0},
+        "PARTIAL": {"type": "integer", "minimum": 0},
+        "FAIL": {"type": "integer", "minimum": 0}
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["findingId", "taskId", "severity", "title", "evidenceRefs"],
+        "properties": {
+          "findingId": {"type": "string", "minLength": 1},
+          "taskId": {"type": "string", "minLength": 1},
+          "severity": {"enum": ["BLOCKING", "NON_BLOCKING", "INFO"]},
+          "title": {"type": "string", "minLength": 1},
+          "evidenceRefs": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["taskId", "role", "status", "taskPath", "taskSha256", "runtimePath", "resultPath", "sandboxStatus", "sandboxProvider", "sandboxEnforced", "authorityBound", "errors"],
+        "properties": {
+          "taskId": {"type": "string", "minLength": 1},
+          "role": {"type": "string", "minLength": 1},
+          "status": {"enum": ["PASS", "PARTIAL", "FAIL"]},
+          "taskPath": {"type": "string", "minLength": 1},
+          "taskSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "runtimePath": {"type": ["string", "null"]},
+          "resultPath": {"type": ["string", "null"]},
+          "sandboxStatus": {"type": ["string", "null"]},
+          "sandboxProvider": {"type": ["string", "null"]},
+          "sandboxEnforced": {"type": "boolean"},
+          "authorityBound": {"type": "boolean"},
+          "errors": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "checkedAt": {"type": "string", "format": "date-time"}
+  }
+}

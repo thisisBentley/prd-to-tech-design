@@ -9,6 +9,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from prototype_state_model import state_ids as normalize_state_ids
+
 from semantic_convergence import canonical_hash, load, save, sha256_file
 from trust_kernel import now, validate_schema_value
 from validate_delivery_artifacts import validate as validate_delivery_artifacts
@@ -278,7 +280,7 @@ def evaluate(request: dict[str, Any], policy: dict[str, Any]) -> dict[str, Any]:
         for value in re.findall(r'data-ai-state="([^"]+)"', prototype_text, re.IGNORECASE):
             state_values.update(part.strip() for part in re.split(r"[,|]", value) if part.strip())
         for element in manifest.get("elements", []) or []:
-            state_values.update(str(item) for item in element.get("states", []) or [])
+            state_values.update(normalize_state_ids(element.get("states", []) or []))
         state_text = " ".join(sorted(state_values)).lower()
         required_state_kind = any(kind.lower() in state_text for kind in policy["requiredPrototypeStateKinds"])
         permission_markers = bool(re.search(r"data-ai-permission|permission", prototype_text, re.IGNORECASE)) or any((item.get("permissions") or []) for item in manifest.get("elements", []) or [])

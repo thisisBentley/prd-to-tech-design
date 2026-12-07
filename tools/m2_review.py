@@ -5,7 +5,7 @@ import argparse, json
 from datetime import datetime, timezone
 from pathlib import Path
 
-def load(p): return json.loads(p.read_text())
+def load(p): return json.loads(p.read_text()) if p.is_file() else {"status": "MISSING"}
 def main():
     ap=argparse.ArgumentParser(description=__doc__); ap.add_argument("--pair",type=Path,required=True); ap.add_argument("--preflight",type=Path,required=True); ap.add_argument("--runtime",type=Path,required=True); ap.add_argument("--consistency",type=Path,required=True); ap.add_argument("--overview-gate",type=Path,required=True); ap.add_argument("--out",type=Path,required=True); args=ap.parse_args()
     pair=load(args.pair); pre=load(args.preflight); runtime=load(args.runtime); consistency=load(args.consistency); overview=load(args.overview_gate)

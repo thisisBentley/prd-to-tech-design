@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Test Tier Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "tierId", "status", "returnCode", "durationSeconds", "command", "modules", "stdoutTail", "stderrTail", "createdAt"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "tierId": {"enum": ["fast", "contract", "pipeline", "release"]},
+    "status": {"enum": ["PASS", "FAIL"]},
+    "returnCode": {"type": "integer"},
+    "durationSeconds": {"type": "number", "minimum": 0},
+    "command": {"type": "array", "items": {"type": "string"}},
+    "modules": {"type": "array", "items": {"type": "string"}},
+    "stdoutTail": {"type": "string"},
+    "stderrTail": {"type": "string"},
+    "createdAt": {"type": "string", "format": "date-time"}
+  }
+}

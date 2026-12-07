@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "corpusId": "gitlab-prd-tool-known-bad-v1",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "caseId": "KNOWN-BAD-001",
+      "category": "KNOWN_BAD",
+      "gateType": "G1",
+      "inputPath": "known-bad.json",
+      "expected": {
+        "verdict": "NEEDS_FIX",
+        "findingIds": ["F-PARITY-001"],
+        "ruleIds": ["B1.PERMISSION", "C2.FAILURE_RECOVERY"],
+        "notApplicableRuleIds": []
+      }
+    },
+    {
+      "caseId": "CONTROL-PASS-001",
+      "category": "CONTROL_PASS",
+      "gateType": "G1",
+      "inputPath": "control-pass.json",
+      "expected": {
+        "verdict": "PASS",
+        "findingIds": [],
+        "ruleIds": [],
+        "notApplicableRuleIds": []
+      }
+    }
+  ]
+}

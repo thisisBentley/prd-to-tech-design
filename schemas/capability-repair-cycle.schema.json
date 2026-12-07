@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Capability Repair Cycle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "cycleId",
+    "status",
+    "rulePackSha256",
+    "rulePackContentSha256",
+    "checkResult",
+    "checkResultSha256",
+    "repairPlan",
+    "findingsBefore",
+    "findingsAfter",
+    "rounds",
+    "evidenceEventIds",
+    "checkedAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "cycleId": {
+      "type": "string",
+      "pattern": "^CRC-[a-f0-9]{12}$"
+    },
+    "status": {
+      "enum": [
+        "NO_REPAIR",
+        "HUMAN_REQUIRED",
+        "ESCALATED",
+        "AUTO_REPAIRED",
+        "FAILED",
+        "BLOCKED"
+      ]
+    },
+    "rulePackSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "rulePackContentSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "checkResult": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checkResultSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "repairPlan": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "findingsBefore": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "findingsAfter": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "rounds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "roundId",
+          "autoFixFindingIds",
+          "beforeHash",
+          "afterHash",
+          "changedArtifacts",
+          "workerStatus",
+          "checkStatus",
+          "verifyStatus",
+          "closedFindingIds",
+          "openFindingIds",
+          "errors"
+        ],
+        "properties": {
+          "roundId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "autoFixFindingIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "beforeHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "afterHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "changedArtifacts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "workerStatus": {
+            "type": "string",
+            "minLength": 1
+          },
+          "checkStatus": {
+            "type": "string",
+            "minLength": 1
+          },
+          "verifyStatus": {
+            "type": "string",
+            "minLength": 1
+          },
+          "closedFindingIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "openFindingIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "evidenceEventIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "checkedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

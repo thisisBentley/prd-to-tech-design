@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Real Case Replay Report",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schemaVersion", "status", "caseId", "workflowId", "finalRevision", "reentryStatus", "evidenceBundlePath", "finalGateStatus", "errors", "checkedAt"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "status": {"enum": ["PASS", "FAIL"]},
+    "caseId": {"type": ["string", "null"]},
+    "workflowId": {"type": ["string", "null"]},
+    "finalRevision": {"type": ["string", "null"]},
+    "reentryStatus": {"enum": ["ACCEPTED", "FAIL", "NOT_RUN"]},
+    "evidenceBundlePath": {"type": ["string", "null"]},
+    "finalGateStatus": {"type": "string", "minLength": 1},
+    "findingCount": {"type": "integer", "minimum": 0},
+    "decisionCount": {"type": "integer", "minimum": 0},
+    "patchCount": {"type": "integer", "minimum": 0},
+    "artifactCount": {"type": "integer", "minimum": 0},
+    "reentryResult": {"type": "object"},
+    "errors": {"type": "array", "items": {"type": "string"}},
+    "checkedAt": {"type": "string", "format": "date-time"}
+  }
+}

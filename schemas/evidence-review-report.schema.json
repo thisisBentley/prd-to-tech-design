@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Independent Evidence Review Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "reportId",
+    "status",
+    "runId",
+    "workflowId",
+    "reviewerId",
+    "reviewerContextId",
+    "reviewerAuthorityId",
+    "authorExecutorId",
+    "bundlePath",
+    "bundleChainRoot",
+    "candidateChainRoot",
+    "reviewedBundleStatus",
+    "rulePackId",
+    "rulePackHash",
+    "resultAuthority",
+    "releaseEligible",
+    "trainingEligible",
+    "checks",
+    "findings",
+    "warnings",
+    "checkedAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "reportId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "PASS",
+        "FAIL"
+      ]
+    },
+    "runId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "workflowId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reviewerId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewerContextId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewerAuthorityId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authorExecutorId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "bundlePath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bundleChainRoot": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "candidateChainRoot": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reviewedBundleStatus": {
+      "enum": [
+        "RUNNING",
+        "SEALED"
+      ]
+    },
+    "rulePackId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "rulePackHash": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "resultAuthority": {
+      "const": "EVIDENCE_REVIEW_ONLY"
+    },
+    "releaseEligible": {
+      "const": false
+    },
+    "trainingEligible": {
+      "const": false
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "checkId",
+          "status",
+          "evidenceRefs",
+          "observed",
+          "expected"
+        ],
+        "properties": {
+          "checkId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "failed",
+              "not_applicable",
+              "unverified",
+              "not_executed"
+            ]
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "observed": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "expected": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "findingId",
+          "severity",
+          "title",
+          "evidenceRefs",
+          "closeCondition"
+        ],
+        "properties": {
+          "findingId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "enum": [
+              "BLOCKING",
+              "NON_BLOCKING",
+              "INFO"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "closeCondition": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "checkedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "keyId",
+        "signerId",
+        "authorityId",
+        "digest"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "hmac-sha256"
+        },
+        "keyId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signerId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authorityId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}

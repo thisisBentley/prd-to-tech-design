@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "charterId": "agent-authority-charter",
+  "version": "1.0.0",
+  "status": "ACTIVE",
+  "contentSha256": "fdf355cf4000f52208219403c4f5e6e8133bf9c0773fd88a91e3bd9e84fdf1e5",
+  "roles": {
+    "orchestrator": "ai-native-orchestrator",
+    "gatekeeper": "deterministic-gatekeeper",
+    "producers": [
+      "discovery-producer",
+      "delivery-producer",
+      "prd-producer",
+      "prototype-producer",
+      "overview-producer",
+      "tech-producer",
+      "jira-projection-agent",
+      "decision-readiness-agent",
+      "prd-repair-agent",
+      "prototype-repair-agent",
+      "projection-repair-agent",
+      "evidence-repair-agent"
+    ],
+    "reviewers": [
+      "delivery-intake-reviewer",
+      "delivery-reviewer",
+      "qa-red-team",
+      "tech-prd-diagnostician",
+      "tech-reviewer",
+      "product-acceptance-reviewer",
+      "deterministic-gatekeeper",
+      "prototype-contract-reviewer",
+      "runtime-verifier",
+      "semantic-consistency-reviewer",
+      "final-package-reviewer",
+      "product-manager-consumer",
+      "architect-consumer",
+      "finding-aggregator",
+      "repair-planner"
+    ]
+  },
+  "stateAuthority": {
+    "stateOwner": "ai-native-orchestrator",
+    "handoffRegistrar": "ai-native-orchestrator",
+    "stageAdvancer": "ai-native-orchestrator",
+    "gatekeeperOwner": "deterministic-gatekeeper",
+    "agentsMayWrite": [
+      "own task output",
+      "own result envelope"
+    ]
+  },
+  "forbiddenAgentOperations": [
+    "REGISTER_HANDOFF",
+    "ADVANCE_STAGE",
+    "WRITE_ORCHESTRATION_STATE",
+    "SELF_APPROVE",
+    "MODIFY_FROZEN_INPUT",
+    "CREATE_GATE_RESULT",
+    "CLOSE_FINDING",
+    "AUTHOR_HANDOFF"
+  ],
+  "requiredResultBoundary": [
+    "OUTPUTS_ONLY",
+    "NO_SHARED_STATE_WRITE",
+    "NO_HANDOFF_AUTHORITY",
+    "NO_SELF_APPROVAL",
+    "FROZEN_INPUT_READ_ONLY"
+  ],
+  "issuedAt": "2026-11-30T00:00:00+00:00"
+}

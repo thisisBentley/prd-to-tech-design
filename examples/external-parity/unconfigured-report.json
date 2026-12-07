@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "adapterId": "gitlab-prd-tool",
+  "profileId": "gitlab-prd-tool-parity-v1",
+  "executionClass": "UNCONFIGURED",
+  "status": "UNCONFIGURED",
+  "productionEligible": false,
+  "tool": {
+    "toolId": "gitlab-prd-tool",
+    "version": "V2.3.0",
+    "sourceCommit": null
+  },
+  "contracts": {
+    "input": {
+      "schemaId": "external-gate-input",
+      "verified": true
+    },
+    "output": {
+      "schemaId": "external-gate-verdict",
+      "verified": true
+    },
+    "readOnlyBoundary": {
+      "declared": false,
+      "enforcement": "NONE",
+      "verified": false
+    }
+  },
+  "corpus": {
+    "corpusId": "gitlab-prd-tool-known-bad-v1",
+    "version": "1.0.0",
+    "caseCount": 2
+  },
+  "metrics": {
+    "knownBadCount": 1,
+    "knownBadDetected": 0,
+    "knownBadRecall": 0.0,
+    "falsePositiveRate": 0.0,
+    "coverageGapCount": 0
+  },
+  "caseResults": [],
+  "coverageGap": [],
+  "checks": [
+    {
+      "checkId": "ADAPTER.EXECUTION_CLASS",
+      "status": "failed",
+      "observed": "UNCONFIGURED",
+      "expected": "EXTERNAL_REAL or LOCAL_FIXTURE"
+    }
+  ],
+  "failures": ["ADAPTER_UNCONFIGURED"],
+  "rawOutputDir": "/workspace/outputs/external-parity/raw",
+  "checkedAt": "2026-11-30T00:00:00+00:00"
+}

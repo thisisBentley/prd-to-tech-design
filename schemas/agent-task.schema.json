@@ -171,21 +171,33 @@
     "questions": {
       "type": "array",
       "minItems": 1,
-      "items": {"type": "string", "minLength": 1}
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "evidenceTargets": {
       "type": "array",
       "minItems": 1,
-      "items": {"type": "string", "minLength": 1}
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "counterexamples": {
       "type": "array",
-      "items": {"type": "string", "minLength": 1}
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "selectedChecks": {
       "type": "array",
       "minItems": 1,
-      "items": {"type": "string", "minLength": 1}
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "createdAt": {
       "type": "string",
@@ -238,6 +250,49 @@
     "contextPackSha256": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
+    },
+    "authorityCharterPath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authorityCharterSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "processSandbox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "providerPreference",
+        "allowedWritePaths",
+        "requireEnforcement"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "READ_ONLY",
+            "WORKSPACE_WRITE"
+          ]
+        },
+        "providerPreference": {
+          "enum": [
+            "AUTO",
+            "SANDBOX_EXEC",
+            "BWRAP"
+          ]
+        },
+        "allowedWritePaths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "requireEnforcement": {
+          "type": "boolean"
+        }
+      }
     }
   }
 }

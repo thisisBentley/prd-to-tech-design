@@ -10,6 +10,11 @@ from typing import Any
 
 HEX64 = re.compile(r"^[a-f0-9]{64}$")
 ACCEPTED = {"ACCEPTED", "ACCEPTED_WITH_ACTIONS"}
+PHASE_PRODUCERS = {
+    "discovery": {"discovery-producer"},
+    "delivery": {"delivery-producer", "prd-producer", "prototype-producer", "overview-producer", "jira-projection-agent"},
+    "tech-solution": {"tech-producer"},
+}
 
 
 def load(path: Path) -> dict[str, Any]:
@@ -34,6 +39,9 @@ def validate_handoff(data: dict[str, Any], where: str = "handoff") -> list[str]:
             errors.append(f"{where}/artifact[{i}]: path is required")
         if not HEX64.fullmatch(str(art.get("sha256", ""))):
             errors.append(f"{where}/artifact[{i}]: sha256 is required")
+    expected_producers = PHASE_PRODUCERS.get(str(data.get("phase")))
+    if expected_producers and data.get("fromAgent") not in expected_producers:
+        errors.append(f"{where}: phase {data.get('phase')} handoff must be authored by one of {sorted(expected_producers)}, got {data.get('fromAgent')!r}")
     for i, gap in enumerate(data.get("technicalUnknowns") or []):
         if not gap.get("clue") or not gap.get("nextAction") or not gap.get("evidenceRefs"):
             errors.append(f"{where}/technicalUnknowns[{i}]: clue, nextAction and evidenceRefs are required")

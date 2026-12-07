@@ -23,6 +23,9 @@ ALLOWED = {
     "schemas/manifest.schema.json": {"public_ipv4"},
     "schemas/finding.schema.json": {"public_ipv4"},
     "tools/sanitize_scan.py": {"company_marker", "credential_assignment", "authorization_header"},
+    "tools/evidence_signing.py": {"credential_assignment"},
+    "tests/test_evidence_governance.py": {"bearer_literal"},
+    "tests/test_prototype_quality.py": {"private_ipv4", "public_ipv4"},
     ".gitignore": {"credential_assignment"},
 }
 

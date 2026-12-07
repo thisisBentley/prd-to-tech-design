@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "auditId": "CF-AUDIT-52B5619DC17E9344",
+  "status": "PASS",
+  "taskSet": {
+    "path": "/Users/bentley/Documents/Codex/2026-11-25/yue-d/outputs/CASE-FAMILY-TASKS-0.63.1-20261202/task-set.json",
+    "sha256": "ed3b3803caf04c2a50ea641a9b18e789654110828d759bdb0fef6bd3e6dd1e62",
+    "taskSetId": "CF-TASKSET-E37B09CFBBB8654C",
+    "status": "READY_FOR_MANUAL_REVIEW"
+  },
+  "approval": {
+    "status": "PENDING_MANUAL_APPROVAL",
+    "ledgerPath": "/Users/bentley/Documents/Codex/2026-11-25/yue-d/outputs/CASE-FAMILY-TASK-AUDIT-0.64.0-20261202/approval-ledger.json",
+    "ledgerSha256": "304bea10ec82d28e5764bda1e2a87959e21e60e020d3b80e82980e90436a0289",
+    "approvedFamilies": 0,
+    "rejectedFamilies": 0,
+    "pendingFamilies": 2
+  },
+  "counts": {
+    "families": 2,
+    "tasks": 6,
+    "review": 2,
+    "repair": 2,
+    "evaluation": 2
+  },
+  "familySplit": {
+    "unit": "CASE_FAMILY",
+    "aliasLeakagePrevented": true,
+    "assignments": [
+      {
+        "familyId": "CASEFAM-BOT34840-ZY20260002-448",
+        "split": "test",
+        "aliases": [
+          "BOT-34840",
+          "ZY20260002-448"
+        ],
+        "taskIds": [
+          "CF-TASK-BOT34840-ZY20260002-448-REVIEW",
+          "CF-TASK-BOT34840-ZY20260002-448-REPAIR",
+          "CF-TASK-BOT34840-ZY20260002-448-EVALUATION"
+        ]
+      },
+      {
+        "familyId": "CASEFAM-ZY20260119-506-1043",
+        "split": "validation",
+        "aliases": [
+          "ZY20260119-1043",
+          "ZY20260119-506"
+        ],
+        "taskIds": [
+          "CF-TASK-ZY20260119-506-1043-REVIEW",
+          "CF-TASK-ZY20260119-506-1043-REPAIR",
+          "CF-TASK-ZY20260119-506-1043-EVALUATION"
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "checkId": "TASKSET.SCHEMA",
+      "status": "passed",
+      "observed": "schema valid",
+      "expected": "task set matches case-family-task-set schema",
+      "evidenceRefs": [
+        "/Users/bentley/Documents/Codex/2026-11-25/yue-d/outputs/CASE-FAMILY-TASKS-0.63.1-20261202/task-set.json"
+      ]
+    },
+    {
+      "checkId": "TASKFILES.HASH_SCHEMA_COUNT",
+      "status": "passed",
+      "observed": "6 tasks valid",
+      "expected": "task files exist, hashes and counts match, and every task satisfies its schema",
+      "evidenceRefs": [
+        "/Users/bentley/Documents/Codex/2026-11-25/yue-d/outputs/CASE-FAMILY-TASKS-0.63.1-20261202/review-tasks.jsonl",
+        "/Users/bentley/Documents/Codex/2026-11-25/yue-d/outputs/CASE-FAMILY-TASKS-0.63.1-20261202/repair-tasks.jsonl",
+        "/Users/bentley/Documents/Codex/2026-11-25/yue-d/outputs/CASE-FAMILY-TASKS-0.63.1-20261202/evaluation-tasks.jsonl"
+      ]
+    },
+    {
+      "checkId": "TASKSET.TASK_IDS",
+      "status": "passed",
+      "observed": "manifest=6, fileRows=6, unique=6",
+      "expected": "manifest taskIds equal unique task IDs in task files",
+      "evidenceRefs": [
+        "/Users/bentley/Documents/Codex/2026-11-25/yue-d/outputs/CASE-FAMILY-TASKS-0.63.1-20261202/task-set.json"
+      ]
+    },
+    {
+      "checkId": "TASKSET.COUNTS",
+      "status": "passed",
+      "observed": "manifest={'families': 2, 'tasks': 6, 'review': 2, 'repair': 2, 'evaluation': 2}, actual={'REVIEW': 2, 'REPAIR': 2, 'EVALUATION': 2}",
+      "expected": "manifest counts equal file contents",
+      "evidenceRefs": [
+        "/Users/bentley/Documents/Codex/2026-11-25/yue-d/outputs/CASE-FAMILY-TASKS-0.63.1-20261202/task-set.json"
+      ]
+    },
+    {
+      "checkId": "SOURCE_FAMILIES.HASH",
+      "status": "passed",
+      "observed": "2 families bound",
+      "expected": "all source family files exist and match recorded SHA-256",
+      "evidenceRefs": [
+        "/Users/bentley/Documents/Codex/2026-11-25/yue-d/outputs/CASE-FAMILY-NORMALIZATION-0.62.0-20261202/case-family-1043.normalized.json",
+        "/Users/bentley/Documents/Codex/2026-11-25/yue-d/outputs/CASE-FAMILY-NORMALIZATION-0.62.0-20261202/case-family-bot34840-448.normalized.json"
+      ]
+    },
+    {
+      "checkId": "SPLIT.FAMILY_ATOMIC",
+      "status": "passed",
+      "observed": "family-level split and alias ownership valid",
+      "expected": "each Case Family has exactly one split and aliases are never shared",
+      "evidenceRefs": [
+        "/Users/bentley/Documents/Codex/2026-11-25/yue-d/outputs/CASE-FAMILY-TASKS-0.63.1-20261202/task-set.json"
+      ]
+    },
+    {
+      "checkId": "REGRESSION.RULES",
+      "status": "passed",
+      "observed": "6 rules registered",
+      "expected": "every referenced regression rule exists and applies to its family",
+      "evidenceRefs": [
+        "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/config/case-family-regression-rules.json"
+      ]
+    },
+    {
+      "checkId": "TRAINING.HOLD",
+      "status": "passed",
+      "observed": "all tasks remain on training hold",
+      "expected": "task package cannot activate training without a separate approved ledger",
+      "evidenceRefs": [
+        "/Users/bentley/Documents/Codex/2026-11-25/yue-d/outputs/CASE-FAMILY-TASKS-0.63.1-20261202/task-set.json"
+      ]
+    },
+    {
+      "checkId": "PACKAGE.SHA256SUMS",
+      "status": "passed",
+      "observed": "all package files are listed and hash-valid",
+      "expected": "SHA256SUMS covers every package file exactly once",
+      "evidenceRefs": [
+        "/Users/bentley/Documents/Codex/2026-11-25/yue-d/outputs/CASE-FAMILY-TASKS-0.63.1-20261202/SHA256SUMS"
+      ]
+    },
+    {
+      "checkId": "APPROVAL.LEDGER",
+      "status": "passed",
+      "observed": "approval=PENDING_MANUAL_APPROVAL",
+      "expected": "approval ledger is bound, internally consistent and does not unlock training early",
+      "evidenceRefs": [
+        "/Users/bentley/Documents/Codex/2026-11-25/yue-d/outputs/CASE-FAMILY-TASK-AUDIT-0.64.0-20261202/approval-ledger.json"
+      ]
+    }
+  ],
+  "blockingCount": 0,
+  "trainingEligible": false,
+  "checkedAt": "2026-12-03T01:05:21.274290+00:00"
+}

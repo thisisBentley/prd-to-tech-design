@@ -8,6 +8,8 @@ import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+
+from prototype_state_model import state_ids as normalize_state_ids
 from typing import Any
 
 FR_RE = re.compile(r"\bFR-[0-9]{3}\b")
@@ -33,11 +35,15 @@ def main() -> int:
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--pair", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--issue-key", default="")
+    parser.add_argument("--contract", type=Path)
     args = parser.parse_args()
 
     pair = load(args.pair)
     prd_text = args.prd.read_text(encoding="utf-8")
     manifest = load(args.manifest)
+    contract = load(args.contract) if args.contract else {}
+    issue_key = args.issue_key or (contract.get("target") or {}).get("issueKey", "")
     if pair.get("pairStatus") != "SYNCED":
         print(json.dumps({"status": "BLOCKED", "reason": "Artifact Pair must be SYNCED before Overview projection."}, ensure_ascii=False))
         return 1
@@ -55,7 +61,7 @@ def main() -> int:
             "visibleLabel": element.get("visibleLabel"),
             "frIds": fr_ids,
             "acIds": ac_ids,
-            "states": element.get("states", []),
+            "states": normalize_state_ids(element.get("states", [])),
         })
     if missing:
         print(json.dumps({"status": "BLOCKED", "reason": "Manifest contains IDs not found in PRD.", "missing": sorted(set(missing))}, ensure_ascii=False))
@@ -70,7 +76,7 @@ def main() -> int:
     )
     source_hash = __import__("hashlib").sha256(args.prd.read_bytes()).hexdigest()
     body = f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="source-prd" content="PRD_DELIVERY.md"><meta name="source-prd-sha256" content="{source_hash}"><meta name="artifact-pair-id" content="{esc(str(pair.get('pairId', '')))}"><title>Delivery Overview</title><style>body{{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;max-width:1100px;margin:40px auto;padding:0 24px;color:#1f2937}}table{{border-collapse:collapse;width:100%;margin:12px 0 28px}}th,td{{border:1px solid #d1d5db;padding:8px;text-align:left;vertical-align:top}}th{{background:#f3f4f6}}code{{background:#f3f4f6;padding:2px 4px}}</style></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="source-prd" content="PRD_DELIVERY.md"><meta name="source-prd-sha256" content="{source_hash}"><meta name="issue-key" content="{esc(issue_key)}"><meta name="artifact-pair-id" content="{esc(str(pair.get('pairId', '')))}"><title>Delivery Overview</title><style>body{{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;max-width:1100px;margin:40px auto;padding:0 24px;color:#1f2937}}table{{border-collapse:collapse;width:100%;margin:12px 0 28px}}th,td{{border:1px solid #d1d5db;padding:8px;text-align:left;vertical-align:top}}th{{background:#f3f4f6}}code{{background:#f3f4f6;padding:2px 4px}}</style></head>
 <body><h1>Delivery Overview</h1><p>Projection only: this page is generated from the synchronized PRD / Prototype Pair and does not define new business facts.</p>
 <h2>Source</h2><ul><li>Pair: <code>{esc(str(pair.get('pairId', '')))}</code></li><li>Revision: <code>{esc(str(pair.get('prdRevision', '')))}</code></li><li>PRD SHA-256: <code>{source_hash}</code></li></ul>
 <h2>Functional Requirements</h2><table><thead><tr><th>ID</th><th>Source line</th></tr></thead><tbody>{fr_rows}</tbody></table>

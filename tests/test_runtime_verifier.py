@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = "scripts" if ROOT.name == "ai-native-delivery" else "tools"
+SCRIPTS = "scripts" if (ROOT / "scripts").exists() else "tools"
 TOOL = ROOT / SCRIPTS / "verify_prototype_runtime.py"
 
 
@@ -19,11 +19,17 @@ class RuntimeVerifierTests(unittest.TestCase):
     def test_static_fallback_is_explicitly_not_real_browser(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td); prototype = self.fixtures(root); out = root / "runtime.json"
-            proc = subprocess.run([sys.executable, str(TOOL), "--prototype", str(prototype), "--out", str(out)], text=True, capture_output=True)
+            proc = subprocess.run([
+                sys.executable, str(TOOL), "--prototype", str(prototype), "--out", str(out),
+                "--workflow-id", "WF-RUNTIME", "--revision", "r7", "--run-root", str(root),
+            ], text=True, capture_output=True)
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
             result = json.loads(out.read_text())
             self.assertEqual(result["executionMode"], "static-contract")
             self.assertEqual(result["runtimeEvidenceLevel"], "STATIC_CONTRACT")
+            self.assertEqual(result["workflowId"], "WF-RUNTIME")
+            self.assertEqual(result["prototypeRevision"], "r7")
+            self.assertEqual(Path(result["runRoot"]), root.resolve())
             self.assertEqual(result["consoleErrors"], [])
 
     def test_require_real_browser_blocks_static_fallback(self):

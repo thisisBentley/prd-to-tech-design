@@ -330,6 +330,204 @@
     "optimizerPreflightValidationPath": {
       "type": "string",
       "minLength": 1
+    },
+    "specGovernancePath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "specGovernanceSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "specGovernanceStatus": {
+      "enum": [
+        "PASS",
+        "WARN",
+        "BLOCKED",
+        "SKIPPED"
+      ]
+    },
+    "specGovernanceProfile": {
+      "enum": [
+        "CANONICAL_VALID",
+        "LEGACY_VALID",
+        "MIGRATION_CANDIDATE",
+        "SPEC_SOURCE_UNVERIFIED",
+        "SKIPPED"
+      ]
+    },
+    "productionEligible": {
+      "type": "boolean"
+    },
+    "rulePackPath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rulePackSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "rulePackContentSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "agentEnforcementPath": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "agentEnforcementSha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "agentEnforcementStatus": {
+      "enum": [
+        "PASS",
+        "PARTIAL",
+        "FAIL",
+        "SKIPPED"
+      ]
+    },
+    "agentEnforcementProductionEligible": {
+      "type": "boolean"
+    },
+    "agentEnforcementMode": {
+      "enum": [
+        "off",
+        "advisory",
+        "gate"
+      ]
+    },
+    "capabilityRepairCyclePath": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "capabilityRepairCycleSha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "capabilityRepairCycleStatus": {
+      "enum": [
+        "NO_REPAIR",
+        "AUTO_REPAIRED",
+        "HUMAN_REQUIRED",
+        "ESCALATED",
+        "FAILED",
+        "BLOCKED",
+        "SKIPPED"
+      ]
+    },
+    "capabilityRepairCycleMode": {
+      "enum": [
+        "off",
+        "advisory",
+        "gate"
+      ]
+    },
+    "capabilityRepairRulePackSha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "capabilityRepairRulePackContentSha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "capabilityRepairStatus": {
+      "enum": [
+        "PASS",
+        "WARN",
+        "FAIL",
+        "SKIPPED"
+      ]
+    },
+    "capabilityRepairProductionEligible": {
+      "type": "boolean"
+    },
+    "capabilityRepairValidationPath": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "capabilityRepairOutcome": {
+      "enum": [
+        "NO_REPAIR",
+        "AUTO_REPAIRED",
+        "HUMAN_REQUIRED",
+        "ESCALATED",
+        "FAILED",
+        "BLOCKED",
+        "SKIPPED"
+      ]
+    },
+    "runContextPath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "runContextSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "prototypeQualityPath": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prototypeQualityStatus": {
+      "enum": [
+        "PASS",
+        "PARTIAL",
+        "WARN",
+        "FAIL",
+        "BLOCKED",
+        "SKIPPED"
+      ]
+    },
+    "prototypeQualityMode": {
+      "enum": [
+        "off",
+        "advisory",
+        "gate"
+      ]
+    },
+    "extensionManifestPath": {
+      "type": ["string", "null"]
+    },
+    "extensionManifestSha256": {
+      "type": ["string", "null"],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "extensionRefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["extensionId", "domain", "path", "sha256", "status", "productionEligible"],
+        "properties": {
+          "extensionId": {"type": "string", "pattern": "^PEXT-[A-Z0-9_-]+$"},
+          "domain": {"enum": ["DELIVERY", "CAPABILITY", "AGENT_ENFORCEMENT", "PROTOTYPE_QUALITY", "SPEC_GOVERNANCE", "AUDIT"]},
+          "path": {"type": "string", "minLength": 1},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "status": {"type": "string", "minLength": 1},
+          "productionEligible": {"type": "boolean"}
+        }
+      }
     }
   }
 }

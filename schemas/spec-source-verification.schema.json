@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Specification Source Verification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "status", "lockPath", "lockSha256", "sourceState", "verificationStatus", "fileDrift", "errors", "observed", "checkedAt"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "status": {"enum": ["PASS", "FAIL"]},
+    "lockPath": {"type": "string", "minLength": 1},
+    "lockSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "sourceState": {
+      "enum": ["COMMITTED_CLEAN", "DIRTY_WORKTREE", "NO_COMMIT", "NON_GIT", "MISSING", "UNKNOWN"]
+    },
+    "verificationStatus": {
+      "enum": ["VERIFIED_PINNED", "VERIFIED_REMOTE", "UNVERIFIED", "MISMATCH", "UNREACHABLE", "UNKNOWN"]
+    },
+    "fileDrift": {"type": "boolean"},
+    "errors": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "observed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["head", "scopeDirty", "dirtyFiles", "missingFiles", "changedFiles"],
+      "properties": {
+        "head": {"type": ["string", "null"]},
+        "scopeDirty": {"type": "boolean"},
+        "dirtyFiles": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "missingFiles": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "changedFiles": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "checkedAt": {"type": "string", "format": "date-time"}
+  }
+}

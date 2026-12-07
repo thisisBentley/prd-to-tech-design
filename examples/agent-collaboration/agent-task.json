@@ -20,5 +20,7 @@
     "review-plan.json",
     "review-result.json"
   ],
-  "reviewMode": "consumer-review"
+  "reviewMode": "consumer-review",
+  "authorityCharterPath": "config/agent-authority-charter.json",
+  "authorityCharterSha256": "7f24b8fee20b185fc4f718e4ed400f94a3d284895ab3761399a51be3bf274bf7"
 }

@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools")
-SCHEMA_ROOT = ROOT / ("references" if ROOT.name == "ai-native-delivery" else "schemas")
+SCRIPTS = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools")
+SCHEMA_ROOT = ROOT / ("references" if (ROOT / "references").exists() else "schemas")
 LEDGER = SCRIPTS / "finding_ledger.py"
 sys.path.insert(0, str(SCRIPTS))
 from validate_json_schemas import validate as validate_schema

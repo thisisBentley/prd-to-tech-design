@@ -7,10 +7,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = "scripts" if ROOT.name == "ai-native-delivery" else "tools"
+SCRIPTS = "scripts" if (ROOT / "scripts").exists() else "tools"
 TOOL = ROOT / SCRIPTS / "validate_delivery_control_plane.py"
 ORCHESTRATE = ROOT / SCRIPTS / "orchestrate.py"
-SCHEMA = ROOT / ("references" if ROOT.name == "ai-native-delivery" else "schemas") / "state-consistency-report.schema.json"
+SCHEMA = ROOT / ("references" if (ROOT / "references").exists() else "schemas") / "state-consistency-report.schema.json"
 sys.path.insert(0, str(ROOT / SCRIPTS))
 from validate_json_schemas import validate as validate_schema
 
@@ -21,10 +21,10 @@ def save(path: Path, value: dict) -> None:
 
 
 class DeliveryControlPlaneTests(unittest.TestCase):
-    def run_tool(self, root: Path, expect: int = 0) -> dict:
+    def run_tool(self, root: Path, expect: int = 0, *extra) -> dict:
         out = root / ".agents" / "quality" / "delivery-control-plane.json"
         process = subprocess.run(
-            [sys.executable, str(TOOL), "--run-root", str(root), "--out", str(out)],
+            [sys.executable, str(TOOL), "--run-root", str(root), "--out", str(out), *map(str, extra)],
             text=True,
             capture_output=True,
         )
@@ -118,6 +118,22 @@ class DeliveryControlPlaneTests(unittest.TestCase):
             save(handoff, data)
             report = self.run_tool(root, expect=1)
             self.assertIn("REVISION_MISMATCH", {item["code"] for item in report["conflicts"]})
+
+    def test_spec_governance_gate_requires_production_eligibility(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, _ = self.setup_run(td)
+            report_path = root / ".agents" / "quality" / "spec-governance.json"
+            report = json.loads((ROOT / "examples" / "prototype-governance" / "spec-governance-report.json").read_text())
+            save(report_path, report)
+            checked = self.run_tool(root, 0, "--spec-governance-report", report_path, "--spec-governance-mode", "gate")
+            self.assertEqual(checked["status"], "PASS")
+            self.assertTrue(any(item["checkId"] == "STATE.SPEC_GOVERNANCE" and item["status"] == "passed" for item in checked["checks"]))
+
+            report["productionEligible"] = False
+            save(report_path, report)
+            blocked = self.run_tool(root, 1, "--spec-governance-report", report_path, "--spec-governance-mode", "gate")
+            self.assertEqual(blocked["status"], "BLOCKED")
+            self.assertIn("SPEC_GOVERNANCE_NOT_READY", {item["code"] for item in blocked["conflicts"]})
 
     def test_sync_delivery_closes_discovery_authoring_gap(self):
         with tempfile.TemporaryDirectory() as td:

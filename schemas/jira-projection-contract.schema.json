@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Jira Projection Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "contractId", "workflowId", "target", "lineage", "titleProjection", "statusProjection", "policy", "createdAt"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "contractId": {"type": "string", "minLength": 1},
+    "workflowId": {"type": "string", "minLength": 1},
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["issueKey", "jiraSummary"],
+      "properties": {
+        "issueKey": {"type": "string", "pattern": "^[A-Z][A-Z0-9]+-[0-9]+$"},
+        "jiraSummary": {"type": "string", "minLength": 1},
+        "jiraUrl": {"type": ["string", "null"]},
+        "jiraStatus": {"type": ["string", "null"]},
+        "owner": {"type": ["string", "null"]}
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceIssue", "parentIssue", "allowedLineageIssueKeys"],
+      "properties": {
+        "sourceIssue": {"type": ["string", "null"]},
+        "parentIssue": {"type": ["string", "null"]},
+        "allowedLineageIssueKeys": {"type": "array", "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9]+-[0-9]+$"}}
+      }
+    },
+    "titleProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requirementName", "prdTitle", "issueDescriptionTitle", "titleMappingStatus"],
+      "properties": {
+        "requirementName": {"type": "string", "minLength": 1},
+        "prdTitle": {"type": "string", "minLength": 1},
+        "issueDescriptionTitle": {"type": "string", "minLength": 1},
+        "overviewTitle": {"type": ["string", "null"]},
+        "prototypeTitle": {"type": ["string", "null"]},
+        "titleMappingStatus": {"enum": ["MATCHED", "EXPLICIT_MAPPING", "BLOCKED"]},
+        "mappingReason": {"type": ["string", "null"]}
+      }
+    },
+    "statusProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["jiraStatus", "reviewVerdict", "g1Verdict", "prdStatus"],
+      "properties": {
+        "jiraStatus": {"type": ["string", "null"]},
+        "reviewVerdict": {"type": ["string", "null"]},
+        "g1Verdict": {"type": ["string", "null"]},
+        "prdStatus": {"type": ["string", "null"]},
+        "notes": {"type": ["string", "null"]}
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "prd": {"$ref": "#/$defs/artifact"},
+        "jiraDescription": {"$ref": "#/$defs/artifact"},
+        "overview": {"$ref": "#/$defs/artifact"},
+        "prototype": {"$ref": "#/$defs/artifact"}
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rejectInternalMetadataInExternalDescription", "requireCurrentIssueKeyInArtifacts"],
+      "properties": {
+        "rejectInternalMetadataInExternalDescription": {"type": "boolean"},
+        "requireCurrentIssueKeyInArtifacts": {"type": "boolean"}
+      }
+    },
+    "createdAt": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    }
+  }
+}

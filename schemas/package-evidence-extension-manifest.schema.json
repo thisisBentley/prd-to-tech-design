@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Package Evidence Extension Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "status", "extensions", "createdAt"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "status": {"enum": ["PASS", "BLOCKED"]},
+    "extensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["extensionId", "domain", "path", "sha256", "status", "productionEligible"],
+        "properties": {
+          "extensionId": {"type": "string", "pattern": "^PEXT-[A-Z0-9_-]+$"},
+          "domain": {"enum": ["DELIVERY", "CAPABILITY", "AGENT_ENFORCEMENT", "PROTOTYPE_QUALITY", "SPEC_GOVERNANCE", "AUDIT"]},
+          "path": {"type": "string", "minLength": 1},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "status": {"type": "string", "minLength": 1},
+          "productionEligible": {"type": "boolean"}
+        }
+      }
+    },
+    "createdAt": {"type": "string", "format": "date-time"}
+  }
+}

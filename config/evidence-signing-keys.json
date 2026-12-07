@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "keys": [
+    {
+      "keyId": "local-evidence-hmac-v1",
+      "algorithm": "hmac-sha256",
+      "enabled": true,
+      "secretEnv": "EVIDENCE_SIGNING_SECRET",
+      "signerIds": [
+        "orchestrator",
+        "independent-auditor",
+        "final-gatekeeper"
+      ],
+      "authorityIds": [
+        "mainline",
+        "audit",
+        "audit-authority"
+      ]
+    }
+  ]
+}

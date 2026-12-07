@@ -330,8 +330,10 @@ def validate_bundle(root: Path, trust_kernel_run: Path | None = None) -> list[st
     gates_name = next((n for n in hashes if n.endswith("Gates.md")), None)
     workflow_name = next((n for n in hashes if n.endswith("Workflow.md")), None)
     cr = root / (seal.get("frozenCopy") or "")
+    projection_bound = bool(final.get("gateProjectionHashes"))
+    projection_root = root if projection_bound else cr
     if gates_name:
-        text = (cr / gates_name).read_text(encoding="utf-8")
+        text = (projection_root / gates_name).read_text(encoding="utf-8")
         for gate in REQUIRED_GATES:
             shown = extract_markdown_gate(text, gate)
             if shown != results[gate]:
@@ -339,7 +341,7 @@ def validate_bundle(root: Path, trust_kernel_run: Path | None = None) -> list[st
     else:
         errors.append("candidate missing Gates.md")
     if workflow_name:
-        wtext = (cr / workflow_name).read_text(encoding="utf-8")
+        wtext = (projection_root / workflow_name).read_text(encoding="utf-8")
         for gate in REQUIRED_GATES:
             shown = extract_markdown_gate(wtext, gate)
             if shown != results[gate]:

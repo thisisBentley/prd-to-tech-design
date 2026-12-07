@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Specification Migration Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "migrationId",
+    "status",
+    "executionReady",
+    "releaseEligible",
+    "sourceDelivery",
+    "sourceRevision",
+    "targetRevision",
+    "artifactProfile",
+    "decision",
+    "governance",
+    "artifactManifest",
+    "historicalArtifacts",
+    "regeneration",
+    "gates",
+    "workspace",
+    "exclusions",
+    "createdAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "migrationId": {
+      "type": "string",
+      "pattern": "^SMP-[A-F0-9]{16}$"
+    },
+    "status": {
+      "enum": [
+        "WAITING_FOR_DECISION",
+        "READY_FOR_EXECUTION",
+        "BLOCKED"
+      ]
+    },
+    "executionReady": {
+      "type": "boolean"
+    },
+    "releaseEligible": {
+      "const": false
+    },
+    "sourceDelivery": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceRevision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "targetRevision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifactProfile": {
+      "enum": [
+        "PRD_ONLY",
+        "PRD_PLUS_PROTOTYPE",
+        "EXISTING_PROTOTYPE_REVIEW",
+        "EXTERNAL_UI_BOUNDARY"
+      ]
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "status",
+        "selectedOption"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "status": {
+          "enum": [
+            "PENDING",
+            "APPROVED",
+            "INVALIDATED",
+            "MISSING"
+          ]
+        },
+        "selectedOption": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "status",
+        "validationProfile",
+        "productionEligible"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "WARN",
+            "BLOCKED"
+          ]
+        },
+        "validationProfile": {
+          "enum": [
+            "CANONICAL_VALID",
+            "LEGACY_VALID",
+            "MIGRATION_CANDIDATE",
+            "SPEC_SOURCE_UNVERIFIED"
+          ]
+        },
+        "productionEligible": {
+          "type": "boolean"
+        }
+      }
+    },
+    "historicalArtifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256",
+          "role"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "role": {
+            "const": "HISTORICAL_ONLY"
+          }
+        }
+      }
+    },
+    "regeneration": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifact",
+          "reason",
+          "outputPath"
+        ],
+        "properties": {
+          "artifact": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outputPath": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "gateId",
+          "required"
+        ],
+        "properties": {
+          "gateId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "required": {
+            "const": true
+          }
+        }
+      }
+    },
+    "workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root",
+        "deliveryDir",
+        "gateDir",
+        "evidenceDir"
+      ],
+      "properties": {
+        "root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deliveryDir": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gateDir": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidenceDir": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "artifactManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "artifactCount",
+        "selectionRule"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "artifactCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "selectionRule": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Compiled Rule Pack",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "packId",
+    "version",
+    "status",
+    "contentSha256",
+    "sources",
+    "rules",
+    "metrics",
+    "compiledAt"
+  ],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "packId": {"type": "string", "minLength": 1},
+    "version": {"type": "string", "minLength": 1},
+    "status": {"enum": ["READY", "PARTIAL", "BLOCKED"]},
+    "contentSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sourceId", "kind", "path", "sha256", "licenseStatus"],
+        "properties": {
+          "sourceId": {"type": "string", "minLength": 1},
+          "kind": {"enum": ["POLICY", "CROSSWALK", "UI_RULE_SET", "UI_PROVENANCE"]},
+          "path": {"type": "string", "minLength": 1},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "licenseStatus": {"enum": ["INTERNAL_APPROVED", "VERIFIED", "PARTIAL", "NO_LICENSE_FOUND", "UNKNOWN"]}
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ruleId",
+          "title",
+          "sourceKind",
+          "sourceSetId",
+          "gate",
+          "layer",
+          "severity",
+          "checkType",
+          "appliesWhen",
+          "requiredEvidence",
+          "passCondition",
+          "blockCondition",
+          "closeCondition",
+          "owner",
+          "failureAction",
+          "source",
+          "productionStatus",
+          "execution"
+        ],
+        "properties": {
+          "ruleId": {"type": "string", "pattern": "^[A-Z][A-Z0-9._-]+$"},
+          "title": {"type": "string", "minLength": 1},
+          "sourceKind": {"enum": ["DELIVERY_POLICY", "UI_CAPABILITY"]},
+          "sourceSetId": {"type": "string", "minLength": 1},
+          "gate": {"type": "string", "minLength": 1},
+          "layer": {"type": "string", "minLength": 1},
+          "severity": {"enum": ["BLOCKING", "NON_BLOCKING", "ADVISORY", "INFO"]},
+          "checkType": {"enum": ["DETERMINISTIC", "HYBRID", "SEMANTIC", "HUMAN"]},
+          "appliesWhen": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["artifactProfiles", "requirementTypes", "prototypeStatuses", "uiOwnerships"],
+            "properties": {
+              "artifactProfiles": {"type": "array", "items": {"type": "string"}},
+              "requirementTypes": {"type": "array", "items": {"type": "string"}},
+              "prototypeStatuses": {"type": "array", "items": {"type": "string"}},
+              "uiOwnerships": {"type": "array", "items": {"type": "string"}}
+            }
+          },
+          "requiredEvidence": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "passCondition": {"type": "string", "minLength": 1},
+          "blockCondition": {"type": "string", "minLength": 1},
+          "closeCondition": {"type": "string", "minLength": 1},
+          "owner": {"type": "string", "minLength": 1},
+          "failureAction": {"type": "string", "minLength": 1},
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["locator", "sha256", "licenseStatus", "licenseEvidence"],
+            "properties": {
+              "locator": {"type": "string", "minLength": 1},
+              "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "licenseStatus": {"enum": ["INTERNAL_APPROVED", "VERIFIED", "PARTIAL", "NO_LICENSE_FOUND", "UNKNOWN"]},
+              "licenseEvidence": {"type": "string", "minLength": 1}
+            }
+          },
+          "productionStatus": {"enum": ["ACTIVE", "NOT_APPLICABLE_LICENSE_BLOCKED"]},
+          "execution": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "predicate", "params"],
+            "properties": {
+              "kind": {"enum": ["DETERMINISTIC", "SEMANTIC_REVIEW_REQUIRED", "LICENSE_BLOCKED"]},
+              "predicate": {"type": ["string", "null"]},
+              "params": {"type": "object", "additionalProperties": true}
+            }
+          }
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ruleCount", "activeCount", "licenseBlockedCount", "deterministicCount", "semanticCount", "blockingCount"],
+      "properties": {
+        "ruleCount": {"type": "integer", "minimum": 1},
+        "activeCount": {"type": "integer", "minimum": 0},
+        "licenseBlockedCount": {"type": "integer", "minimum": 0},
+        "deterministicCount": {"type": "integer", "minimum": 0},
+        "semanticCount": {"type": "integer", "minimum": 0},
+        "blockingCount": {"type": "integer", "minimum": 0}
+      }
+    },
+    "compiledAt": {"type": "string", "format": "date-time"}
+  }
+}

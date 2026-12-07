@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "ruleSetId": "baseline",
+  "layer": "QUALITY_BASELINE",
+  "gate": "qualityBaseline",
+  "status": "ENGINEERING_STAGED_LICENSE_BLOCKED",
+  "rules": [
+    {
+      "ruleId": "WEB.A11Y.FOCUS.VISIBLE",
+      "severity": "BLOCKING",
+      "appliesTo": {
+        "platforms": [
+          "web",
+          "mobile"
+        ],
+        "resourceModes": [
+          "PACK",
+          "CUSTOM"
+        ]
+      },
+      "check": "Interactive elements have a visible focus state.",
+      "source": {
+        "repo": "vercel-labs/agent-skills",
+        "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+        "path": "skills/web-design-guidelines/references/command.md",
+        "section": "Focus States"
+      }
+    },
+    {
+      "ruleId": "WEB.A11Y.ICON_BUTTON.LABEL",
+      "severity": "BLOCKING",
+      "appliesTo": {
+        "platforms": [
+          "web",
+          "mobile"
+        ],
+        "resourceModes": [
+          "PACK",
+          "CUSTOM"
+        ]
+      },
+      "check": "Icon-only buttons expose an accessible name.",
+      "source": {
+        "repo": "vercel-labs/agent-skills",
+        "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+        "path": "skills/web-design-guidelines/references/command.md",
+        "section": "Accessibility"
+      }
+    },
+    {
+      "ruleId": "WEB.FORM.LABEL.REQUIRED",
+      "severity": "BLOCKING",
+      "appliesTo": {
+        "platforms": [
+          "web",
+          "mobile"
+        ],
+        "resourceModes": [
+          "PACK",
+          "CUSTOM"
+        ]
+      },
+      "check": "Every form control has a visible label or accessible name.",
+      "source": {
+        "repo": "vercel-labs/agent-skills",
+        "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+        "path": "skills/web-design-guidelines/references/command.md",
+        "section": "Forms"
+      }
+    },
+    {
+      "ruleId": "WEB.FORM.ERROR.INLINE",
+      "severity": "NON_BLOCKING",
+      "appliesTo": {
+        "platforms": [
+          "web",
+          "mobile"
+        ],
+        "resourceModes": [
+          "PACK",
+          "CUSTOM"
+        ]
+      },
+      "check": "Validation errors appear next to the affected field and identify a next step.",
+      "source": {
+        "repo": "vercel-labs/agent-skills",
+        "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+        "path": "skills/web-design-guidelines/references/command.md",
+        "section": "Forms"
+      }
+    },
+    {
+      "ruleId": "WEB.IMAGE.DIMENSION.REQUIRED",
+      "severity": "BLOCKING",
+      "appliesTo": {
+        "platforms": [
+          "web"
+        ],
+        "resourceModes": [
+          "PACK",
+          "CUSTOM"
+        ]
+      },
+      "check": "Images reserve width and height to avoid layout shift.",
+      "source": {
+        "repo": "vercel-labs/agent-skills",
+        "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+        "path": "skills/web-design-guidelines/references/command.md",
+        "section": "Images"
+      }
+    },
+    {
+      "ruleId": "WEB.MOTION.REDUCED_MOTION",
+      "severity": "BLOCKING",
+      "appliesTo": {
+        "platforms": [
+          "web",
+          "mobile"
+        ],
+        "resourceModes": [
+          "PACK",
+          "CUSTOM"
+        ]
+      },
+      "check": "The interface honors prefers-reduced-motion.",
+      "source": {
+        "repo": "vercel-labs/agent-skills",
+        "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+        "path": "skills/web-design-guidelines/references/command.md",
+        "section": "Animation"
+      }
+    },
+    {
+      "ruleId": "WEB.MOTION.TRANSITION_ALL.FORBIDDEN",
+      "severity": "BLOCKING",
+      "appliesTo": {
+        "platforms": [
+          "web"
+        ],
+        "resourceModes": [
+          "PACK",
+          "CUSTOM"
+        ]
+      },
+      "check": "CSS transitions list properties explicitly and never use transition: all.",
+      "source": {
+        "repo": "vercel-labs/agent-skills",
+        "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+        "path": "skills/web-design-guidelines/references/command.md",
+        "section": "Animation"
+      }
+    },
+    {
+      "ruleId": "WEB.TOUCH.TARGET_SIZE",
+      "severity": "BLOCKING",
+      "appliesTo": {
+        "platforms": [
+          "mobile"
+        ],
+        "resourceModes": [
+          "PACK",
+          "CUSTOM"
+        ]
+      },
+      "check": "Interactive targets meet the mobile minimum hit area.",
+      "source": {
+        "repo": "vercel-labs/agent-skills",
+        "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+        "path": "skills/web-design-guidelines/references/command.md",
+        "section": "Touch & Interaction"
+      }
+    },
+    {
+      "ruleId": "WEB.NAV.STATE.URL",
+      "severity": "NON_BLOCKING",
+      "appliesTo": {
+        "platforms": [
+          "web"
+        ],
+        "resourceModes": [
+          "PACK",
+          "CUSTOM"
+        ]
+      },
+      "check": "Stateful filters, tabs and pagination are represented in the URL.",
+      "source": {
+        "repo": "vercel-labs/agent-skills",
+        "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+        "path": "skills/web-design-guidelines/references/command.md",
+        "section": "Navigation & State"
+      }
+    }
+  ]
+}

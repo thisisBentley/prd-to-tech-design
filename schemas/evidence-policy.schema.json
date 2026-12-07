@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Execution Evidence Policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "policyId",
+    "status",
+    "classification",
+    "retention",
+    "access",
+    "redaction",
+    "export",
+    "signing"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "policyId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "ACTIVE",
+        "INACTIVE"
+      ]
+    },
+    "classification": {
+      "enum": [
+        "PUBLIC",
+        "INTERNAL",
+        "CONFIDENTIAL",
+        "RESTRICTED"
+      ]
+    },
+    "retention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultDays",
+        "deletionRequiresApproval",
+        "trainingEligible"
+      ],
+      "properties": {
+        "defaultDays": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "deletionRequiresApproval": {
+          "type": "boolean"
+        },
+        "trainingEligible": {
+          "const": false
+        }
+      }
+    },
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "readerRoles",
+        "exporterRoles",
+        "archiverRoles",
+        "defaultRole"
+      ],
+      "properties": {
+        "readerRoles": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "exporterRoles": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "archiverRoles": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "defaultRole": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "redaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "replacement",
+        "sensitiveKeys",
+        "secretPatterns"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "replacement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sensitiveKeys": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "secretPatterns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "export": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "includeRawFiles",
+        "requireSealed"
+      ],
+      "properties": {
+        "includeRawFiles": {
+          "type": "boolean"
+        },
+        "requireSealed": {
+          "const": true
+        }
+      }
+    },
+    "signing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "keyRegistry",
+        "signedArtifacts"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "keyRegistry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signedArtifacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "evidence-index",
+              "independent-review-report",
+              "final-gate"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

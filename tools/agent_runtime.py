@@ -15,6 +15,7 @@ from typing import Any
 
 from validate_agent_contracts import validate_file
 from semantic_convergence import validate_schema_value
+from process_sandbox import wrap_command
 
 
 def now() -> str:
@@ -55,10 +56,46 @@ def validate_task(task: dict[str, Any], root: Path) -> list[str]:
             errors.append(f"input hash mismatch: {path}")
     if task.get("reviewMode") in {"consumer-review", "independent-review"} and task.get("readOnlyFrozenInputs") is not True:
         errors.append("review task requires readOnlyFrozenInputs=true")
+    charter_path = task.get("authorityCharterPath")
+    charter_sha = task.get("authorityCharterSha256")
+    if charter_path or charter_sha:
+        if not charter_path or not charter_sha:
+            errors.append("authority charter path and sha256 must both be present")
+        else:
+            path = Path(str(charter_path))
+            if not path.is_absolute():
+                path = root / path
+            if not path.is_file():
+                errors.append(f"authority charter not found: {path}")
+            elif sha256(path) != charter_sha:
+                errors.append("authority charter hash mismatch")
+            else:
+                charter = load(path)
+                role = str(task.get("role", ""))
+                producers = set((charter.get("roles") or {}).get("producers") or [])
+                reviewers = set((charter.get("roles") or {}).get("reviewers") or [])
+                if role not in producers | reviewers:
+                    errors.append(f"role not admitted by authority charter: {role}")
+                if "AUTHOR_HANDOFF" not in set(charter.get("forbiddenAgentOperations") or []):
+                    errors.append("authority charter must forbid agent-authored handoffs")
     return errors
 
 
 def result_errors(result: Any, task: dict[str, Any] | None = None, root: Path | None = None) -> list[str]:
+    if task and task.get("authorityCharterSha256"):
+        boundary = result.get("authorityBoundary") if isinstance(result, dict) else None
+        if not isinstance(boundary, dict):
+            return ["authorityBoundary is required when task binds an authority charter"]
+        expected = {
+            "charterSha256": task.get("authorityCharterSha256"),
+            "outputsOnly": True,
+            "sharedStateWritten": False,
+            "handoffAuthored": False,
+            "selfApproved": False,
+        }
+        for key, value in expected.items():
+            if boundary.get(key) != value:
+                return [f"authorityBoundary.{key} must be {value!r}"]
     if task and task.get("contractId"):
         from agent_contracts import load as contract_load, select_contract, validate_agent_result
         release_path = Path(str(task.get("contractReleasePath", "")))
@@ -160,11 +197,22 @@ def launch(args: argparse.Namespace, root: Path, task: dict[str, Any], agent_id:
                 return [f"executable not found: {argv[0]}"]
             transcript_path = root / ".agents" / "runtime" / "transcripts" / f"{task['taskId']}.log"
             transcript_path.parent.mkdir(parents=True, exist_ok=True)
+            result_resolved = (root / result_path).resolve()
+            wrapped_argv, sandbox_report, sandbox_errors, sandbox_env = wrap_command(task, root, argv, result_resolved)
+            sandbox_report_path = root / ".agents" / "runtime" / "sandboxes" / str(task["taskId"]) / "report.json"
+            save(sandbox_report_path, sandbox_report)
+            record["processSandbox"] = sandbox_report
+            record["processSandboxReportPath"] = str(sandbox_report_path)
+            save(record_path, record)
+            if sandbox_errors:
+                return sandbox_errors
+            child_env = runtime_environment(root, task, record_path)
+            child_env.update(sandbox_env)
             try:
                 completed = subprocess.run(
-                    argv,
+                    wrapped_argv,
                     cwd=root,
-                    env=runtime_environment(root, task, record_path),
+                    env=child_env,
                     text=True,
                     capture_output=True,
                     stdin=subprocess.DEVNULL,
@@ -310,7 +358,11 @@ def collect(args: argparse.Namespace) -> dict[str, Any]:
             record["updatedAt"] = record["finishedAt"]
             save(path, record)
             return {"status": "FAILED", "taskId": args.task_id, "errors": [record["error"]], "record": str(path)}
-        errors = result_errors(result)
+        task_manifest = Path(str(record.get("taskManifest") or ""))
+        if not task_manifest.is_absolute():
+            task_manifest = root / task_manifest
+        task = load(task_manifest) if task_manifest.is_file() else None
+        errors = result_errors(result, task, root)
         if errors:
             record["status"] = "FAILED"
             record["error"] = errors[0]

@@ -10,6 +10,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from prototype_state_model import normalize_state
+
 FR_RE = re.compile(r"\bFR-[0-9]{3}\b")
 AC_RE = re.compile(r"\bAC-[0-9]{3}\b")
 BR_RE = re.compile(r"\bBR-[0-9]{3}\b")
@@ -90,14 +92,17 @@ def evaluate(data: dict[str, Any], prd_path: Path, prototype_path: Path | None, 
         if manifest_path and manifest_path.exists():
             manifest = load(manifest_path)
             for item in manifest.get("elements", []):
-                manifest_states.update(str(state) for state in item.get("states", []))
+                for raw_state in item.get("states", []):
+                    state = normalize_state(raw_state)
+                    if state["kind"] == "PAGE":
+                        manifest_states.add(state["stateId"])
         ledger_states = {item.get("stateId") for item in data.get("stateAssumptions", [])}
         missing_states = sorted(manifest_states - ledger_states)
         missing.extend(f"STATE:{item}" for item in missing_states)
         checks.append(check(
             "COVERAGE.STATES", not missing_states,
             {"manifest": sorted(manifest_states), "missing": missing_states},
-            "every declared UI state is represented in stateAssumptions",
+            "every declared PAGE state is represented in stateAssumptions; legacy strings are component states",
             [str((manifest_path or prototype_path).resolve())],
         ))
     else:

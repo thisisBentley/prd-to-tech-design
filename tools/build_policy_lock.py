@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from spec_source_lock import sha256 as file_sha256, verify_lock
 from validate_json_schemas import load as load_json, validate as validate_schema
 
 GATES = ["R0", "G1", "O1", "U1", "U2", "QA", "Q1"]
@@ -55,6 +56,8 @@ def main() -> int:
     parser.add_argument("--requirement-types", default="", help="Comma-separated requirement types")
     parser.add_argument("--prototype-status", default="UNKNOWN", choices=["TRIGGERED", "NOT_TRIGGERED", "UNKNOWN"])
     parser.add_argument("--ui-ownership", default="UNKNOWN", choices=["LOCAL", "EXTERNAL", "NONE", "UNKNOWN"])
+    parser.add_argument("--spec-source-lock", type=Path, help="Byte-bound external specification source lock.")
+    parser.add_argument("--spec-source-mode", choices=["off", "advisory", "gate"], default="off")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     pack_path = args.policy_pack.resolve()
@@ -65,6 +68,32 @@ def main() -> int:
     if pack_errors:
         print(json.dumps({"status": "BLOCKED", "errors": pack_errors[:20], "policyPack": str(pack_path)}, ensure_ascii=False))
         return 1
+    spec_source = None
+    spec_source_errors: list[str] = []
+    if args.spec_source_mode == "gate" and not args.spec_source_lock:
+        print(json.dumps({"status": "BLOCKED", "errors": ["SPEC_SOURCE_LOCK_REQUIRED"], "policyLock": str(args.out)}, ensure_ascii=False))
+        return 1
+    if args.spec_source_lock:
+        lock_path = args.spec_source_lock.expanduser().resolve()
+        verification = verify_lock(lock_path)
+        if verification.get("status") != "PASS":
+            spec_source_errors.extend(str(item) for item in verification.get("errors", []))
+        lock_data = load(lock_path) if lock_path.is_file() else {}
+        spec_source = {
+            "lockPath": str(lock_path),
+            "lockSha256": file_sha256(lock_path) if lock_path.is_file() else "0" * 64,
+            "sourceId": str(lock_data.get("sourceId") or "UNKNOWN"),
+            "sourceState": str(lock_data.get("sourceState") or "MISSING"),
+            "verificationStatus": str(lock_data.get("verificationStatus") or "UNVERIFIED"),
+            "commit": (lock_data.get("repository") or {}).get("head"),
+            "scopeDirty": bool((lock_data.get("scope") or {}).get("dirty")),
+            "dirtyFiles": list((lock_data.get("scope") or {}).get("dirtyFiles") or []),
+            "verified": verification.get("status") == "PASS",
+        }
+        if spec_source_errors and args.spec_source_mode in {"advisory", "gate"}:
+            if args.spec_source_mode == "gate":
+                print(json.dumps({"status": "BLOCKED", "errors": spec_source_errors[:20], "specSource": spec_source, "policyLock": str(args.out)}, ensure_ascii=False))
+                return 1
     requirement_types = [item.strip() for item in args.requirement_types.split(",") if item.strip()]
     applicable = {gate: [] for gate in GATES}
     excluded: list[dict[str, str]] = []
@@ -97,6 +126,8 @@ def main() -> int:
         "applicableRules": applicable,
         "excludedRules": excluded,
     }
+    if spec_source is not None:
+        payload["specSource"] = spec_source
     lock_schema = load_json(schema_root / "policy-lock.schema.json")
     lock_errors = validate_schema(payload, lock_schema, lock_schema)
     if lock_errors:
@@ -104,7 +135,7 @@ def main() -> int:
         return 1
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"status": "PASS", "rules": sum(len(v) for v in applicable.values()), "excluded": len(excluded), "policyLock": str(args.out)}, ensure_ascii=False))
+    print(json.dumps({"status": "PASS", "rules": sum(len(v) for v in applicable.values()), "excluded": len(excluded), "specSourceVerified": (spec_source or {}).get("verified"), "policyLock": str(args.out)}, ensure_ascii=False))
     return 0
 
 

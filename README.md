@@ -124,6 +124,79 @@ node tools/render_agent_swimlane.mjs
 - **External systems are adapters.** No company endpoint, tracker field, Git host, UI library, or private knowledge base is hard-coded in the core.
 - **Deterministic final gate.** The Gatekeeper is a program that checks the complete review chain, evidence, hashes, decisions and escalations.
 - **Read only by default.** The framework does not update external systems unless a write adapter is explicitly enabled and separately confirmed.
+- **Runtime evidence is a first-class output.** Every requirement run writes a hash-chained Evidence Bundle covering Findings, human decisions, patches, reentry and the final gate; the bundle is evidence, not a replacement for authoritative product artifacts.
+- **Artifacts have one primary role.** Product prototypes may not contain validation fixtures, hidden AC placeholders, machine-local paths or build metadata. Behavioral bindings resolve to visible UI, real actions or external evidence.
+
+## Execution Evidence Plane
+
+`tools/execution_evidence.py` creates a per-run bundle under
+`.agents/evidence/runs/<runId>/`. The executor records structured events as it
+works; downstream agents do not write evidence after the fact.
+
+```bash
+python tools/execution_evidence.py init   --run-root <runRoot> --workflow-id <workflowId> --case-id <caseId>
+python tools/execution_evidence.py status --run-root <runRoot>
+```
+
+The bundle contains the event chain, Finding and decision projections, artifact
+and patch records, reentry evidence, final-gate evidence and external-check
+records. `seal` writes `evidence-index.json`; `verify` rejects broken event
+chains, missing files and indexed-file hash drift. `final_gatekeeper.py
+--require-evidence` binds this bundle to final admission.
+
+`tools/repair_scheduler.py` provides conservative routing: business decisions
+always go to `ASK_HUMAN`; `AUTO_FIX` requires an explicit `autoFixable` flag and
+write scope; everything else escalates.
+
+Evidence governance is policy-driven: `config/evidence-policy.json` controls
+redaction, retention, access, export and archive approval.
+`tools/evidence_index.py` provides controlled query/export/retention operations;
+`tools/external_check_runner.py` binds raw external-gate output;
+`tools/evidence_metrics.py` derives iteration metrics; and
+`tools/independent_evidence_review.py` reviews the sealed bundle without reading
+the producer's narrative. `tools/replay_real_case.py` replays a declared real
+case package through the mainline reentry path. See
+[docs/execution-evidence-plane.md](docs/execution-evidence-plane.md),
+[docs/evidence-governance.md](docs/evidence-governance.md) and
+[docs/real-case-replay.md](docs/real-case-replay.md).
+
+## Prototype Artifact Integrity
+
+`tools/validate_prototype_quality.py` rejects hidden AC placeholders, test-only sessions, machine-local paths, undeclared remote runtimes and placeholder bindings. Product bindings use `UI_VISIBLE`, `UI_INTERACTION`, `DATA_EVIDENCE`, `RUNTIME_EVIDENCE` or `NON_APPLICABLE`, and user corrections must exist in a semantic decision ledger with permanent regression cases.
+
+```bash
+python tools/validate_prototype_quality.py   --prototype <Prototype.html>   --manifest <prototype-manifest.json>   --semantic-decisions <semantic-decisions.json>
+```
+
+See [docs/prototype-artifact-integrity.md](docs/prototype-artifact-integrity.md).
+
+## Specification Source and UI Resource Governance
+
+Production provenance now distinguishes the approved specification baseline from a local
+working copy. `tools/spec_source_lock.py` records Git commit, scoped dirty files and
+required-file hashes; dirty, drifted or unpinned sources cannot generate a production
+Policy Lock. `tools/resolve_ui_resources.py` resolves PACK/CUSTOM UI resources and binds
+registry, selection, generator and standards bytes. The generated Prototype must embed
+the exact resolution digest.
+
+`tools/validate_spec_governance.py` classifies each delivery as `CANONICAL_VALID`,
+`LEGACY_VALID`, `MIGRATION_CANDIDATE` or `SPEC_SOURCE_UNVERIFIED`. Only canonical
+evidence is production eligible. A specification change requires a new artifact revision
+and fresh affected gates; an old G1/QA pass remains historical evidence and is never
+inherited.
+
+When a local specification working copy is dirty, `tools/spec_baseline_decision.py`
+freezes committed vs candidate evidence and requires an explicit human choice between
+adopting the committed baseline and committing the local change. Approval fails if the
+source fingerprint has changed since the card was created.
+
+`tools/prepare_spec_migration.py` turns the decision into a non-destructive migration
+work package: authoritative historical artifact hashes, regeneration list, required
+gates, empty workspace and explicit no-inheritance rules. The package is never release
+eligible, even when execution is ready.
+
+See [docs/spec-source-governance.md](docs/spec-source-governance.md) and
+[docs/ui-resource-contract.md](docs/ui-resource-contract.md).
 
 ## Repository map
 
@@ -283,6 +356,78 @@ python tools/validate_submission_contract.py   --contract submission-contract.js
 The final Gatekeeper now requires both a valid Trust Kernel run and a CLOSED
 Submission Contract. See `docs/submission-contract.md`.
 
+### External adapter parity
+
+Returning `PASS` is not enough to prove an external adapter is real. A parity profile
+must pin tool identity, enforce a read-only boundary with hash-bound evidence, bind input
+and output contracts, detect every known-bad case and cover every expected rule ID.
+
+```bash
+python tools/validate_external_adapter_parity.py \
+  --adapter-config config/external-check-adapters.json \
+  --adapter-id gitlab-prd-tool \
+  --out-dir outputs/external-parity
+```
+
+`CONFIGURED_AND_VERIFIED` is production eligible. `FIXTURE_VERIFIED` proves the harness
+only and can never be production evidence. The current real GitLab profile remains
+`UNCONFIGURED`. Final Gate mode requires `productionEligible=true` through
+`--external-parity-mode gate`.
+
+See `docs/external-adapter-parity.md`.
+
+### Process Sandbox Boundary
+
+New Agent Tasks declare `processSandbox` mode and explicit producer write scopes. Runtime
+probes macOS Seatbelt or Linux bubblewrap before execution and fails closed when the
+required provider is unavailable. The allow-list contains only the structured result,
+declared write scopes and a task-local temp directory; frozen inputs are read-only.
+Every attempt writes a hash-bound `process-sandbox-report.json`.
+
+`tools/audit_agent_enforcement.py` aggregates task/runtime/result authority and sandbox
+enforcement into `agent-enforcement.json`, which Package Evidence binds. Final Gate
+gate mode requires `productionEligible=true`; advisory mode records PARTIAL without
+claiming production readiness.
+
+See `docs/process-sandbox.md` and `docs/agent-authority-charter.md`.
+
+### Agent Authority Charter
+
+Agent Tasks bind `config/agent-authority-charter.json` by SHA-256. Agents may write only
+their own result; they cannot register handoffs, advance stages, write orchestration
+state, self-approve or author handoffs. Runtime Collect revalidates the frozen Task and
+the result's `authorityBoundary`; phase handoffs are producer-bound. Legacy results stay
+readable but do not inherit the new binding.
+
+See `docs/agent-authority-charter.md`.
+
+### Rule Pack and Capability Adapter v1
+
+Delivery Policy and UI capability rules compile into one content-addressed Rule Pack.
+Every rule includes evidence, pass/block/close conditions, owner, source hash and license
+status. License-blocked UI baseline rules are explicit non-applicable rules, not hidden
+coverage gaps.
+
+```bash
+python tools/compile_rule_pack.py --out .agents/policy/rule-pack.json
+python tools/capability_adapter.py check --rule-pack .agents/policy/rule-pack.json   --artifact-root 01-delivery --run-root <runRoot>   --workflow-id WF-1 --revision r1   --out .agents/quality/capability-check.json
+python tools/capability_adapter.py verify --rule-pack .agents/policy/rule-pack.json   --check-result .agents/quality/capability-check.json   --artifact-root 01-delivery --run-root <runRoot>   --out .agents/quality/capability-verify.json
+```
+
+Semantic rules remain `not_executable` until an independent semantic reviewer runs.
+The Adapter never converts them into deterministic PASS. Delivery Obligations and producer
+declarations bind both the Rule Pack content hash and file hash, and Final Gate rejects a
+Rule Pack that changed after obligations were generated.
+
+`tools/run_capability_repair_cycle.py` routes Capability Findings through the Repair
+Scheduler, invokes a worker only for explicit AUTO_FIX findings, reruns the Capability check
+and verifies the original Findings before reporting `AUTO_REPAIRED`. Delivery Pipeline can
+bind the report with `--capability-repair-mode gate --capability-repair-cycle <report>`;
+Package Evidence records the cycle hash and Rule Pack content hash, and Final Gate adds
+`FINAL.DELIVERY.CAPABILITY_REPAIR`. With bounded Audit Repair enabled, the same cycle can
+run before each Audit round, create a new Candidate Seal revision after an auto repair, and
+record the complete Capability repair history. See `docs/rule-pack-capability-adapter.md`.
+
 ### Finding router and bounded Change Sets
 
 Blocking findings are grouped by root cause before any repair task is planned. The
@@ -392,6 +537,63 @@ python tools/apply_historical_migration_decisions.py   --queue review-queue.json
 
 See `docs/historical-migration-review-queue.md`.
 
+## Case Family Review / Repair / Evaluation tasks
+
+Historical issue aliases and reopened tickets must be normalized before they become
+training or evaluation data. The task builder creates one evidence-bounded Review,
+Repair and Evaluation task per Case Family, binds the source-family hash, keeps all
+aliases in one validation/test split, and leaves manual approval required.
+
+```bash
+python tools/build_case_family_tasks.py \
+  --family case-family-1043.normalized.json \
+  --family case-family-bot34840-448.normalized.json \
+  --out-dir outputs/case-family-tasks
+```
+
+Permanent regressions are maintained in
+`config/case-family-regression-rules.json`. The current regression set includes FAQ
+source semantics, prototype state preservation, parameter limits and the boundary
+that an unrun Audit Track cannot be represented as `DESIGN_READY`.
+
+See `docs/case-family-task-generation.md`.
+
+## Provided artifact pipeline
+
+In `provided` mode, a supplied `PRD_DELIVERY.md` is authoritative and is not
+reconstructed from the requirement narrative. Gate-mode runs also materialize the
+supplied Overview/Prototype/Manifest into the active delivery bundle and create a
+candidate seal. This does not fabricate gate results, final seals or declarations.
+
+See `docs/provided-artifact-pipeline.md`.
+
+## Prototype state model
+
+Prototype Manifest states now distinguish page states from component states. New
+manifests can declare `{stateId, kind, precondition, sourceState, transition}`
+objects; legacy string states remain readable and are treated as component states.
+Only page states participate in the page-state precondition semantic gate.
+
+See `docs/prototype-state-model.md`.
+
+## Case Family task audit and manual approval
+
+A task package must pass a separate audit before humans review it. The audit checks
+manifest/file identity, SHA-256 coverage, family-level split atomicity, regression rules,
+training flags and an optional hash-bound approval ledger.
+
+```bash
+python tools/audit_case_family_tasks.py \
+  --task-set outputs/case-family-tasks/task-set.json \
+  --out outputs/case-family-tasks/task-audit.json \
+  --emit-ledger-template outputs/case-family-tasks/approval-ledger.json \
+  --strict
+```
+
+The emitted ledger starts at `PENDING_MANUAL_APPROVAL`. A family can be approved only
+after sanitization and human review; task approval still cannot activate training.
+See `docs/case-family-task-audit.md`.
+
 ## Production quality and Research adapters
 
 Research queries execute through read-only adapters with timeout, retry and attempt-level evidence:
@@ -497,6 +699,8 @@ python tools/verify_delivery_bundle_integrity.py   --bundle 01-delivery   --out 
 ```
 
 A contradictory hash-stability check invalidates a gate even if the gate result says PASS. A final package that depends on files outside its delivery root is not bundle-ready. See `docs/delivery-readiness.md`.
+
+The standard `--final-gate-mode gate` sequence recomputes the seven gates from current evidence, projects `Gates.md` / `Workflow.md`, and creates a Final Seal only when all gates, the shared review run and the projection hashes agree. Candidate content and gate projections use separate hash domains to avoid a self-referential seal. See `docs/final-gate-evidence.md`.
 
 ## Delivery control plane
 
@@ -649,7 +853,7 @@ python tools/classify_change.py \
 
 Semantic changes require full core review. Projection changes require projection review. Evidence-only changes require deterministic evidence recheck. Unknown changes fail safe to manual triage.
 
-Runtime PASS rejects console diagnostics, page errors and request failures; a key assertion passing does not override an unhandled runtime error.
+Runtime PASS rejects console diagnostics, page errors and request failures; a key assertion passing does not override an unhandled runtime error. Formal U1 evidence must also bind `workflowId`, `prototypeRevision` and `runRoot`; a byte-identical historical run is not current-run proof.
 
 ## Structured Context Packs
 

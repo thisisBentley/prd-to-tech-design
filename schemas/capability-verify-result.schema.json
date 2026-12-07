@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Capability Adapter Verify Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "adapterId", "adapterVersion", "rulePackSha256", "checkResult", "status", "findingResults", "checkedAt"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "adapterId": {"const": "capability-adapter"},
+    "adapterVersion": {"const": "1.0.0"},
+    "rulePackSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "checkResult": {"type": "string", "minLength": 1},
+    "status": {"enum": ["PASS", "FAIL", "PARTIAL"]},
+    "findingResults": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["findingId", "ruleId", "status", "rerunStatus"],
+        "properties": {
+          "findingId": {"type": "string", "minLength": 1},
+          "ruleId": {"type": "string", "minLength": 1},
+          "status": {"enum": ["CLOSED", "STILL_OPEN", "NOT_REVERIFIABLE"]},
+          "rerunStatus": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "checkedAt": {"type": "string", "format": "date-time"}
+  }
+}

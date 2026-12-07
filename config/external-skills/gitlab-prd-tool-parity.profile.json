@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "profileId": "gitlab-prd-tool-parity-v1",
+  "adapterId": "gitlab-prd-tool",
+  "tool": {
+    "toolId": "gitlab-prd-tool",
+    "version": "V2.3.0",
+    "sourceCommit": null
+  },
+  "executionClass": "UNCONFIGURED",
+  "gateTypes": [
+    "QA",
+    "G1",
+    "G2",
+    "G3"
+  ],
+  "readOnlyBoundary": {
+    "declared": false,
+    "enforcement": "NONE",
+    "evidencePath": null,
+    "evidenceSha256": null
+  },
+  "inputContract": {
+    "schemaId": "external-gate-input",
+    "schemaPath": "schemas/external-gate-input.schema.json",
+    "schemaSha256": "6a14aed33e6f42345431c8743751cacb70fcb1813fd89cf1927c2a93dfdb90e2"
+  },
+  "outputContract": {
+    "schemaId": "external-gate-verdict",
+    "schemaPath": "schemas/external-gate-verdict.schema.json",
+    "schemaSha256": "1dcc9ee09f2b0ce4ffcbcaf7e9419b897923dde21ae68202a933e7005ba08455"
+  },
+  "parity": {
+    "corpusPath": "../../examples/external-parity/gitlab-prd-tool.corpus.json",
+    "minimumKnownBadRecall": 1.0,
+    "maximumFalsePositiveRate": 0.0,
+    "requireRuleLevelComparison": true
+  }
+}

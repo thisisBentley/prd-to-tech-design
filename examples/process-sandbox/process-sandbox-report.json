@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "taskId": "TASK-DEMO-001",
+  "runtime": "process",
+  "mode": "READ_ONLY",
+  "provider": "SANDBOX_EXEC",
+  "status": "READY",
+  "enforced": true,
+  "allowedWritePaths": ["/workspace/run/.agents/runtime/results/TASK-DEMO-001.json"],
+  "deniedWritePaths": ["/workspace/run/artifacts/PRD_DELIVERY.md"],
+  "profilePath": "/workspace/run/.agents/runtime/sandboxes/TASK-DEMO-001.sb",
+  "profileSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "reason": "macOS Seatbelt profile applied",
+  "checkedAt": "2026-11-30T00:00:00+00:00"
+}

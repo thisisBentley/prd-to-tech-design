@@ -152,7 +152,29 @@ def main() -> int:
     artifact_paths: dict[str, Path] = {}
     missing_artifacts: list[str] = []
     artifact_mismatches: list[dict[str, str]] = []
+    projection_hashes = final.get("gateProjectionHashes") or {}
+    projection_errors: list[dict[str, str]] = []
+    frozen_projection_errors: list[dict[str, str]] = []
+    projection_names = {"Gates.md", "Workflow.md"}
     for name in all_names:
+        if Path(name).name in projection_names:
+            projection_path = root / name
+            expected_projection = projection_hashes.get(name)
+            if not projection_path.is_file():
+                projection_errors.append({"artifact": name, "error": "missing root projection"})
+            elif not expected_projection:
+                projection_errors.append({"artifact": name, "error": "final seal does not bind projection hash"})
+            else:
+                actual_projection = sha256(projection_path)
+                if expected_projection != actual_projection:
+                    projection_errors.append({"artifact": name, "expected": expected_projection, "actual": actual_projection})
+            frozen_projection = frozen / name if frozen else None
+            expected_frozen = candidate_hashes.get(name)
+            if not frozen_projection or not frozen_projection.is_file():
+                frozen_projection_errors.append({"artifact": name, "error": "missing frozen candidate projection"})
+            elif expected_frozen and sha256(frozen_projection) != expected_frozen:
+                frozen_projection_errors.append({"artifact": name, "expected": expected_frozen, "actual": sha256(frozen_projection)})
+            continue
         path = find_artifact(root, name, frozen)
         if path is None:
             missing_artifacts.append(name)
@@ -162,8 +184,9 @@ def main() -> int:
         for label, expected in (("final", final_hashes.get(name)), ("candidate", candidate_hashes.get(name))):
             if expected and expected != actual:
                 artifact_mismatches.append({"artifact": name, "source": label, "expected": expected, "actual": actual})
-    checks.append(check("INTEGRITY.ARTIFACTS_PRESENT", not missing_artifacts, missing_artifacts, "all sealed artifacts are locatable", [str(root)], "BUNDLE"))
-    checks.append(check("INTEGRITY.ARTIFACT_HASHES", not artifact_mismatches, artifact_mismatches, "final/candidate artifact hashes equal current bytes", [str(root)], "EVIDENCE"))
+    checks.append(check("INTEGRITY.ARTIFACTS_PRESENT", not missing_artifacts, missing_artifacts, "all sealed content artifacts are locatable", [str(root)], "BUNDLE"))
+    checks.append(check("INTEGRITY.ARTIFACT_HASHES", not artifact_mismatches, artifact_mismatches, "final/candidate content hashes equal current bytes", [str(root)], "EVIDENCE"))
+    checks.append(check("INTEGRITY.GATE_PROJECTIONS", not projection_errors and not frozen_projection_errors, {"active": projection_errors, "frozen": frozen_projection_errors}, "Gates.md and Workflow.md are bound by the final seal and match the frozen candidate copies", [str(root), str(frozen) if frozen else str(root)], "EVIDENCE"))
 
     gate_dir = dd / "gate-results" / revision
     gate_results: dict[str, dict[str, Any]] = {}

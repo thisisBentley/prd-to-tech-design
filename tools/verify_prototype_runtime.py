@@ -89,6 +89,9 @@ def main() -> int:
     parser.add_argument("--evidence-dir", type=Path)
     parser.add_argument("--browser-executable")
     parser.add_argument("--required-state-kind", action="append", default=[])
+    parser.add_argument("--workflow-id")
+    parser.add_argument("--revision")
+    parser.add_argument("--run-root", type=Path)
     args = parser.parse_args()
     prototype = args.prototype.resolve()
     prototype_hash = sha256(prototype)
@@ -111,12 +114,19 @@ def main() -> int:
     contract_checks: list[dict[str, Any]] = []
     scenarios: list[dict[str, Any]] = []
     contract_id = None
-    workflow_id = "unknown"
-    prototype_revision = "unknown"
+    workflow_id = str(args.workflow_id or "unknown")
+    prototype_revision = str(args.revision or "unknown")
+    run_root = str(args.run_root.resolve()) if args.run_root else None
     if contract:
         contract_id = str(contract.get("contractId", ""))
-        workflow_id = str(contract.get("workflowId", "unknown"))
-        prototype_revision = str(contract.get("prototypeRevision", "unknown"))
+        contract_workflow = str(contract.get("workflowId", "unknown"))
+        contract_revision = str(contract.get("prototypeRevision", "unknown"))
+        if args.workflow_id and contract_workflow != args.workflow_id:
+            contract_checks.append({"checkId": "RUNTIME.WORKFLOW_BINDING", "status": "failed", "observed": contract_workflow, "expected": args.workflow_id, "evidenceRefs": [str(args.interaction_contract)]})
+        if args.revision and contract_revision != args.revision:
+            contract_checks.append({"checkId": "RUNTIME.REVISION_BINDING", "status": "failed", "observed": contract_revision, "expected": args.revision, "evidenceRefs": [str(args.interaction_contract)]})
+        workflow_id = str(args.workflow_id or contract_workflow)
+        prototype_revision = str(args.revision or contract_revision)
         contract_hash_ok = contract.get("source", {}).get("prototypeHash") == prototype_hash
         contract_checks.append({"checkId": "RUNTIME.CONTRACT_PROTOTYPE_HASH", "status": "passed" if contract_hash_ok else "failed", "observed": contract.get("source", {}).get("prototypeHash"), "expected": prototype_hash, "evidenceRefs": [str(args.interaction_contract)]})
         scenarios = list(contract.get("runtimeScenarios", []) or [])
@@ -200,6 +210,7 @@ def main() -> int:
         "contractId": contract_id,
         "workflowId": workflow_id,
         "prototypeRevision": prototype_revision,
+        "runRoot": run_root,
         "consoleErrors": console_errors,
         "pageErrors": page_errors,
         "requestFailures": request_failures,

@@ -1,6 +1,6 @@
 import hashlib,json,subprocess,sys,tempfile,unittest
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]; SCRIPTS='scripts' if ROOT.name=='ai-native-delivery' else 'tools'; TOOL=ROOT/SCRIPTS/'recover_delivery_run.py'; LOOP=ROOT/SCRIPTS/'delivery_loop.py'
+ROOT=Path(__file__).resolve().parents[1]; SCRIPTS='scripts' if (ROOT / 'scripts').exists() else 'tools'; TOOL=ROOT/SCRIPTS/'recover_delivery_run.py'; LOOP=ROOT/SCRIPTS/'delivery_loop.py'
 class RecoveryTests(unittest.TestCase):
     def run_tool(self,root,plan,expect=0):
         p=subprocess.run([sys.executable,str(TOOL),'--run-root',str(root),'--plan',str(plan)],text=True,capture_output=True)

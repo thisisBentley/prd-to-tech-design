@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TOOL = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools") / "build_generation_contract.py"
+TOOL = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools") / "build_generation_contract.py"
 
 
 class GenerationContractTests(unittest.TestCase):

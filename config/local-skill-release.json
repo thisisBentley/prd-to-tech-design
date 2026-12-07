@@ -1,0 +1,275 @@
+{
+  "schemaVersion": 1,
+  "releaseId": "AI-NATIVE-DELIVERY-LOCAL",
+  "version": "0.68.1",
+  "baselineId": "LOCAL-V1-B067",
+  "currentMilestone": "M7.7",
+  "datasetMilestone": "M7.6-G",
+  "channel": "LOCAL_CANDIDATE",
+  "targetSkill": "ai-native-delivery",
+  "excludeSegments": [
+    "__pycache__",
+    ".DS_Store",
+    ".pytest_cache",
+    ".mypy_cache",
+    "*.bak*"
+  ],
+  "mappings": [
+    {
+      "source": "tools",
+      "target": "scripts",
+      "include": [
+        "*.py",
+        "*.mjs"
+      ]
+    },
+    {
+      "source": "adapters",
+      "target": "adapters",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "agents",
+      "target": "agents",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "config/consumer-acceptance",
+      "target": "config/consumer-acceptance",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "schemas",
+      "target": "references",
+      "include": [
+        "**/*.json"
+      ]
+    },
+    {
+      "source": "config",
+      "target": "config",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "templates",
+      "target": "templates",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "docs",
+      "target": "references",
+      "include": [
+        "*.md"
+      ]
+    },
+    {
+      "source": "examples/prototype-governance",
+      "target": "examples/prototype-governance",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "tests",
+      "target": "tests",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": ".",
+      "target": ".",
+      "include": [
+        "README.md"
+      ]
+    },
+    {
+      "source": "docs",
+      "target": "docs",
+      "include": [
+        "assets/**/*"
+      ]
+    },
+    {
+      "source": "examples/external-parity",
+      "target": "examples/external-parity",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/rule-pack",
+      "target": "examples/rule-pack",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/agent-collaboration",
+      "target": "examples/agent-collaboration",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/agent-contract",
+      "target": "examples/agent-contract",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/delivery-complete",
+      "target": "examples/delivery-complete",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/research",
+      "target": "examples/research",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/interaction-contract",
+      "target": "examples/interaction-contract",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/prototype-change",
+      "target": "examples/prototype-change",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/prototype-replay",
+      "target": "examples/prototype-replay",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/semantic-convergence",
+      "target": "examples/semantic-convergence",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/change-sets",
+      "target": "examples/change-sets",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/bounded-repair",
+      "target": "examples/bounded-repair",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/submission-contract",
+      "target": "examples/submission-contract",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/decision-contract",
+      "target": "examples/decision-contract",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/evaluation-integrity",
+      "target": "examples/evaluation-integrity",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/trust-kernel",
+      "target": "examples/trust-kernel",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/harness",
+      "target": "examples/harness",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/semantic-review",
+      "target": "examples/semantic-review",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/p05",
+      "target": "examples/p05",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/process-sandbox",
+      "target": "examples/process-sandbox",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/control-plane",
+      "target": "examples/control-plane",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "local-skill-overrides",
+      "target": ".",
+      "include": [
+        "**/*"
+      ]
+    },
+    {
+      "source": "examples/case-family",
+      "target": "examples/case-family",
+      "include": [
+        "**/*"
+      ]
+    }
+  ],
+  "skillSection": {
+    "source": "templates/local-skill-spec-governance-section.md",
+    "marker": "<!-- BEGIN LOCAL-SKILL-SPEC-GOVERNANCE -->"
+  },
+  "postInstall": {
+    "schemaValidation": true,
+    "unitTests": true,
+    "sharedSync": true
+  },
+  "releaseEligible": false
+}

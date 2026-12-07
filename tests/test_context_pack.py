@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TOOL = ROOT / "tools" / "build_context_pack.py"
+TOOL = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools") / "build_context_pack.py"
 
 
 class ContextPackTests(unittest.TestCase):

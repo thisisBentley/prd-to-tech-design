@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ORCH = ROOT / "tools" / "orchestrate.py"
+ORCH = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools") / "orchestrate.py"
 
 
 class DeliveryPlanTests(unittest.TestCase):
@@ -16,7 +16,7 @@ class DeliveryPlanTests(unittest.TestCase):
             subprocess.run([sys.executable, str(ORCH), "init", "--run-root", root, "--workflow-id", "WF-1", "--requirement-name", "Demo", "--artifact-profile", "PRD_PLUS_PROTOTYPE", "--prototype-status", "TRIGGERED", "--ui-ownership", "LOCAL"], check=True, capture_output=True, text=True)
             result = subprocess.run([sys.executable, str(ORCH), "build-context-pack", "--help"], capture_output=True, text=True)
             # Smoke the plan builder directly; the orchestrator command is the next integration point.
-            builder = ROOT / "tools" / "build_delivery_plan.py"
+            builder = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools") / "build_delivery_plan.py"
             proc = subprocess.run([sys.executable, str(builder), "--run-root", root, "--iteration", "r1", "--out", out], capture_output=True, text=True)
             self.assertEqual(proc.returncode, 0, proc.stderr)
             plan = json.loads(out.read_text())
@@ -28,7 +28,7 @@ class DeliveryPlanTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td) / "demo"; out = root / "plan.json"
             subprocess.run([sys.executable, str(ORCH), "init", "--run-root", root, "--workflow-id", "WF-1", "--requirement-name", "Demo", "--artifact-profile", "EXTERNAL_UI_BOUNDARY", "--prototype-status", "NOT_TRIGGERED", "--ui-ownership", "EXTERNAL"], check=True, capture_output=True, text=True)
-            builder = ROOT / "tools" / "build_delivery_plan.py"
+            builder = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools") / "build_delivery_plan.py"
             subprocess.run([sys.executable, str(builder), "--run-root", root, "--out", out], check=True, capture_output=True, text=True)
             plan = json.loads(out.read_text())
             ids = {task["taskId"] for task in plan["tasks"]}

@@ -186,7 +186,7 @@
       "domain": "PRODUCT_ENGINEERING",
       "locatorType": "REPO_PATH",
       "pathOrRef": "schemas/delivery-package-evidence.schema.json",
-      "sha256": "59b034d790a966d80919dd51ea520cc7b5840212a7f975f3fef1d6903876a1a1",
+      "sha256": "e5ae4cbd50bf944b7ffeeddbdce9beaefd9d15fe205a02769fe1c4cc00b1f4bb",
       "sourceLock": {
         "kind": "CONTENT_HASH",
         "locator": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/schemas/delivery-package-evidence.schema.json",
@@ -194,7 +194,7 @@
       },
       "freshness": {
         "status": "FRESH",
-        "observedAt": "2026-11-23T00:00:00+00:00"
+        "observedAt": "2026-12-01T00:00:00+00:00"
       },
       "license": {
         "status": "KNOWN",

@@ -66,6 +66,10 @@ def build_state(
     version_manifest_path: Path,
     dataset_status_path: Path,
     expected_milestone: str,
+    expected_dataset_milestone: str | None = None,
+    expected_milestone_status: str | None = None,
+    expected_milestone_slice: str | None = None,
+    expected_run_id: str | None = None,
 ) -> dict[str, Any]:
     roadmap_path = roadmap_path.resolve()
     changelog_path = changelog_path.resolve()
@@ -91,14 +95,23 @@ def build_state(
     skill_version = str((manifest.get("localSkill") or {}).get("version", "UNKNOWN"))
     baseline_id = str(manifest.get("baselineId", "UNKNOWN"))
     current_milestone = str(current.get("id", "UNKNOWN"))
+    current_status = str(current.get("status", "UNKNOWN"))
+    current_slice = str(current.get("slice", "UNKNOWN"))
+    current_run_id = str(current.get("runId", "UNKNOWN"))
     roadmap_milestone = parse_roadmap_milestone(roadmap_text)
     dataset_milestone = str(latest.get("id", "UNKNOWN"))
     training_baseline_status = parse_dataset_training_status(dataset)
 
     check("STATE.ITERATION", changelog_iteration, roadmap_iteration)
     check("STATE.MILESTONE", current_milestone, expected_milestone)
+    if expected_milestone_status is not None:
+        check("STATE.MILESTONE_STATUS", current_status, expected_milestone_status)
+    if expected_milestone_slice is not None:
+        check("STATE.MILESTONE_SLICE", current_slice, expected_milestone_slice)
+    if expected_run_id is not None:
+        check("STATE.RUN_ID", current_run_id, expected_run_id)
     check("STATE.ROADMAP_MILESTONE", roadmap_milestone, expected_milestone)
-    check("STATE.DATASET_MILESTONE", dataset_milestone, expected_milestone)
+    check("STATE.DATASET_MILESTONE", dataset_milestone, expected_dataset_milestone or expected_milestone)
     check("STATE.SKILL_VERSION", skill_version, str(manifest.get("localSkill", {}).get("version", "UNKNOWN")))
     check("STATE.BASELINE_ID", baseline_id, str(manifest.get("baselineId", "UNKNOWN")))
     check("STATE.TRAINING_BASELINE", training_baseline_status != "UNKNOWN", True)

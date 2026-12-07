@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Package Evidence Extension",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "extensionId", "domain", "status", "productionEligible", "sourceRefs", "data", "createdAt"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "extensionId": {"type": "string", "pattern": "^PEXT-[A-Z0-9_-]+$"},
+    "domain": {"enum": ["DELIVERY", "CAPABILITY", "AGENT_ENFORCEMENT", "PROTOTYPE_QUALITY", "SPEC_GOVERNANCE", "AUDIT"]},
+    "status": {"type": "string", "minLength": 1},
+    "productionEligible": {"type": "boolean"},
+    "sourceRefs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "data": {"type": "object", "additionalProperties": true},
+    "createdAt": {"type": "string", "format": "date-time"}
+  }
+}

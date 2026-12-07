@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "policyId": "M7.7-EVIDENCE-POLICY-V1",
+  "status": "ACTIVE",
+  "classification": "INTERNAL",
+  "retention": {
+    "defaultDays": 180,
+    "deletionRequiresApproval": true,
+    "trainingEligible": false
+  },
+  "access": {
+    "readerRoles": [
+      "mainline",
+      "audit",
+      "security",
+      "admin"
+    ],
+    "exporterRoles": [
+      "audit",
+      "security",
+      "admin"
+    ],
+    "archiverRoles": [
+      "security",
+      "admin"
+    ],
+    "defaultRole": "mainline"
+  },
+  "redaction": {
+    "enabled": true,
+    "replacement": "[REDACTED]",
+    "sensitiveKeys": [
+      "password",
+      "passwd",
+      "secret",
+      "token",
+      "api_key",
+      "apikey",
+      "authorization",
+      "cookie",
+      "credential",
+      "private_key",
+      "access_key"
+    ],
+    "secretPatterns": [
+      "(?i)bearer\\s+[A-Za-z0-9._~+/=-]+",
+      "\\bsk-[A-Za-z0-9_-]{8,}\\b",
+      "\\bghp_[A-Za-z0-9]{8,}\\b",
+      "\\bAKIA[A-Z0-9]{12,}\\b"
+    ]
+  },
+  "export": {
+    "includeRawFiles": true,
+    "requireSealed": true
+  },
+  "signing": {
+    "required": false,
+    "keyRegistry": "config/evidence-signing-keys.json",
+    "signedArtifacts": [
+      "evidence-index",
+      "independent-review-report"
+    ]
+  }
+}

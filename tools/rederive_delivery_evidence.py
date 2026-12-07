@@ -149,11 +149,15 @@ def main() -> int:
         if not policy_lock.is_file():
             errors.append("policy-lock.json is required for re-derivation")
             return False
-        result = run([
+        rule_pack = dd / "rule-pack.json"
+        command = [
             sys.executable, str(SCRIPTS / "build_generation_obligations.py"),
             "--policy-lock", str(policy_lock), "--workflow-id", workflow_id,
             "--revision", args.revision, "--out", str(obligations),
-        ], run_root)
+        ]
+        if rule_pack.is_file():
+            command.extend(["--rule-pack", str(rule_pack)])
+        result = run(command, run_root)
         record("generationObligations", result)
         run_policy = run_root / ".agents" / "policy"
         run_policy.mkdir(parents=True, exist_ok=True)
@@ -306,9 +310,11 @@ def main() -> int:
     declarations = dd / "obligation-declarations.json"
     if obligations.is_file() and declarations.is_file():
         declaration_dir = args.declarations_dir.resolve() if args.declarations_dir else run_root / ".agents" / "policy" / "declarations"
-        declaration_inputs = [declarations] if load(declarations, {}).get("declarations") else []
-        if declaration_dir.is_dir():
-            declaration_inputs.extend(sorted(path for path in declaration_dir.glob("*.json") if path.is_file()))
+        producer_declarations = sorted(path for path in declaration_dir.glob("*.json") if path.is_file()) if declaration_dir.is_dir() else []
+        # Producer declarations for the new revision supersede declarations
+        # projected from the previous revision. Feeding both creates a conflict
+        # when the producer legitimately supplies the same obligation again.
+        declaration_inputs = producer_declarations or ([declarations] if load(declarations, {}).get("declarations") else [])
         if declaration_inputs:
             collect_cmd = [
                 sys.executable, str(SCRIPTS / "collect_obligation_declarations.py"),

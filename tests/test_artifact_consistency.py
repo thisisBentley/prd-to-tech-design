@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = "scripts" if ROOT.name == "ai-native-delivery" else "tools"
+SCRIPTS = "scripts" if (ROOT / "scripts").exists() else "tools"
 PAIR = ROOT / SCRIPTS / "build_artifact_pair.py"
 GATE = ROOT / SCRIPTS / "validate_artifact_consistency.py"
 

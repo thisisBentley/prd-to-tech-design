@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ORCH = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools") / "orchestrate.py"
-LOOP = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools") / "delivery_loop.py"
+ORCH = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools") / "orchestrate.py"
+LOOP = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools") / "delivery_loop.py"
 
 
 class DeliveryLoopTests(unittest.TestCase):
@@ -35,7 +35,7 @@ class DeliveryLoopTests(unittest.TestCase):
             decision = root / "decision-context.json"
             decision.write_text(json.dumps({"ready": True}), encoding="utf-8")
             self.run_cli(ORCH, "delivery-task-complete", "--run-root", root, "--plan", plan, "--task-id", "DECISION-READINESS", "--result", decision)
-            factory = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools") / "agent_task_factory.py"
+            factory = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools") / "agent_task_factory.py"
             created = self.run_cli(factory, "--run-root", root, "--plan", plan, "--task-id", "PRD-PRODUCE", "--requirement", requirement)
             task = json.loads(Path(created["task"]).read_text(encoding="utf-8"))
             paths = [item["path"] for item in task["inputs"]]
@@ -52,7 +52,7 @@ class DeliveryLoopTests(unittest.TestCase):
             out = root / "capability-check.json"
             capability.write_text(json.dumps({"schemaVersion": 1, "capabilityId": "cap.scene-intent", "canonicalName": "场景意图", "status": "EXISTING", "knownAliases": ["场景意图识别"], "sourceRefs": ["history://scene-intent"], "confidence": "HIGH", "decisionStatus": "CONFIRMED", "verificationStatus": "VERIFIED_EXISTING", "verificationEvidenceRefs": ["fixture://scene-intent"], "verificationMethod": "MANUAL_ONLY"}), encoding="utf-8")
             prd.write_text("# PRD\n\n复用已有能力：场景意图。\n", encoding="utf-8")
-            tool = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools") / "validate_capability_context.py"
+            tool = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools") / "validate_capability_context.py"
             result = self.run_cli(tool, "--capability", capability, "--prd", prd, "--out", out)
             self.assertEqual(result["status"], "PASS")
 
@@ -63,7 +63,7 @@ class DeliveryLoopTests(unittest.TestCase):
             context_dir = root / ".agents" / "context"; context_dir.mkdir(parents=True)
             (context_dir / "capability-context.json").write_text(json.dumps({"schemaVersion": 1, "capabilityId": "cap.scene-intent", "canonicalName": "场景意图", "status": "EXISTING", "sourceRefs": ["history-1"], "confidence": "HIGH", "decisionStatus": "CONFIRMED", "verificationStatus": "VERIFIED_EXISTING", "verificationEvidenceRefs": ["fixture://scene-intent"], "verificationMethod": "MANUAL_ONLY"}), encoding="utf-8")
             (context_dir / "source-provenance.json").write_text(json.dumps({"schemaVersion": 1, "sourceId": "history-1", "sourceType": "HISTORY", "pathOrRef": "history-1", "sha256": "a" * 64, "authorityDomain": "BUSINESS"}), encoding="utf-8")
-            factory = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools") / "agent_task_factory.py"
+            factory = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools") / "agent_task_factory.py"
             created = self.run_cli(factory, "--run-root", root, "--plan", plan, "--task-id", "DECISION-READINESS", "--requirement", requirement)
             task = json.loads(Path(created["task"]).read_text(encoding="utf-8"))
             self.assertIn(".agents/context/capability-context.json", [item["path"] for item in task["inputs"]])
@@ -86,7 +86,7 @@ class DeliveryLoopTests(unittest.TestCase):
                 elif task["taskId"] == "DELIVERY-REVIEW":
                     task["dependencies"] = ["PRD-PRODUCE"]
             plan.write_text(json.dumps(data), encoding="utf-8")
-            factory = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools") / "agent_task_factory.py"
+            factory = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools") / "agent_task_factory.py"
             created = self.run_cli(factory, "--run-root", root, "--plan", plan, "--task-id", "DELIVERY-REVIEW", "--requirement", requirement)
             task = json.loads(Path(created["task"]).read_text(encoding="utf-8"))
             self.assertIn(".agents/artifacts/PRD_DELIVERY.md", [item["path"] for item in task["inputs"]])
@@ -99,7 +99,7 @@ class DeliveryLoopTests(unittest.TestCase):
             research.write_text(json.dumps({"schemaVersion": 1, "workflowId": "WF-LOOP", "records": []}), encoding="utf-8")
             decision = root / ".agents" / "decisions" / "D-1.json"; decision.parent.mkdir(parents=True, exist_ok=True)
             decision.write_text(json.dumps({"decisionId": "D-1", "status": "confirmed"}), encoding="utf-8")
-            factory = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools") / "agent_task_factory.py"
+            factory = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools") / "agent_task_factory.py"
             created = self.run_cli(factory, "--run-root", root, "--plan", plan, "--task-id", "DECISION-READINESS", "--requirement", requirement)
             task = json.loads(Path(created["task"]).read_text(encoding="utf-8"))
             paths = {item["path"] for item in task["inputs"]}
@@ -110,14 +110,14 @@ class DeliveryLoopTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td) / "run"; root.mkdir()
             plan, requirement = self.prepare(root)
-            factory = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools") / "agent_task_factory.py"
+            factory = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools") / "agent_task_factory.py"
             self.run_cli(factory, "--run-root", root, "--plan", plan, "--task-id", "PRD-PRODUCE", "--requirement", requirement, expect=1)
 
     def test_min_loop_executes_prd_only_dag_and_syncs_plan(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td) / "run"; root.mkdir()
             plan, requirement = self.prepare(root)
-            worker = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools") / "deterministic_worker.py"
+            worker = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools") / "deterministic_worker.py"
             result = self.run_cli(LOOP, "--run-root", root, "--plan", plan, "--requirement", requirement, "--worker", worker)
             self.assertEqual(result["status"], "M1_CONTRACT_COMPLETE")
             data = json.loads(plan.read_text(encoding="utf-8"))
@@ -135,7 +135,7 @@ class DeliveryLoopTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td) / "run"; root.mkdir()
             plan, requirement = self.prepare(root)
-            worker = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools") / "deterministic_worker.py"
+            worker = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools") / "deterministic_worker.py"
             result = self.run_cli(LOOP, "--run-root", root, "--plan", plan, "--requirement", requirement, "--worker", worker, "--stop-after-core")
             self.assertEqual(result["status"], "PRD_CORE_READY")
             data = json.loads(plan.read_text(encoding="utf-8"))

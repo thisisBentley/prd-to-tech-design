@@ -8,6 +8,8 @@ import secrets
 from datetime import datetime, timezone
 from pathlib import Path
 
+from prototype_state_model import state_ids as normalize_state_ids
+
 
 def load(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
@@ -18,7 +20,7 @@ def element_signature(element: dict) -> tuple:
         tuple(element.get("frIds", [])),
         tuple(element.get("acIds", [])),
         element.get("visibleLabel", ""),
-        tuple(element.get("states", [])),
+        tuple(normalize_state_ids(element.get("states", []))),
         element.get("action", ""),
         tuple(element.get("permissions", [])),
     )
@@ -63,8 +65,8 @@ def main() -> int:
     for ui_id in sorted(set(old) & set(new)):
         before = old[ui_id]; after = new[ui_id]
         if element_signature(before) != element_signature(after):
-            before_non_copy = (before.get("frIds", []), before.get("acIds", []), before.get("states", []), before.get("action", ""), before.get("permissions", []))
-            after_non_copy = (after.get("frIds", []), after.get("acIds", []), after.get("states", []), after.get("action", ""), after.get("permissions", []))
+            before_non_copy = (before.get("frIds", []), before.get("acIds", []), normalize_state_ids(before.get("states", [])), before.get("action", ""), before.get("permissions", []))
+            after_non_copy = (after.get("frIds", []), after.get("acIds", []), normalize_state_ids(after.get("states", [])), after.get("action", ""), after.get("permissions", []))
             action = "COPY_CHANGE" if before.get("visibleLabel") != after.get("visibleLabel") and before_non_copy == after_non_copy else "MODIFY"
             changes.append({
                 "action": action,

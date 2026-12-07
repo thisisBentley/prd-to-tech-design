@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "workflowId": "WF-EXT-PARITY",
+  "candidateRevision": "r1",
+  "jiraKey": "BOT-99999",
+  "gateType": "G1",
+  "rawResult": "PASS",
+  "findings": [],
+  "tool": {"toolId": "gitlab-prd-tool", "version": "V2.3.0", "sourceCommit": "fixture"},
+  "candidateArtifacts": [
+    {"path": "PRD_DELIVERY.md", "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+  ],
+  "evidenceRefs": ["fixture:control-pass"],
+  "checkedAt": "2026-11-30T00:00:00+00:00"
+}

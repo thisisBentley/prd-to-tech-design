@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = "scripts" if ROOT.name == "ai-native-delivery" else "tools"
+SCRIPTS = "scripts" if (ROOT / "scripts").exists() else "tools"
 GATE = ROOT / SCRIPTS / "final_delivery_gate.py"
 PLANNER = ROOT / SCRIPTS / "plan_artifact_repairs.py"
 VALIDATOR = ROOT / SCRIPTS / "gate_contract_validator.py"

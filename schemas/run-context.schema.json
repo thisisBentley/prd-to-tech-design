@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Delivery Run Context",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "contextId", "workflowId", "revision", "runRoot", "artifactRoot", "artifactProfile", "prototypeStatus", "uiOwnership", "requirementTypes", "paths", "modes", "createdAt"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "contextId": {"type": "string", "pattern": "^RCTX-[a-f0-9]{12}$"},
+    "workflowId": {"type": "string", "minLength": 1},
+    "revision": {"type": "string", "minLength": 1},
+    "runRoot": {"type": "string", "minLength": 1},
+    "artifactRoot": {"type": "string", "minLength": 1},
+    "artifactProfile": {"enum": ["PRD_ONLY", "PRD_PLUS_PROTOTYPE", "EXISTING_PROTOTYPE_REVIEW", "EXTERNAL_UI_BOUNDARY"]},
+    "prototypeStatus": {"enum": ["TRIGGERED", "NOT_TRIGGERED", "UNKNOWN"]},
+    "uiOwnership": {"enum": ["LOCAL", "EXTERNAL", "NONE", "UNKNOWN"]},
+    "requirementTypes": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policyLock", "rulePack", "generationObligations", "evidenceRoot", "packageEvidence", "runContext"],
+      "properties": {
+        "policyLock": {"type": ["string", "null"]},
+        "rulePack": {"type": ["string", "null"]},
+        "generationObligations": {"type": ["string", "null"]},
+        "evidenceRoot": {"type": ["string", "null"]},
+        "packageEvidence": {"type": ["string", "null"]},
+        "runContext": {"type": "string", "minLength": 1}
+      }
+    },
+    "modes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["audit", "capabilityRepair", "agentEnforcement", "specGovernance"],
+      "properties": {
+        "audit": {"enum": ["off", "gate"]},
+        "capabilityRepair": {"enum": ["off", "advisory", "gate"]},
+        "agentEnforcement": {"enum": ["off", "advisory", "gate"]},
+        "specGovernance": {"enum": ["off", "advisory", "gate"]}
+      }
+    },
+    "createdAt": {"type": "string", "format": "date-time"},
+    "updatedAt": {"type": "string", "format": "date-time"}
+  }
+}

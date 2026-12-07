@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "decisionId": "SBD-0123456789ABCDEF",
+  "sourceId": "bot-prd-specs-gitlab",
+  "status": "PENDING",
+  "createdAt": "2026-11-27T00:00:00+00:00",
+  "updatedAt": "2026-11-27T00:00:00+00:00",
+  "decisionOwner": "product-spec-owner",
+  "source": {
+    "repository": "/workspace/bot-prd-specs",
+    "scope": "/workspace/bot-prd-specs/AI_Native_PRD_V2.0",
+    "head": "2f8c8d171486e79dbf8be4b78910f64819b87194",
+    "branch": "master",
+    "remote": "ssh://git@example.invalid/pd-assets/bot-prd-specs.git",
+    "sourceState": "DIRTY_WORKTREE",
+    "verificationStatus": "VERIFIED_PINNED",
+    "dirtyFiles": [" M AI_Native_PRD_V2.0/GENERIC_PRD_PROTOTYPE_SKILLS.md"],
+    "committedFiles": [{"path": "GENERIC_PRD_PROTOTYPE_SKILLS.md", "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "sizeBytes": 100}],
+    "candidateFiles": [{"path": "GENERIC_PRD_PROTOTYPE_SKILLS.md", "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "sizeBytes": 110}],
+    "dirtySnapshot": [{"status": " M", "path": "AI_Native_PRD_V2.0/GENERIC_PRD_PROTOTYPE_SKILLS.md", "kind": "TRACKED_CHANGE", "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}],
+    "diffSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "diffStat": {"filesChanged": 1, "insertions": 38, "deletions": 63},
+    "evidenceFingerprint": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  },
+  "options": [
+    {
+      "optionId": "ADOPT_COMMITTED_BASELINE",
+      "label": "Adopt the committed Git baseline",
+      "effect": "Discard the uncommitted local rule change as the canonical baseline and regenerate from HEAD.",
+      "immediateActions": ["Create a clean checkout at the approved commit.", "Generate a new source lock.", "Regenerate affected artifacts."],
+      "blockedUntil": ["SOURCE_SCOPE_CLEAN", "SOURCE_LOCK_VERIFIED", "NEW_ARTIFACT_REVISION"],
+      "productionEligibility": "AFTER_CLEAN_SOURCE_LOCK"
+    },
+    {
+      "optionId": "COMMIT_LOCAL_CHANGE",
+      "label": "Commit the local specification change",
+      "effect": "Promote the current local UI Resource rule change to a committed baseline.",
+      "immediateActions": ["Commit the scoped change.", "Generate a new source lock.", "Regenerate affected artifacts."],
+      "blockedUntil": ["SOURCE_SCOPE_COMMITTED", "SOURCE_LOCK_VERIFIED", "NEW_ARTIFACT_REVISION"],
+      "productionEligibility": "AFTER_COMMIT_AND_NEW_SOURCE_LOCK"
+    }
+  ],
+  "approval": null,
+  "invariants": {
+    "humanDecisionRequired": true,
+    "automaticApproval": false,
+    "externalGateInherited": false,
+    "oldRevisionRole": "HISTORICAL_ONLY"
+  }
+}

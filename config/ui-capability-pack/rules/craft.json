@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "ruleSetId": "craft",
+  "layer": "CRAFT",
+  "gate": "craft",
+  "status": "ADMITTED_FOR_ENGINEERING",
+  "rules": [
+    {
+      "ruleId": "CRAFT.RADIUS.CONCENTRIC",
+      "severity": "NON_BLOCKING",
+      "appliesTo": {
+        "platforms": [
+          "web",
+          "mobile"
+        ],
+        "resourceModes": [
+          "PACK",
+          "CUSTOM"
+        ]
+      },
+      "check": "Nested rounded surfaces use concentric radii consistent with their spacing.",
+      "source": {
+        "repo": "jakubkrehel/make-interfaces-feel-better",
+        "commit": "6d9f2f1df10e8ce2ae1708598a73b0506fb98794",
+        "path": "skills/make-interfaces-feel-better/surfaces.md",
+        "section": "Concentric Border Radius"
+      }
+    },
+    {
+      "ruleId": "CRAFT.ALIGNMENT.OPTICAL",
+      "severity": "ADVISORY",
+      "appliesTo": {
+        "platforms": [
+          "web",
+          "mobile"
+        ],
+        "resourceModes": [
+          "PACK",
+          "CUSTOM"
+        ]
+      },
+      "check": "Optically aligned elements are preferred over mathematically centered elements when needed.",
+      "source": {
+        "repo": "jakubkrehel/make-interfaces-feel-better",
+        "commit": "6d9f2f1df10e8ce2ae1708598a73b0506fb98794",
+        "path": "skills/make-interfaces-feel-better/surfaces.md",
+        "section": "Optical Alignment"
+      }
+    },
+    {
+      "ruleId": "CRAFT.HITAREA.MINIMUM",
+      "severity": "BLOCKING",
+      "appliesTo": {
+        "platforms": [
+          "web",
+          "mobile"
+        ],
+        "resourceModes": [
+          "PACK",
+          "CUSTOM"
+        ]
+      },
+      "check": "Interactive controls provide a sufficiently large hit area.",
+      "source": {
+        "repo": "jakubkrehel/make-interfaces-feel-better",
+        "commit": "6d9f2f1df10e8ce2ae1708598a73b0506fb98794",
+        "path": "skills/make-interfaces-feel-better/surfaces.md",
+        "section": "Minimum Hit Area"
+      }
+    },
+    {
+      "ruleId": "CRAFT.ICON.STROKE.MATCH",
+      "severity": "NON_BLOCKING",
+      "appliesTo": {
+        "platforms": [
+          "web",
+          "mobile"
+        ],
+        "resourceModes": [
+          "PACK",
+          "CUSTOM"
+        ]
+      },
+      "check": "Icon stroke weight visually matches the adjacent text weight.",
+      "source": {
+        "repo": "jakubkrehel/make-interfaces-feel-better",
+        "commit": "6d9f2f1df10e8ce2ae1708598a73b0506fb98794",
+        "path": "skills/make-interfaces-feel-better/icons.md",
+        "section": "Match Icon Stroke to Text Weight"
+      }
+    },
+    {
+      "ruleId": "CRAFT.TYPE.TABULAR_NUMBERS",
+      "severity": "NON_BLOCKING",
+      "appliesTo": {
+        "platforms": [
+          "web"
+        ],
+        "resourceModes": [
+          "PACK",
+          "CUSTOM"
+        ]
+      },
+      "check": "Comparable numeric columns use tabular numerals.",
+      "source": {
+        "repo": "jakubkrehel/make-interfaces-feel-better",
+        "commit": "6d9f2f1df10e8ce2ae1708598a73b0506fb98794",
+        "path": "skills/make-interfaces-feel-better/typography.md",
+        "section": "Tabular Numbers"
+      }
+    }
+  ]
+}

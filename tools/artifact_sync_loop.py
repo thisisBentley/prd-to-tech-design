@@ -47,10 +47,17 @@ def main() -> int:
     parser.add_argument("--browser-timeout", type=float, default=30)
     parser.add_argument("--require-real-browser", action="store_true")
     parser.add_argument("--runtime-evidence", type=Path, help="Previously captured REAL_BROWSER evidence bound to the current Prototype.")
+    parser.add_argument("--run-root", type=Path, help="Run root used to bind runtime evidence to this execution.")
     args = parser.parse_args()
     scripts = Path(__file__).resolve().parent
     python = sys.executable
     out = args.out_dir.resolve(); out.mkdir(parents=True, exist_ok=True)
+    if args.run_root:
+        run_root = args.run_root.resolve()
+    elif out.name == "m2" and out.parent.name == ".agents":
+        run_root = out.parent.parent
+    else:
+        run_root = out.parent
     if args.generate_overview and args.overview is None:
         args.overview = out / "Overview.html"
     steps: list[dict[str, Any]] = []
@@ -165,6 +172,10 @@ def main() -> int:
                 and evidence.get("executionMode") == "real-browser"
                 and evidence.get("runtimeEvidenceLevel") == "REAL_BROWSER"
                 and evidence.get("prototypeHash") == proto_hash
+                and str(evidence.get("workflowId")) == args.workflow_id
+                and str(evidence.get("prototypeRevision")) == args.to_revision
+                and bool(evidence.get("runRoot"))
+                and Path(str(evidence.get("runRoot"))).resolve() == run_root
                 and not diagnostics
                 and not evidence.get("pageErrors")
                 and not evidence.get("requestFailures")
@@ -187,12 +198,37 @@ def main() -> int:
                     "result": {"status": "NEEDS_FIX", "reason": "external runtime evidence is not authoritative for the current Prototype"},
                 })
         else:
-            runtime_cmd = [python, str(scripts / "verify_prototype_runtime.py"), "--prototype", str(args.prototype), "--out", str(runtime_path), "--browser-timeout", str(args.browser_timeout)]
+            runtime_cmd = [python, str(scripts / "verify_prototype_runtime.py"), "--prototype", str(args.prototype), "--out", str(runtime_path), "--browser-timeout", str(args.browser_timeout), "--workflow-id", args.workflow_id, "--revision", args.to_revision, "--run-root", str(run_root)]
             if args.browser_runner:
                 runtime_cmd.extend(["--browser-runner", *args.browser_runner])
             if args.require_real_browser:
                 runtime_cmd.append("--require-real-browser")
             steps.append({"step": "runtime-verify", **run(runtime_cmd, out)})
+        if not runtime_path.is_file():
+            # Preserve a structured negative artifact so downstream preflight and
+            # review report a gate failure rather than crashing on a missing file.
+            proto_hash = __import__("hashlib").sha256(args.prototype.read_bytes()).hexdigest()
+            runtime_path.write_text(json.dumps({
+                "schemaVersion": 2,
+                "status": "NEEDS_FIX",
+                "executionMode": "real-browser",
+                "runtimeEvidenceLevel": "REAL_BROWSER",
+                "prototypeHash": proto_hash,
+                "workflowId": args.workflow_id,
+                "prototypeRevision": args.to_revision,
+                "runRoot": str(run_root),
+                "environmentError": "runtime verification produced no evidence",
+                "consoleErrors": ["runtime verification produced no evidence"],
+                "pageErrors": [],
+                "requestFailures": [],
+                "checks": [{
+                    "checkId": "RUNTIME.EVIDENCE",
+                    "status": "failed",
+                    "observed": "missing",
+                    "expected": "a PASS runtime artifact for the current Prototype",
+                    "evidenceRefs": [str(args.prototype)],
+                }],
+            }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         preflight_path = out / "prototype-preflight.json"
         steps.append({"step": "prototype-preflight-u1", **run([python, str(scripts / "preflight_prototype.py"), "--prd", str(args.prd), "--prototype", str(args.prototype), "--overview", str(args.overview), "--runtime-result", str(runtime_path), "--out", str(preflight_path)], out)})
         overview_gate_path = out / "overview-projection-gate.json"

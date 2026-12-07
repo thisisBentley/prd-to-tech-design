@@ -141,6 +141,62 @@
           }
         }
       }
+    },
+    "specSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lockPath",
+        "lockSha256",
+        "sourceId",
+        "sourceState",
+        "verificationStatus",
+        "commit",
+        "scopeDirty",
+        "dirtyFiles",
+        "verified"
+      ],
+      "properties": {
+        "lockPath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lockSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "sourceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceState": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verificationStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scopeDirty": {
+          "type": "boolean"
+        },
+        "dirtyFiles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "verified": {
+          "type": "boolean"
+        }
+      }
     }
   }
 }

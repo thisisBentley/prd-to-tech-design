@@ -1,0 +1,294 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Local Skill Release Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "releaseId",
+    "version",
+    "baselineId",
+    "channel",
+    "status",
+    "releaseEligible",
+    "source",
+    "target",
+    "fileCount",
+    "files",
+    "skillSection",
+    "verification",
+    "createdAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "releaseId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "baselineId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "channel": {
+      "enum": [
+        "LOCAL_CANDIDATE",
+        "LOCAL_VERIFIED"
+      ]
+    },
+    "status": {
+      "enum": [
+        "BUILT",
+        "INSTALLED",
+        "VERIFIED",
+        "ROLLED_BACK",
+        "BLOCKED"
+      ]
+    },
+    "releaseEligible": {
+      "type": "boolean"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root",
+        "head",
+        "sourceState",
+        "worktreeDirty",
+        "sourceFingerprint"
+      ],
+      "properties": {
+        "root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "head": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "sourceState": {
+          "enum": [
+            "COMMITTED_CLEAN",
+            "DIRTY_WORKTREE"
+          ]
+        },
+        "worktreeDirty": {
+          "type": "boolean"
+        },
+        "sourceFingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root",
+        "skill",
+        "previousVersion",
+        "previousBaselineId"
+      ],
+      "properties": {
+        "root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skill": {
+          "type": "string",
+          "minLength": 1
+        },
+        "previousVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "previousBaselineId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "fileCount": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256",
+          "sizeBytes",
+          "kind",
+          "origin"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kind": {
+            "enum": [
+              "tool",
+              "schema",
+              "config",
+              "template",
+              "docs",
+              "example",
+              "test",
+              "skill",
+              "version"
+            ]
+          },
+          "origin": {
+            "enum": [
+              "source",
+              "overlay"
+            ]
+          }
+        }
+      }
+    },
+    "skillSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "marker",
+        "applied",
+        "sha256"
+      ],
+      "properties": {
+        "marker": {
+          "type": "string",
+          "minLength": 1
+        },
+        "applied": {
+          "type": "boolean"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaStatus",
+        "unitTestStatus",
+        "sharedSyncStatus",
+        "errors",
+        "referenceStatus",
+        "stateStatus"
+      ],
+      "properties": {
+        "schemaStatus": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "SKIPPED"
+          ]
+        },
+        "unitTestStatus": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "SKIPPED"
+          ]
+        },
+        "sharedSyncStatus": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "SKIPPED"
+          ]
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "referenceStatus": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "SKIPPED"
+          ]
+        },
+        "stateStatus": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "SKIPPED"
+          ]
+        }
+      }
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "installedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "overlay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root",
+        "fileCount",
+        "fingerprint",
+        "files"
+      ],
+      "properties": {
+        "root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fileCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}

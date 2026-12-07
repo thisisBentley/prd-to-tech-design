@@ -14,3 +14,5 @@ credentials/
 *.key
 token.txt
 auth.json
+local-skill-overrides/*
+!local-skill-overrides/OVERLAY.md

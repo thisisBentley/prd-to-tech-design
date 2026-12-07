@@ -9,7 +9,7 @@ This contract prevents a generation session from turning a shallow self-check in
 3. **Independent worker.** The candidate-producing session may seal a job, but only a `subagent`/`process` worker may write formal gate results and review evidence.
 4. **Frozen scope.** Workers read only `.delivery/candidate-revisions/<revision>/`; hashes identify every consumed object.
 5. **Recomputed Q1.** Q1 is computed from actual upstream results and findings; it is never copied from an expected table.
-6. **Final consistency.** Bundle, state, seal, gate results, `Gates.md`, and `Workflow.md` must agree on revision and results.
+6. **Final consistency.** Bundle, state, seal, gate results, `Gates.md`, and `Workflow.md` must agree on revision and results. Gate projections are bound by `gateProjectionHashes`, not by the candidate content hash set.
 7. **Incomplete blocks delivery.** Any `INCOMPLETE` check prevents finalization.
 
 ## Result files

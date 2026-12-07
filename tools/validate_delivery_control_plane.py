@@ -8,6 +8,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from validate_json_schemas import load as schema_load, validate as schema_validate
+
+SCHEMA_ROOT = Path(__file__).resolve().parents[1] / "schemas"
+if not SCHEMA_ROOT.exists():
+    SCHEMA_ROOT = Path(__file__).resolve().parents[1] / "references"
+
 READY_STAGES = {
     "DELIVERY_SEALED",
     "DELIVERY_REVIEW",
@@ -90,6 +96,8 @@ def validate(
     bundle: Path,
     readiness_path: Path,
     handoff_override: Path | None,
+    spec_governance_report: Path | None = None,
+    spec_governance_mode: str = "off",
 ) -> dict[str, Any]:
     root = run_root.resolve()
     bundle = bundle.resolve()
@@ -248,6 +256,34 @@ def validate(
         "phase": handoff.get("phase"),
         "openFindingCount": len(open_findings),
     }
+    if spec_governance_mode != "off":
+        report_path = spec_governance_report
+        report = load(report_path) if report_path and report_path.is_file() else {}
+        report_schema = schema_load(SCHEMA_ROOT / "spec-governance-report.schema.json")
+        report_errors = schema_validate(report, report_schema, report_schema) if report else ["SPEC_GOVERNANCE_REPORT_MISSING"]
+        if spec_governance_mode == "gate":
+            governance_ok = not report_errors and report.get("status") == "PASS" and report.get("productionEligible") is True
+        else:
+            governance_ok = not report_errors and report.get("status") in {"PASS", "WARN"}
+        checks.append(check(
+            "STATE.SPEC_GOVERNANCE",
+            governance_ok,
+            {
+                "status": report.get("status"),
+                "validationProfile": report.get("validationProfile"),
+                "productionEligible": report.get("productionEligible"),
+                "errors": report_errors[:10],
+            },
+            "canonical verified specification source with production eligibility; advisory mode accepts PASS/WARN",
+            [str(report_path) if report_path else ".agents/quality/spec-governance.json"],
+        ))
+        if not governance_ok:
+            conflicts.append({
+                "code": "SPEC_GOVERNANCE_NOT_READY",
+                "message": f"spec governance is {report.get('status', 'MISSING')} / {report.get('validationProfile', 'UNKNOWN')}",
+                "evidenceRefs": [str(report_path) if report_path else ".agents/quality/spec-governance.json"],
+            })
+
     failed = any(item["status"] == "failed" for item in checks)
     return {
         "schemaVersion": 1,
@@ -271,13 +307,15 @@ def main() -> int:
     parser.add_argument("--bundle", type=Path)
     parser.add_argument("--readiness", type=Path)
     parser.add_argument("--handoff", type=Path)
+    parser.add_argument("--spec-governance-report", type=Path)
+    parser.add_argument("--spec-governance-mode", choices=["off", "advisory", "gate"], default="off")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     root = args.run_root.resolve()
     bundle = args.bundle.resolve() if args.bundle else root / "01-delivery"
     readiness = args.readiness.resolve() if args.readiness else root / ".agents" / "delivery-readiness.json"
     handoff = args.handoff.resolve() if args.handoff else None
-    report = validate(root, bundle, readiness, handoff)
+    report = validate(root, bundle, readiness, handoff, args.spec_governance_report, args.spec_governance_mode)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": report["status"], "conflicts": len(report["conflicts"]), "out": str(args.out)}, ensure_ascii=False))

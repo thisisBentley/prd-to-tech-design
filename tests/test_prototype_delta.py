@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = "scripts" if ROOT.name == "ai-native-delivery" else "tools"
+SCRIPTS = "scripts" if (ROOT / "scripts").exists() else "tools"
 DELTA = ROOT / SCRIPTS / "build_prototype_delta.py"
 RECON = ROOT / SCRIPTS / "reconcile_prototype_delta.py"
 

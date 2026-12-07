@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "migrationId": "SMP-0123456789ABCDEF",
+  "status": "WAITING_FOR_DECISION",
+  "executionReady": false,
+  "releaseEligible": false,
+  "sourceDelivery": "/workspace/outputs/v4.11",
+  "sourceRevision": "v4.11",
+  "targetRevision": "v4.12",
+  "artifactProfile": "PRD_PLUS_PROTOTYPE",
+  "decision": {
+    "path": "/workspace/decision.json",
+    "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "status": "PENDING",
+    "selectedOption": null
+  },
+  "governance": {
+    "path": "/workspace/spec-governance.json",
+    "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "status": "BLOCKED",
+    "validationProfile": "SPEC_SOURCE_UNVERIFIED",
+    "productionEligible": false
+  },
+  "artifactManifest": {
+    "path": "/workspace/outputs/v4.11/PACKAGE_MANIFEST.json",
+    "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "artifactCount": 193,
+    "selectionRule": "authoritative artifacts only; full package represented by manifest hash"
+  },
+  "historicalArtifacts": [
+    {
+      "path": "/workspace/outputs/v4.11/Prototype.html",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "role": "HISTORICAL_ONLY"
+    }
+  ],
+  "regeneration": [
+    {
+      "artifact": "PROTOTYPE",
+      "reason": "Regenerate with canonical UI Resource Resolution and binding.",
+      "outputPath": "/workspace/migration/workspace/01-delivery/Prototype.html"
+    }
+  ],
+  "gates": [
+    {
+      "gateId": "R0",
+      "required": true
+    },
+    {
+      "gateId": "U1",
+      "required": true
+    },
+    {
+      "gateId": "U2",
+      "required": true
+    },
+    {
+      "gateId": "QA",
+      "required": true
+    },
+    {
+      "gateId": "Q1",
+      "required": true
+    },
+    {
+      "gateId": "G1",
+      "required": true
+    }
+  ],
+  "workspace": {
+    "root": "/workspace/migration/workspace",
+    "deliveryDir": "/workspace/migration/workspace/01-delivery",
+    "gateDir": "/workspace/migration/workspace/01-delivery/.delivery/gate-results/v4.12",
+    "evidenceDir": "/workspace/migration/workspace/.agents/evidence"
+  },
+  "exclusions": [
+    "DO_NOT_COPY_OLD_FINAL_SEAL",
+    "DO_NOT_INHERIT_EXTERNAL_G1_OR_QA_PASS",
+    "DO_NOT_REUSE_OLD_PROTOTYPE_HASH",
+    "DO_NOT_USE_LEGACY_UI_PACK_LOCK_AS_CANONICAL_EVIDENCE",
+    "DO_NOT_WRITE_BACK_TO_SOURCE_DELIVERY"
+  ],
+  "createdAt": "2026-11-27T00:00:00+00:00"
+}

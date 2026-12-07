@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "contextId": "RCTX-000000000000",
+  "workflowId": "WF-EXAMPLE",
+  "revision": "r1",
+  "runRoot": "/tmp/example-run",
+  "artifactRoot": "/tmp/example-run/01-delivery",
+  "artifactProfile": "PRD_ONLY",
+  "prototypeStatus": "NOT_TRIGGERED",
+  "uiOwnership": "NONE",
+  "requirementTypes": ["CRUD"],
+  "paths": {
+    "policyLock": null,
+    "rulePack": null,
+    "generationObligations": null,
+    "evidenceRoot": null,
+    "packageEvidence": null,
+    "runContext": "/tmp/example-run/.agents/run-context.json"
+  },
+  "modes": {
+    "audit": "off",
+    "capabilityRepair": "off",
+    "agentEnforcement": "off",
+    "specGovernance": "off"
+  },
+  "createdAt": "2026-12-01T00:00:00+08:00"
+}

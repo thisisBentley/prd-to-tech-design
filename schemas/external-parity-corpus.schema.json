@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "External Adapter Parity Corpus",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "corpusId", "version", "cases"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "corpusId": {"type": "string", "minLength": 1},
+    "version": {"type": "string", "minLength": 1},
+    "cases": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["caseId", "category", "gateType", "inputPath", "expected"],
+        "properties": {
+          "caseId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"},
+          "category": {"enum": ["KNOWN_BAD", "CONTROL_PASS"]},
+          "gateType": {"enum": ["QA", "G1", "G2", "G3"]},
+          "inputPath": {"type": "string", "minLength": 1},
+          "expected": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["verdict", "findingIds", "ruleIds", "notApplicableRuleIds"],
+            "properties": {
+              "verdict": {"enum": ["PASS", "NEEDS_FIX", "REJECTED", "ENVIRONMENT_BLOCKED"]},
+              "findingIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+              "ruleIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+              "notApplicableRuleIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+            }
+          }
+        }
+      }
+    }
+  }
+}

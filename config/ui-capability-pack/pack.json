@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "packId": "ui-capability-pack",
+  "name": "Shared UI Capability Pack",
+  "version": "0.1.0",
+  "status": "ENGINEERING_STAGED",
+  "publishable": false,
+  "profiles": {
+    "baseline": "rules/baseline.json",
+    "craft": "rules/craft.json",
+    "motion": "rules/motion.json"
+  },
+  "provenance": "provenance/upstream-sources.json",
+  "licenseStatus": "PARTIAL",
+  "blockedRuleSets": [
+    "baseline"
+  ],
+  "verifiedRuleSets": [
+    "craft",
+    "motion"
+  ]
+}

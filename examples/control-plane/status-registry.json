@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "registryId": "ai-native-delivery-statuses",
+  "version": "1.0.0",
+  "statuses": [
+    {"statusId": "PASS", "category": "SUCCESS", "terminal": true, "productionEligibility": "CONDITIONAL", "releaseEligibility": "CONDITIONAL", "meaning": "The checked contract passed.", "allowedNextStates": ["PASS", "BLOCKED"]},
+    {"statusId": "BLOCKED", "category": "BLOCKED", "terminal": true, "productionEligibility": "NEVER", "releaseEligibility": "NEVER", "meaning": "A required contract or gate prevents continuation.", "allowedNextStates": ["BLOCKED", "PASS"]}
+  ],
+  "createdAt": "2026-12-01T00:00:00+08:00"
+}

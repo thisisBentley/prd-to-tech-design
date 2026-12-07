@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "registryId": "ai-native-delivery-statuses",
+  "version": "1.0.0",
+  "statuses": [
+    {"statusId": "PASS", "category": "SUCCESS", "terminal": true, "productionEligibility": "CONDITIONAL", "releaseEligibility": "CONDITIONAL", "meaning": "The checked contract passed; downstream production eligibility still depends on all required gates.", "allowedNextStates": ["PASS", "PARTIAL", "BLOCKED"]},
+    {"statusId": "PARTIAL", "category": "DEGRADED", "terminal": false, "productionEligibility": "NEVER", "releaseEligibility": "NEVER", "meaning": "Some checks passed, but unresolved or non-executable checks remain.", "allowedNextStates": ["PASS", "BLOCKED", "PARTIAL"]},
+    {"statusId": "WARN", "category": "DEGRADED", "terminal": false, "productionEligibility": "NEVER", "releaseEligibility": "NEVER", "meaning": "Advisory evidence exists, but the result cannot establish production eligibility.", "allowedNextStates": ["PASS", "BLOCKED", "WARN"]},
+    {"statusId": "BLOCKED", "category": "BLOCKED", "terminal": true, "productionEligibility": "NEVER", "releaseEligibility": "NEVER", "meaning": "A required contract, gate, input or authority boundary prevents continuation.", "allowedNextStates": ["BLOCKED", "PASS"]},
+    {"statusId": "FAILED", "category": "BLOCKED", "terminal": true, "productionEligibility": "NEVER", "releaseEligibility": "NEVER", "meaning": "Execution completed with an error or failed verification.", "allowedNextStates": ["FAILED", "BLOCKED", "PASS"]},
+    {"statusId": "NOT_PROVEN", "category": "BLOCKED", "terminal": true, "productionEligibility": "NEVER", "releaseEligibility": "NEVER", "meaning": "The required evidence was not established.", "allowedNextStates": ["NOT_PROVEN", "PASS"]},
+    {"statusId": "ENVIRONMENT_BLOCKED", "category": "BLOCKED", "terminal": true, "productionEligibility": "NEVER", "releaseEligibility": "NEVER", "meaning": "The environment prevented required verification; no PASS is inferred.", "allowedNextStates": ["ENVIRONMENT_BLOCKED", "PASS"]},
+    {"statusId": "HUMAN_REQUIRED", "category": "DECISION", "terminal": true, "productionEligibility": "NEVER", "releaseEligibility": "NEVER", "meaning": "A human business or ownership decision is required before continuation.", "allowedNextStates": ["HUMAN_REQUIRED", "PASS", "BLOCKED"]},
+    {"statusId": "AUTO_REPAIRED", "category": "REPAIR", "terminal": false, "productionEligibility": "NEVER", "releaseEligibility": "NEVER", "meaning": "A bounded repair closed the original Finding; the repaired revision still requires recheck and audit.", "allowedNextStates": ["AUTO_REPAIRED", "PASS", "BLOCKED"]},
+    {"statusId": "NO_REPAIR", "category": "REPAIR", "terminal": true, "productionEligibility": "CONDITIONAL", "releaseEligibility": "CONDITIONAL", "meaning": "The repair cycle found no repair work for the checked revision.", "allowedNextStates": ["NO_REPAIR", "AUTO_REPAIRED", "BLOCKED"]},
+    {"statusId": "SKIPPED", "category": "CONTROL", "terminal": true, "productionEligibility": "NEVER", "releaseEligibility": "NEVER", "meaning": "The check was intentionally not executed and cannot support a production claim.", "allowedNextStates": ["SKIPPED", "PASS", "BLOCKED"]}
+  ],
+  "createdAt": "2026-12-01T00:00:00+08:00"
+}

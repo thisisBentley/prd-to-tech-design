@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Prototype Manifest",
+  "title": "Prototype Manifest (schemaVersion 1, legacy and explicit states)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -14,30 +14,131 @@
     "createdAt"
   ],
   "properties": {
-    "schemaVersion": {"const": 1},
-    "manifestId": {"type": "string", "minLength": 1},
-    "workflowId": {"type": "string", "minLength": 1},
-    "prototypeRevision": {"type": "string", "minLength": 1},
-    "prototypePath": {"type": "string", "minLength": 1},
-    "prototypeHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "schemaVersion": {
+      "const": 1
+    },
+    "manifestId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workflowId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prototypeRevision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prototypePath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prototypeHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
     "elements": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["uiElementId", "frIds", "acIds", "visibleLabel", "states"],
+        "required": [
+          "uiElementId",
+          "frIds",
+          "acIds",
+          "visibleLabel",
+          "states"
+        ],
         "properties": {
-          "uiElementId": {"type": "string", "pattern": "^UI-[A-Za-z0-9_-]+$"},
-          "frIds": {"type": "array", "items": {"type": "string", "pattern": "^FR-[0-9]{3}$"}, "minItems": 1},
-          "acIds": {"type": "array", "items": {"type": "string", "pattern": "^AC-[0-9]{3}$"}, "minItems": 1},
-          "visibleLabel": {"type": "string", "minLength": 1},
-          "states": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
-          "action": {"type": "string", "minLength": 1},
-          "permissions": {"type": "array", "items": {"type": "string"}}
+          "uiElementId": {
+            "type": "string",
+            "pattern": "^UI-[A-Za-z0-9_-]+$"
+          },
+          "frIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^FR-[0-9]{3}$"
+            },
+            "minItems": 1
+          },
+          "acIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^AC-[0-9]{3}$"
+            },
+            "minItems": 1
+          },
+          "visibleLabel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "states": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "stateId",
+                    "kind"
+                  ],
+                  "properties": {
+                    "stateId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "kind": {
+                      "enum": [
+                        "PAGE",
+                        "COMPONENT"
+                      ]
+                    },
+                    "precondition": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sourceState": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "transition": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "visibleCondition": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       }
     },
-    "createdAt": {"type": "string", "format": "date-time"}
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
   }
 }

@@ -15,6 +15,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from prototype_state_model import state_ids as normalize_state_ids
+
 
 FR_RE = re.compile(r"^(#{1,6})\s+(?:\d+(?:\.\d+)*)\s+(FR-\d{3})\s*[：:]\s*(.+?)\s*$", re.M)
 AC_RE = re.compile(r"^(#{1,6})\s+(?:\d+(?:\.\d+)*)\s+(AC-\d{3})\s+(.+?)\s*$", re.M)
@@ -270,7 +272,7 @@ def main() -> int:
                 continue
             fr_ids = element.get("frIds", [])
             ac_ids = element.get("acIds", [])
-            states = element.get("states", [])
+            states = normalize_state_ids(element.get("states", []))
             permissions = element.get("permissions", [])
             unit = {
                 "unitId": ui_id,

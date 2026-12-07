@@ -484,7 +484,7 @@ def main() -> int:
         if args.summary and not errors:
             summary_path = args.summary.resolve()
             aggregate = subprocess.run(
-                [sys.executable, str(ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools") / "validate_audit_results.py"),
+                [sys.executable, str(ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools") / "validate_audit_results.py"),
                  "--plan", str(plan_path), "--results-dir", str(out_dir), "--out", str(summary_path)],
                 cwd=run_root, text=True, capture_output=True, check=False,
             )

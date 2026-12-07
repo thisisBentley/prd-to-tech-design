@@ -124,6 +124,12 @@ def main() -> int:
     parser.add_argument("--source-root", type=Path, default=Path.home() / ".codex" / "skills")
     parser.add_argument("--external-findings", type=Path, help="Raw external Skill finding report to ingest before the Repair Cycle.")
     parser.add_argument("--external-skill-id", help="Stable external Skill identifier used for Finding Ledger identity.")
+    parser.add_argument("--capability-repair-mode", choices=["off", "advisory", "gate"], default="off")
+    parser.add_argument("--capability-rule-pack", type=Path)
+    parser.add_argument("--capability-repair-worker", nargs="+")
+    parser.add_argument("--requirement-types", default="")
+    parser.add_argument("--prototype-status", choices=["TRIGGERED", "NOT_TRIGGERED", "UNKNOWN"], default="NOT_TRIGGERED")
+    parser.add_argument("--ui-ownership", choices=["LOCAL", "EXTERNAL", "NONE", "UNKNOWN"], default="NONE")
     parser.add_argument("--timeout", type=float, default=300)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
@@ -140,6 +146,15 @@ def main() -> int:
     external_batch_path: Path | None = None
     external_import_run: dict[str, Any] | None = None
     external_injected = False
+    capability_rounds: list[dict[str, Any]] = []
+    capability_final_report: Path | None = None
+    capability_final_check: Path | None = None
+    capability_final_status = "SKIPPED"
+    capability_repair_outcome = "NO_REPAIR"
+    capability_rule_pack = args.capability_rule_pack.resolve() if args.capability_rule_pack else bundle / ".delivery" / "rule-pack.json"
+
+    if args.capability_repair_mode != "off" and not capability_rule_pack.is_file():
+        errors.append(f"capability Rule Pack missing: {capability_rule_pack}")
 
     candidate_builder = [
         sys.executable, str(SCRIPTS / "build_candidate_bundle.py"),
@@ -181,6 +196,80 @@ def main() -> int:
                     external_batch = load(external_batch_path)
                     external_findings = list(external_batch.get("findings") or [])
         for round_number in range(args.max_rounds + 1):
+            capability_round: dict[str, Any] | None = None
+            if not errors and args.capability_repair_mode != "off":
+                capability_check_path = run_root / ".agents" / "audit" / f"capability-check-{current_revision}.json"
+                capability_cycle_path = run_root / ".agents" / "audit" / f"capability-repair-cycle-{current_revision}.json"
+                capability_check_run = run([
+                    sys.executable, str(SCRIPTS / "capability_adapter.py"), "check",
+                    "--rule-pack", str(capability_rule_pack),
+                    "--artifact-root", str(bundle), "--run-root", str(run_root),
+                    "--workflow-id", args.workflow_id, "--revision", current_revision,
+                    "--artifact-profile", args.artifact_profile or "PRD_ONLY",
+                    "--requirement-types", args.requirement_types,
+                    "--prototype-status", args.prototype_status,
+                    "--ui-ownership", args.ui_ownership,
+                    "--out", str(capability_check_path),
+                ], run_root)
+                capability_cycle_run: dict[str, Any] | None = None
+                capability_cycle: dict[str, Any] = {}
+                if capability_check_path.is_file():
+                    capability_cycle_cmd = [
+                        sys.executable, str(SCRIPTS / "run_capability_repair_cycle.py"),
+                        "--rule-pack", str(capability_rule_pack),
+                        "--check-result", str(capability_check_path),
+                        "--artifact-root", str(bundle), "--run-root", str(run_root),
+                        "--artifact-profile", args.artifact_profile or "PRD_ONLY",
+                        "--requirement-types", args.requirement_types,
+                        "--prototype-status", args.prototype_status,
+                        "--ui-ownership", args.ui_ownership,
+                        "--out", str(capability_cycle_path),
+                    ]
+                    if args.capability_repair_worker:
+                        capability_cycle_cmd.extend(["--worker", *args.capability_repair_worker])
+                    capability_cycle_run = run(capability_cycle_cmd, run_root)
+                    capability_cycle = load(capability_cycle_path) if capability_cycle_path.is_file() else {}
+                capability_final_report = capability_cycle_path if capability_cycle_path.is_file() else None
+                capability_final_check = capability_check_path if capability_check_path.is_file() else None
+                capability_final_status = str(capability_cycle.get("status") or "BLOCKED")
+                capability_round = {
+                    "status": capability_final_status,
+                    "check": str(capability_check_path) if capability_check_path.is_file() else None,
+                    "cycle": str(capability_cycle_path) if capability_cycle_path.is_file() else None,
+                    "checkRun": capability_check_run,
+                    "cycleRun": capability_cycle_run,
+                }
+                if capability_final_status == "AUTO_REPAIRED":
+                    capability_repair_outcome = "AUTO_REPAIRED"
+                    if round_number >= args.max_rounds:
+                        errors.append("maximum audit repair rounds exceeded after Capability Repair")
+                        capability_rounds.append({"round": round_number, "revision": current_revision, **capability_round})
+                        break
+                    next_rev = next_revision(current_revision)
+                    builder = [
+                        sys.executable, str(SCRIPTS / "build_candidate_bundle.py"),
+                        "--bundle", str(bundle), "--workflow-id", args.workflow_id,
+                        "--requirement-id", args.requirement_id or args.workflow_id,
+                        "--requirement-name", args.requirement_name, "--revision", next_rev,
+                        "--refresh-projections", "--prd", str(bundle / "PRD_DELIVERY.md"),
+                        "--overview", str(bundle / "Overview.html"), "--jira", str(bundle / "Jira_Description.md"),
+                    ]
+                    if prototype.exists() and manifest.exists():
+                        builder.extend(["--prototype", str(prototype), "--manifest", str(manifest)])
+                    candidate_build_run = run(builder, run_root)
+                    capability_round["candidateBuild"] = candidate_build_run
+                    capability_rounds.append({"round": round_number, "revision": current_revision, **capability_round})
+                    if candidate_build_run["returnCode"] != 0:
+                        errors.append(f"Capability Repair candidate rebuild failed for {next_rev}")
+                        break
+                    current_revision = next_rev
+                    continue
+                if capability_final_status not in {"NO_REPAIR"} and args.capability_repair_mode == "gate":
+                    capability_repair_outcome = capability_final_status
+                    errors.append(f"Capability Repair blocked at {current_revision}: {capability_final_status}")
+                    capability_rounds.append({"round": round_number, "revision": current_revision, **capability_round})
+                    break
+
             stage_path = run_root / ".agents" / "audit" / f"stage-{current_revision}.json"
             stage_run = run([
                 sys.executable, str(SCRIPTS / "run_delivery_audit_stage.py"),
@@ -199,6 +288,9 @@ def main() -> int:
                 "stage": stage,
                 "stageRun": stage_run,
             }
+            if capability_round is not None:
+                round_record["capabilityRepair"] = capability_round
+                capability_rounds.append({"round": round_number, "revision": current_revision, **capability_round})
             rounds.append(round_record)
             external_repair_pending = bool(external_findings and not external_injected and current_revision == args.revision)
             if stage.get("status") == "AUDIT_PASS" and not external_repair_pending:
@@ -221,6 +313,12 @@ def main() -> int:
                             "schemaVersion": 1, "status": "AUDIT_BLOCKED", "workflowId": args.workflow_id,
                             "finalRevision": current_revision, "findingLedger": str(ledger_path), "findingMetrics": ledger["metrics"],
                             "rounds": rounds, "errors": errors, "derivedRebuild": str(rebuild_path), "checkedAt": now(),
+                            "capabilityRepairMode": args.capability_repair_mode,
+                            "capabilityRepairStatus": capability_final_status,
+                            "capabilityRepairOutcome": capability_repair_outcome,
+                            "capabilityRepairCycle": str(capability_final_report) if capability_final_report else None,
+                            "capabilityRepairCheck": str(capability_final_check) if capability_final_check else None,
+                            "capabilityRepairRounds": capability_rounds,
                         }
                         save(out_path, report)
                         print(json.dumps({"status": "AUDIT_BLOCKED", "errors": errors, "out": str(out_path)}, ensure_ascii=False))
@@ -234,6 +332,12 @@ def main() -> int:
                     "rounds": rounds, "errors": errors, "derivedRebuild": derived_rebuild,
                     "externalFindingBatch": str(external_batch_path) if external_batch_path else None,
                     "externalFindingCount": len(external_findings), "externalImportRun": external_import_run,
+                    "capabilityRepairMode": args.capability_repair_mode,
+                    "capabilityRepairStatus": capability_final_status,
+                    "capabilityRepairOutcome": capability_repair_outcome,
+                    "capabilityRepairCycle": str(capability_final_report) if capability_final_report else None,
+                    "capabilityRepairCheck": str(capability_final_check) if capability_final_check else None,
+                    "capabilityRepairRounds": capability_rounds,
                     "checkedAt": now(),
                 }
                 save(out_path, report)
@@ -348,7 +452,14 @@ def main() -> int:
         "finalRevision": current_revision, "findingLedger": str(ledger_path) if ledger_path.exists() else None,
         "findingMetrics": load(ledger_path).get("metrics") if ledger_path.exists() else None,
         "rounds": rounds, "errors": errors, "externalFindingBatch": str(external_batch_path) if external_batch_path else None,
-        "externalFindingCount": len(external_findings), "externalImportRun": external_import_run, "checkedAt": now(),
+        "externalFindingCount": len(external_findings), "externalImportRun": external_import_run,
+        "capabilityRepairMode": args.capability_repair_mode,
+        "capabilityRepairStatus": capability_final_status,
+        "capabilityRepairOutcome": capability_repair_outcome,
+        "capabilityRepairCycle": str(capability_final_report) if capability_final_report else None,
+        "capabilityRepairCheck": str(capability_final_check) if capability_final_check else None,
+        "capabilityRepairRounds": capability_rounds,
+        "checkedAt": now(),
     }
     save(out_path, report)
     print(json.dumps({"status": report["status"], "errors": errors, "rounds": len(rounds), "out": str(out_path)}, ensure_ascii=False))

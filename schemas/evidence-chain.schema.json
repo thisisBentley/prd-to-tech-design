@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Evidence Chain Verification Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "runId", "eventCount", "chainRoot", "errors"],
+  "properties": {
+    "status": {"enum": ["PASS", "FAIL"]},
+    "runId": {"type": ["string", "null"]},
+    "workflowId": {"type": ["string", "null"]},
+    "eventCount": {"type": "integer", "minimum": 0},
+    "chainRoot": {"type": ["string", "null"]},
+    "checkedAt": {"type": "string", "format": "date-time"},
+    "errors": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  }
+}

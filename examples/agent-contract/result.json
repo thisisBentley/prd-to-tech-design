@@ -19,5 +19,12 @@
   "unknowns": [],
   "boundary": [
     "Use only frozen task inputs."
-  ]
+  ],
+  "authorityBoundary": {
+    "charterSha256": "7f24b8fee20b185fc4f718e4ed400f94a3d284895ab3761399a51be3bf274bf7",
+    "outputsOnly": true,
+    "sharedStateWritten": false,
+    "handoffAuthored": false,
+    "selfApproved": false
+  }
 }

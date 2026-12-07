@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "adapterId": "capability-adapter",
+  "adapterVersion": "1.0.0",
+  "rulePackSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "checkResult": "/workspace/checks/capability-check.json",
+  "status": "PASS",
+  "findingResults": [
+    {"findingId": "CAP-0123456789ab", "ruleId": "G1.DECISION_READINESS", "status": "CLOSED", "rerunStatus": "passed"}
+  ],
+  "checkedAt": "2026-11-30T00:00:00+00:00"
+}

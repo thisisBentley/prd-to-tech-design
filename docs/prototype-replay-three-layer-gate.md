@@ -127,4 +127,4 @@ request failures
 state/context assertions
 ```
 
-Evidence files must be tied to the exact Prototype hash and contract revision.
+Evidence files must be tied to the exact Prototype hash, workflowId, prototype revision and run root. A byte-identical historical runtime artifact from another run is not authoritative: formal U1 requires `workflowId`, `prototypeRevision` and `runRoot` to match the current execution, in addition to `REAL_BROWSER` status and Prototype hash.

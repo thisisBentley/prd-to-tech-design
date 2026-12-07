@@ -1,6 +1,6 @@
 import hashlib,json,subprocess,sys,tempfile,unittest
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]; SCRIPTS='scripts' if ROOT.name=='ai-native-delivery' else 'tools'; TOOL=ROOT/SCRIPTS/'validate_delivery_state_consistency.py'
+ROOT=Path(__file__).resolve().parents[1]; SCRIPTS='scripts' if (ROOT / 'scripts').exists() else 'tools'; TOOL=ROOT/SCRIPTS/'validate_delivery_state_consistency.py'
 class StateConsistencyTests(unittest.TestCase):
     def run_tool(self,root,plan,expect=0):
         p=subprocess.run([sys.executable,str(TOOL),'--run-root',str(root),'--plan',str(plan),'--out',str(root/'state-check.json')],text=True,capture_output=True)

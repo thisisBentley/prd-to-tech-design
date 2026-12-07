@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNTIME = ROOT / ("scripts" if ROOT.name == "ai-native-delivery" else "tools") / "agent_runtime.py"
+RUNTIME = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools") / "agent_runtime.py"
 
 
 class AgentRuntimeTests(unittest.TestCase):
@@ -121,6 +121,50 @@ class AgentRuntimeTests(unittest.TestCase):
             record = json.loads(Path(executed["record"]).read_text(encoding="utf-8"))
             self.assertEqual(record["status"], "FAILED")
             self.assertIn("timeout", record["error"])
+
+    def test_authority_charter_binding_and_handoff_boundary(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "run"
+            root.mkdir()
+            task = self.make_task(root)
+            charter = ROOT / "config" / "agent-authority-charter.json"
+            data = json.loads(task.read_text(encoding="utf-8"))
+            data["authorityCharterPath"] = str(charter)
+            data["authorityCharterSha256"] = hashlib.sha256(charter.read_bytes()).hexdigest()
+            task.write_text(json.dumps(data), encoding="utf-8")
+            spawned = self.run_runtime("spawn", "--run-root", root, "--task", task)
+            self.assertEqual(spawned["status"], "SPAWNED")
+            result = self.result_file(root)
+            result_data = json.loads(result.read_text(encoding="utf-8"))
+            result_data["authorityBoundary"] = {
+                "charterSha256": data["authorityCharterSha256"],
+                "outputsOnly": True,
+                "sharedStateWritten": False,
+                "handoffAuthored": True,
+                "selfApproved": False,
+            }
+            result.write_text(json.dumps(result_data), encoding="utf-8")
+            collected = self.run_runtime("collect", "--run-root", root, "--task-id", "TASK-1", "--result", result, expect=1)
+            self.assertEqual(collected["status"], "FAILED")
+            result_data["authorityBoundary"]["handoffAuthored"] = False
+            result.write_text(json.dumps(result_data), encoding="utf-8")
+            self.run_runtime("spawn", "--run-root", root, "--task", task, "--force")
+            collected = self.run_runtime("collect", "--run-root", root, "--task-id", "TASK-1", "--result", result)
+            self.assertEqual(collected["status"], "SUCCEEDED")
+
+    def test_authority_charter_hash_drift_fails_spawn(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "run"
+            root.mkdir()
+            task = self.make_task(root)
+            charter = ROOT / "config" / "agent-authority-charter.json"
+            data = json.loads(task.read_text(encoding="utf-8"))
+            data["authorityCharterPath"] = str(charter)
+            data["authorityCharterSha256"] = "f" * 64
+            task.write_text(json.dumps(data), encoding="utf-8")
+            failed = self.run_runtime("spawn", "--run-root", root, "--task", task, expect=1)
+            self.assertEqual(failed["status"], "FAIL")
+            self.assertTrue(any("authority charter hash mismatch" in item for item in failed["errors"]))
 
     def test_frozen_input_hash_mismatch_fails_spawn(self):
         with tempfile.TemporaryDirectory() as directory:

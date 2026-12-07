@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "workflowId": "WF-DEMO",
+  "artifactRevision": "r1",
+  "artifactProfile": "PRD_PLUS_PROTOTYPE",
+  "evaluationMode": "PRODUCTION",
+  "validationProfile": "CANONICAL_VALID",
+  "status": "PASS",
+  "productionEligible": true,
+  "historicalUsable": true,
+  "policy": {
+    "policyId": "spec-governance-current",
+    "version": "1.0.0",
+    "path": "/workspace/config/spec-governance-policy.json",
+    "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "source": {
+    "lockPath": "/workspace/locks/spec-source-lock.json",
+    "lockSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "sourceId": "bot-prd-specs-gitlab",
+    "sourceState": "COMMITTED_CLEAN",
+    "verificationStatus": "VERIFIED_PINNED",
+    "commit": "2f8c8d171486e79dbf8be4b78910f64819b87194",
+    "scopeDirty": false,
+    "dirtyFiles": [],
+    "requiredFilesIntact": true
+  },
+  "uiResources": {
+    "required": true,
+    "mode": "PACK",
+    "selectionPath": "/workspace/01-delivery/.delivery/ui-resource-selection.json",
+    "selectionSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "resolutionPath": "/workspace/01-delivery/.delivery/ui-resource-resolution.json",
+    "resolutionSha256": "4444444444444444444444444444444444444444444444444444444444444444",
+    "canonicalEvidence": true,
+    "legacyEvidence": [],
+    "prototypePath": "/workspace/01-delivery/Demo_Prototype.html",
+    "prototypeResolutionBound": true,
+    "prototypeBindingErrors": []
+  },
+  "policyLock": {
+    "path": "/workspace/01-delivery/.delivery/policy-lock.json",
+    "sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+  },
+  "impact": {
+    "affectedArtifacts": [],
+    "requiredRevision": "NONE",
+    "gatesToRerun": [],
+    "oldRevisionRole": "CURRENT",
+    "externalGateInherited": false
+  },
+  "checks": [
+    {
+      "checkId": "SPEC.SOURCE_LOCK",
+      "status": "passed",
+      "observed": {
+        "sourceState": "COMMITTED_CLEAN"
+      },
+      "expected": "clean verified source",
+      "evidenceRefs": [
+        "/workspace/locks/spec-source-lock.json"
+      ]
+    }
+  ],
+  "warnings": [],
+  "errors": [],
+  "checkedAt": "2026-11-27T00:00:00+00:00"
+}

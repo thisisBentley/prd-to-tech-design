@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Artifact Role Declaration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "artifactId", "artifactRole", "revision", "path", "sha256", "sourceRefs", "createdAt"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "artifactId": {"type": "string", "minLength": 1},
+    "artifactRole": {"enum": ["PRODUCT_PROTOTYPE", "VALIDATION_FIXTURE", "RUNTIME_EVIDENCE", "BINDING_MANIFEST", "BUILD_METADATA"]},
+    "revision": {"type": "string", "minLength": 1},
+    "path": {"type": "string", "minLength": 1},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "runtimeMode": {"enum": ["SELF_CONTAINED", "RELATIVE_ASSETS", "INTRANET_REMOTE"]},
+    "sourceRefs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "notes": {"type": "string"},
+    "createdAt": {"type": "string", "format": "date-time"}
+  }
+}

@@ -23,9 +23,13 @@ def main() -> int:
     parser.add_argument("--prd", type=Path, required=True)
     parser.add_argument("--revision", default="r1")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--issue-key", default="")
+    parser.add_argument("--contract", type=Path)
     args = parser.parse_args()
     text = args.prd.read_text(encoding="utf-8")
     digest = hashlib.sha256(args.prd.read_bytes()).hexdigest()
+    contract = json.loads(args.contract.read_text(encoding="utf-8")) if args.contract else {}
+    issue_key = args.issue_key or (contract.get("target") or {}).get("issueKey", "")
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     summary = next((line for line in lines if "方案摘要" in line or "summary" in line.lower()), lines[0] if lines else "PRD")
     frs = [line for line in lines if FR_RE.search(line)]
@@ -36,6 +40,7 @@ def main() -> int:
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="source-prd" content="{esc(args.prd.name)}">
 <meta name="source-prd-sha256" content="{digest}">
+<meta name="issue-key" content="{esc(issue_key)}">
 <meta name="overview-revision" content="{esc(args.revision)}">
 <title>PRD Overview</title>
 <style>body{{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:1120px;margin:40px auto;padding:0 24px;color:#172033}}table{{width:100%;border-collapse:collapse}}th,td{{border:1px solid #d8dee9;padding:10px;text-align:left}}th{{background:#f4f7fb}}code{{word-break:break-all}}</style>
