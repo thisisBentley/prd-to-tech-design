@@ -80,3 +80,30 @@ python3 tools/verify_prototype_runtime.py \
   --evidence-dir runtime-evidence \
   --out prototype-runtime.json
 ```
+
+## Host-provided Node/Playwright runner
+
+`playwright_node_runner.js` is a dependency-injection variant for hosts where the
+Playwright package is available to Node but not to Python. The caller supplies
+the Playwright module directory through `NODE_PATH`; the adapter does not embed a
+machine-specific path.
+
+```bash
+NODE_PATH=/path/to/node_modules node adapters/browser-runtime/playwright_node_runner.js < request.json
+```
+
+The request accepts the same prototype, workflow, revision, run root, evidence
+directory, viewport and browser executable fields, plus `scenarios[]`. Scenario
+actions currently support:
+
+```text
+assert-visible
+assert-text
+click
+wait
+```
+
+Each scenario emits a check whose `checkId` equals its `scenarioId`, allowing the
+Prototype Quality validator to prove that user-confirmed semantic regression
+cases were actually executed in the browser. A failed launch or assertion is
+reported as `FAIL`, never converted to `PASS`.

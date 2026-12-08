@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "releaseId": "AI-NATIVE-DELIVERY-LOCAL",
-  "version": "0.68.5",
-  "baselineId": "LOCAL-V1-B071",
+  "version": "0.68.6",
+  "baselineId": "LOCAL-V1-B072",
   "channel": "LOCAL_CANDIDATE",
   "releaseEligible": false,
-  "previousVersion": "0.68.4",
-  "previousBaselineId": "LOCAL-V1-B070",
+  "previousVersion": "0.68.5",
+  "previousBaselineId": "LOCAL-V1-B071",
   "currentMilestone": {
     "id": "M7.7",
     "status": "IN_PROGRESS",
@@ -76,6 +76,7 @@
     "Conditional Bounded Optimizer Preflight / Real Closed-loop Gate / Human Change Set Requirement",
     "Conditional Bounded Optimizer Preflight / Real Closed-loop Gate / Human Change Set Requirement",
     "Jira Server Auto Gate Read-only Evidence Reader / Real Known-bad Control Parity",
-    "PRD_ONLY Final Gate NOT_APPLICABLE Evidence Materialization"
+    "PRD_ONLY Final Gate NOT_APPLICABLE Evidence Materialization",
+    "Host-provided Node Playwright Scenario Runner / Semantic Runtime Coverage"
   ]
 }
