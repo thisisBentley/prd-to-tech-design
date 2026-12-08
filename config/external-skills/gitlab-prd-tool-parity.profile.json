@@ -28,7 +28,7 @@
   "outputContract": {
     "schemaId": "external-gate-verdict",
     "schemaPath": "schemas/external-gate-verdict.schema.json",
-    "schemaSha256": "1dcc9ee09f2b0ce4ffcbcaf7e9419b897923dde21ae68202a933e7005ba08455"
+    "schemaSha256": "41c12a1272e58f158d6dfff9828c8a463cea1ea8bc23da15b009028c376181d4"
   },
   "parity": {
     "corpusPath": "../../examples/external-parity/gitlab-prd-tool.corpus.json",

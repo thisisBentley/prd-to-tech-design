@@ -3,22 +3,172 @@
   "title": "External Gate Verdict",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "verdictId", "workflowId", "candidateRevision", "jiraKey", "gateType", "verdict", "releaseState", "closureEligible", "findings", "tool", "candidateArtifacts", "targetBinding", "evidenceRefs", "checkedAt"],
+  "required": [
+    "schemaVersion",
+    "verdictId",
+    "workflowId",
+    "candidateRevision",
+    "jiraKey",
+    "gateType",
+    "verdict",
+    "releaseState",
+    "closureEligible",
+    "findings",
+    "tool",
+    "candidateArtifacts",
+    "targetBinding",
+    "evidenceRefs",
+    "checkedAt"
+  ],
   "properties": {
-    "schemaVersion": {"const": 1},
-    "verdictId": {"type": "string", "minLength": 1},
-    "workflowId": {"type": "string", "minLength": 1},
-    "candidateRevision": {"type": "string", "minLength": 1},
-    "jiraKey": {"type": "string", "minLength": 1},
-    "gateType": {"type": "string", "minLength": 1},
-    "verdict": {"enum": ["PASS", "NEEDS_FIX", "REJECTED", "UNKNOWN", "ENVIRONMENT_BLOCKED"]},
-    "releaseState": {"enum": ["CLOSED", "EXTERNAL_GATE_PENDING", "EXTERNAL_GATE_FAILED", "ENVIRONMENT_BLOCKED", "BLOCKED"]},
-    "closureEligible": {"type": "boolean"},
-    "findings": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
-    "tool": {"type": "object", "additionalProperties": true},
-    "candidateArtifacts": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
-    "targetBinding": {"type": "object", "additionalProperties": true},
-    "evidenceRefs": {"type": "array", "items": {"type": "string", "minLength": 1}},
-    "checkedAt": {"type": "string", "format": "date-time"}
+    "schemaVersion": {
+      "const": 1
+    },
+    "verdictId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workflowId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidateRevision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "jiraKey": {
+      "type": "string",
+      "minLength": 1
+    },
+    "gateType": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verdict": {
+      "enum": [
+        "PASS",
+        "NEEDS_FIX",
+        "REJECTED",
+        "UNKNOWN",
+        "ENVIRONMENT_BLOCKED"
+      ]
+    },
+    "releaseState": {
+      "enum": [
+        "CLOSED",
+        "EXTERNAL_GATE_PENDING",
+        "EXTERNAL_GATE_FAILED",
+        "ENVIRONMENT_BLOCKED",
+        "BLOCKED"
+      ]
+    },
+    "closureEligible": {
+      "type": "boolean"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "candidateArtifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "targetBinding": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "evidenceRefs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "checkedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ruleResults": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ruleId",
+          "status"
+        ],
+        "properties": {
+          "ruleId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceNumber": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "NOT_APPLICABLE",
+              "UNKNOWN"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "triggerEvidence": {
+      "type": "object",
+      "required": [
+        "serverManaged",
+        "verified",
+        "currentStatus",
+        "reviewTransition",
+        "gateRunner"
+      ],
+      "properties": {
+        "serverManaged": {
+          "type": "boolean"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "currentStatus": {
+          "type": "string"
+        },
+        "reviewTransition": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "gateReturnTransition": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "gateRunner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gateRuleVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    }
   }
 }

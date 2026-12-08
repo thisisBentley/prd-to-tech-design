@@ -112,3 +112,19 @@ eligible.
 - Tool identity drift invalidates the report.
 - Read-only enforcement requires hash-bound evidence in production mode.
 - The parity report does not replace the actual QA/G1 verdict or Submission Contract.
+
+## Server-side Jira gate
+
+For a server-triggered Jira gate, an `EXTERNAL_REAL` parity profile may use a
+read-only evidence reader. The corpus must contain at least:
+
+- one real known-bad run whose server verdict, finding IDs and failed rule IDs
+  are observable in Jira;
+- one real control-pass run from the same issue or project;
+- the triggering `需求设计 -> 评审中` changelog evidence;
+- explicit Jira attachment IDs used by the gate.
+
+The reader's process exit code is not the gate verdict. A successful read of a
+server `NEEDS_FIX` result exits `0` and returns `verdict=NEEDS_FIX`; adapter
+execution errors remain non-zero. This prevents a valid rejection from being
+misclassified as a broken adapter.

@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "releaseId": "AI-NATIVE-DELIVERY-LOCAL",
-  "version": "0.68.3",
-  "baselineId": "LOCAL-V1-B069",
+  "version": "0.68.4",
+  "baselineId": "LOCAL-V1-B070",
   "channel": "LOCAL_CANDIDATE",
   "releaseEligible": false,
-  "previousVersion": "0.68.2",
-  "previousBaselineId": "LOCAL-V1-B068",
+  "previousVersion": "0.68.3",
+  "previousBaselineId": "LOCAL-V1-B069",
   "currentMilestone": {
     "id": "M7.7",
     "status": "IN_PROGRESS",
@@ -74,6 +74,7 @@
     "Challenger Execution / Frozen Scenario Jobs / Artifact Immutability / Advisory and Gate Modes",
     "Observer Report / Root Cause Aggregation / Descriptive Repair and Cost Analysis / Advisory Recommendations",
     "Conditional Bounded Optimizer Preflight / Real Closed-loop Gate / Human Change Set Requirement",
-    "Conditional Bounded Optimizer Preflight / Real Closed-loop Gate / Human Change Set Requirement"
+    "Conditional Bounded Optimizer Preflight / Real Closed-loop Gate / Human Change Set Requirement",
+    "Jira Server Auto Gate Read-only Evidence Reader / Real Known-bad Control Parity"
   ]
 }

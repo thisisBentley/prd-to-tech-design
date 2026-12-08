@@ -46,6 +46,23 @@
       "status": "CONFIGURED",
       "notes": "Deterministic parity fixture only; never external or production evidence.",
       "profilePath": "../examples/external-parity/local-fixture.profile.json"
+    },
+    {
+      "adapterId": "jira-server-auto-gate",
+      "displayName": "Jira Server PRD Admission Auto Gate (read-only evidence reader)",
+      "toolVersion": "1.0.0",
+      "toolCommit": "c35f84c",
+      "enabled": false,
+      "command": [
+        "python3",
+        "-B",
+        "{repoRoot}/adapters/external-gates/jira_auto_gate_adapter.py",
+        "{case}"
+      ],
+      "workingDirectory": null,
+      "timeoutSeconds": 120,
+      "status": "UNCONFIGURED",
+      "notes": "Generic reader for a server-side Jira QA/G1 gate. Enable only with an organization-specific profile, read-only evidence and a real known-bad/control corpus; never substitute a local fixture."
     }
   ]
 }
