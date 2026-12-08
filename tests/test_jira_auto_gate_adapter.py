@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ADAPTER = ROOT / "adapters" / "external-gates" / "jira_auto_gate_adapter.py"
-SCRIPTS = ROOT / "scripts" if (ROOT / "scripts").exists() else ROOT / "tools"
+SCRIPTS = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools")
 SCHEMAS = ROOT / "schemas" if (ROOT / "schemas").exists() else ROOT / "references"
 sys.path.insert(0, str(SCRIPTS))
 from validate_json_schemas import load as schema_load, validate as schema_validate
