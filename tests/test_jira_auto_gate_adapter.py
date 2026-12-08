@@ -10,7 +10,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ADAPTER = ROOT / "adapters" / "external-gates" / "jira_auto_gate_adapter.py"
-sys.path.insert(0, str(ROOT / "tools"))
+SCRIPTS = ROOT / "scripts" if (ROOT / "scripts").exists() else ROOT / "tools"
+SCHEMAS = ROOT / "schemas" if (ROOT / "schemas").exists() else ROOT / "references"
+sys.path.insert(0, str(SCRIPTS))
 from validate_json_schemas import load as schema_load, validate as schema_validate
 
 BOT_AUTHOR = "软件业务skills agent"
@@ -138,7 +140,7 @@ class JiraAutoGateAdapterTests(unittest.TestCase):
             self.assertEqual(result["triggerEvidence"]["gateReturnTransition"]["id"], "9002")
             self.assertEqual(result["triggerEvidence"]["gateRuleVersion"], "v1.1")
             self.assertEqual([item["attachmentId"] for item in result["candidateArtifacts"]], ["70001", "70002"])
-            schema = schema_load(ROOT / "schemas" / "external-gate-verdict.schema.json")
+            schema = schema_load(SCHEMAS / "external-gate-verdict.schema.json")
             self.assertEqual(schema_validate(result, schema, schema), [])
 
     def test_server_control_pass_is_closed_and_reads_only_real_attachment_refs(self):
@@ -155,7 +157,7 @@ class JiraAutoGateAdapterTests(unittest.TestCase):
                 ["70003"],
             )
             self.assertNotIn("80003", [item["attachmentId"] for item in result["candidateArtifacts"]])
-            schema = schema_load(ROOT / "schemas" / "external-gate-verdict.schema.json")
+            schema = schema_load(SCHEMAS / "external-gate-verdict.schema.json")
             self.assertEqual(schema_validate(result, schema, schema), [])
 
     def test_pass_without_review_transition_is_not_closure_eligible(self):
