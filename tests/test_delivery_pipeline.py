@@ -527,6 +527,11 @@ declarations = [{{"obligationId": item["obligationId"], "ruleId": item["ruleId"]
             requirement = self.requirement(Path(td))
             result = self.run_pipeline(root, requirement, "PRD_ONLY", "NOT_TRIGGERED", "NONE")
             self.assert_package(root, result, "PRD_ONLY")
+            m2 = root / ".agents" / "m2"
+            self.assertEqual(json.loads((m2 / "prototype-preflight.json").read_text())["status"], "NOT_APPLICABLE")
+            self.assertEqual(json.loads((m2 / "prototype-runtime.json").read_text())["status"], "NOT_APPLICABLE")
+            self.assertEqual(json.loads((m2 / "artifact-consistency.json").read_text())["status"], "NOT_APPLICABLE")
+            self.assertEqual(json.loads((m2 / "overview-projection-gate.json").read_text())["status"], "PASS")
 
     def test_pipeline_executes_research_queries_before_decision_readiness(self):
         with tempfile.TemporaryDirectory() as td:

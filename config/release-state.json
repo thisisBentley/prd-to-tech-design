@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "releaseId": "AI-NATIVE-DELIVERY-LOCAL",
-  "version": "0.68.4",
-  "baselineId": "LOCAL-V1-B070",
+  "version": "0.68.5",
+  "baselineId": "LOCAL-V1-B071",
   "channel": "LOCAL_CANDIDATE",
   "releaseEligible": false,
-  "previousVersion": "0.68.3",
-  "previousBaselineId": "LOCAL-V1-B069",
+  "previousVersion": "0.68.4",
+  "previousBaselineId": "LOCAL-V1-B070",
   "currentMilestone": {
     "id": "M7.7",
     "status": "IN_PROGRESS",
@@ -75,6 +75,7 @@
     "Observer Report / Root Cause Aggregation / Descriptive Repair and Cost Analysis / Advisory Recommendations",
     "Conditional Bounded Optimizer Preflight / Real Closed-loop Gate / Human Change Set Requirement",
     "Conditional Bounded Optimizer Preflight / Real Closed-loop Gate / Human Change Set Requirement",
-    "Jira Server Auto Gate Read-only Evidence Reader / Real Known-bad Control Parity"
+    "Jira Server Auto Gate Read-only Evidence Reader / Real Known-bad Control Parity",
+    "PRD_ONLY Final Gate NOT_APPLICABLE Evidence Materialization"
   ]
 }

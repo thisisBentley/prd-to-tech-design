@@ -151,7 +151,7 @@ def main() -> int:
                     and str(runtime_doc.get("prototypeRevision")) == args.revision
                     and bool(runtime_doc.get("runRoot"))
                     and Path(str(runtime_doc.get("runRoot"))).resolve() == run_root
-                ) if prototype else runtime_doc.get("status") == "PASS",
+                ) if prototype else runtime_doc.get("status") in {"PASS", "NOT_APPLICABLE"},
                 [runtime, prototype] if prototype else [runtime],
                 {
                     "status": runtime_doc.get("status"),
@@ -171,7 +171,13 @@ def main() -> int:
             ),
         ],
         "U2": [
-            check("U2.CONSISTENCY", load(consistency, {}).get("status") == "PASS", [consistency], load(consistency, {}).get("status"), "PASS"),
+            check(
+                "U2.CONSISTENCY",
+                load(consistency, {}).get("status") in ({"PASS"} if prototype else {"PASS", "NOT_APPLICABLE"}),
+                [consistency],
+                load(consistency, {}).get("status"),
+                "PASS" if prototype else "PASS or NOT_APPLICABLE",
+            ),
             check("U2.POLICY_LOCK", policy_path.is_file(), [policy_path], policy_path.is_file(), True),
         ],
         "QA": [
