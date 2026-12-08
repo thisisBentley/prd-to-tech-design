@@ -185,9 +185,11 @@ def portability_errors(source_root: Path) -> list[str]:
     return errors
 
 
-def source_fingerprint(files: list[dict[str, Any]], head: str | None) -> str:
+def source_fingerprint(files: list[dict[str, Any]], head: str | None, branch: str | None, tag: str | None) -> str:
     material = {
         "head": head,
+        "branch": branch,
+        "tag": tag,
         "files": [(item["targetPath"], item["sha256"]) for item in files],
     }
     return hashlib.sha256(json.dumps(material, sort_keys=True).encode("utf-8")).hexdigest()
@@ -216,6 +218,8 @@ def build_stage(source_root: Path, target_root: Path, config_path: Path, stage: 
     source_state_value, dirty, head, subject = source_state(source_root)
     if not head:
         raise ValueError("source repository has no HEAD")
+    source_branch = git_value(source_root, "branch", "--show-current")
+    source_tag = git_value(source_root, "describe", "--tags", "--exact-match", "HEAD")
     section_path = source_root / config["skillSection"]["source"]
     section = section_path.read_text(encoding="utf-8")
     marker = config["skillSection"]["marker"]
@@ -272,7 +276,8 @@ def build_stage(source_root: Path, target_root: Path, config_path: Path, stage: 
     version_manifest["openSource"] = {
         **(old_manifest.get("openSource") or {}),
         "root": ".",
-        "branch": git_value(source_root, "branch", "--show-current"),
+        "branch": source_branch,
+        "tag": source_tag,
         "commit": head,
         "subject": subject,
         "pushStatus": "LOCAL_CANDIDATE_NOT_RELEASED",
@@ -323,9 +328,11 @@ def build_stage(source_root: Path, target_root: Path, config_path: Path, stage: 
         "source": {
             "root": ".",
             "head": head,
+            "branch": source_branch,
+            "tag": source_tag,
             "sourceState": source_state_value,
             "worktreeDirty": dirty,
-            "sourceFingerprint": source_fingerprint(files, head),
+            "sourceFingerprint": source_fingerprint(files, head, source_branch, source_tag),
         },
         "overlay": {
             "root": "local-skill-overrides",
@@ -395,7 +402,7 @@ def run_checked(argv: list[str], cwd: Path, timeout: int = 900) -> tuple[bool, s
     return process.returncode == 0, output[-12000:]
 
 
-def install_stage(stage: Path, target_root: Path, backup_root: Path, skip_schema: bool, skip_tests: bool, skip_shared_sync: bool, strict: bool = False) -> tuple[dict[str, Any], Path, dict[str, Any]]:
+def install_stage(stage: Path, target_root: Path, backup_root: Path, skip_schema: bool, skip_tests: bool, skip_shared_sync: bool, strict: bool = False, source_root: Path | None = None) -> tuple[dict[str, Any], Path, dict[str, Any]]:
     stage = stage.resolve()
     target_root = target_root.resolve()
     manifest = load(stage / "config" / "versioning" / "local-release-manifest.json", {}) or {}
@@ -443,9 +450,10 @@ def install_stage(stage: Path, target_root: Path, backup_root: Path, skip_schema
             if not reference_ok:
                 verification["errors"].append("skill-references: " + reference_output[-12000:])
         if (target_root / "scripts" / "validate_release_state.py").is_file():
-            state_ok, state_output = run_checked([
-                sys.executable, "scripts/validate_release_state.py", "--root", str(target_root)
-            ], target_root)
+            state_command = [sys.executable, "scripts/validate_release_state.py", "--root", str(target_root)]
+            if source_root:
+                state_command.extend(["--source-root", str(source_root.resolve())])
+            state_ok, state_output = run_checked(state_command, target_root)
             verification["stateStatus"] = "PASS" if state_ok else "FAIL"
             if not state_ok:
                 verification["errors"].append("release-state: " + state_output[-12000:])
@@ -555,7 +563,10 @@ def verify_installed(target_root: Path, source_root: Path, run_tests: bool, stri
     if (target_root / "scripts" / "validate_skill_references.py").is_file():
         reference_ok, reference_output = run_checked([sys.executable, "scripts/validate_skill_references.py", "--root", str(target_root)], target_root)
     if (target_root / "scripts" / "validate_release_state.py").is_file():
-        state_ok, state_output = run_checked([sys.executable, "scripts/validate_release_state.py", "--root", str(target_root)], target_root)
+        state_command = [sys.executable, "scripts/validate_release_state.py", "--root", str(target_root)]
+        if source_root:
+            state_command.extend(["--source-root", str(source_root.resolve())])
+        state_ok, state_output = run_checked(state_command, target_root)
     baseline = load(target_root / "config" / "versioning" / "shared-file-hashes.json", {}) or {}
     shared_report = check_local_baseline(target_root, baseline)
     shared_ok = shared_report.get("status") == "PASS"
@@ -609,6 +620,7 @@ def main() -> int:
     install.add_argument("--stage", type=Path, required=True)
     install.add_argument("--target-root", type=Path, required=True)
     install.add_argument("--backup-root", type=Path, required=True)
+    install.add_argument("--source-root", type=Path)
     install.add_argument("--skip-schema", action="store_true")
     install.add_argument("--skip-tests", action="store_true")
     install.add_argument("--skip-shared-sync", action="store_true")
@@ -639,7 +651,7 @@ def main() -> int:
         return 0
     if args.command == "install":
         try:
-            manifest, backup, verification = install_stage(args.stage, args.target_root, args.backup_root, args.skip_schema, args.skip_tests, args.skip_shared_sync, args.strict)
+            manifest, backup, verification = install_stage(args.stage, args.target_root, args.backup_root, args.skip_schema, args.skip_tests, args.skip_shared_sync, args.strict, args.source_root)
         except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
             print(json.dumps({"status": "BLOCKED", "error": str(exc)}, ensure_ascii=False))
             return 1

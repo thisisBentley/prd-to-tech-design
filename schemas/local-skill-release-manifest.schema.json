@@ -59,6 +59,8 @@
       "required": [
         "root",
         "head",
+        "branch",
+        "tag",
         "sourceState",
         "worktreeDirty",
         "sourceFingerprint"
@@ -71,6 +73,18 @@
         "head": {
           "type": "string",
           "pattern": "^[a-f0-9]{40}$"
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tag": {
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "sourceState": {
           "enum": [

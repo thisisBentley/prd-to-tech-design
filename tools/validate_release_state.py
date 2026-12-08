@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import subprocess
 from pathlib import Path
@@ -19,7 +20,17 @@ def git(root: Path, *args: str) -> str | None:
     return value or None
 
 
-def validate(root: Path, project_status: Path | None = None) -> list[str]:
+def source_fingerprint(files: list[dict[str, Any]], head: str | None, branch: str | None, tag: str | None) -> str:
+    material = {
+        "head": head,
+        "branch": branch,
+        "tag": tag,
+        "files": [(item["path"], item["sha256"]) for item in files],
+    }
+    return hashlib.sha256(json.dumps(material, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def validate(root: Path, project_status: Path | None = None, source_root: Path | None = None) -> list[str]:
     root = root.resolve()
     state_path = root / "config" / "release-state.json"
     source_mode = state_path.is_file()
@@ -62,14 +73,61 @@ def validate(root: Path, project_status: Path | None = None) -> list[str]:
     if release and release.get("releaseEligible") != state.get("releaseEligible"):
         errors.append("releaseEligible differs between release manifest and release-state")
 
+    if release:
+        release_source = release.get("source") or {}
+        version_source = version.get("openSource") or {}
+        if not release_source.get("branch"):
+            errors.append("release source branch is missing")
+        if "tag" not in release_source:
+            errors.append("release source tag is missing")
+        if version:
+            for key in ("branch", "tag", "head"):
+                release_key = "commit" if key == "head" else key
+                if version_source.get(release_key) != release_source.get(key):
+                    errors.append(f"version manifest openSource.{release_key} {version_source.get(release_key)!r} != release source {key} {release_source.get(key)!r}")
+        files = release.get("files") or []
+        if files and release_source.get("sourceFingerprint"):
+            if any(not isinstance(item, dict) or not item.get("path") or not item.get("sha256") for item in files):
+                errors.append("release source fingerprint cannot be verified: malformed files list")
+            else:
+                rebuilt_fingerprint = source_fingerprint(
+                    files,
+                    release_source.get("head"),
+                    release_source.get("branch"),
+                    release_source.get("tag"),
+                )
+                if rebuilt_fingerprint != release_source.get("sourceFingerprint"):
+                    errors.append(f"release sourceFingerprint {release_source.get('sourceFingerprint')!r} != rebuilt {rebuilt_fingerprint!r}")
+
     if release.get("source", {}).get("head") and (root / ".git").exists():
         head = git(root, "rev-parse", "HEAD")
         if head and head != release["source"]["head"]:
             errors.append(f"release source head {release['source']['head']} != checkout {head}")
+        branch = git(root, "branch", "--show-current")
+        tag = git(root, "describe", "--tags", "--exact-match", "HEAD")
+        if branch and release["source"].get("branch") != branch:
+            errors.append(f"release source branch {release['source'].get('branch')!r} != checkout {branch!r}")
+        if release["source"].get("tag") != tag:
+            errors.append(f"release source tag {release['source'].get('tag')!r} != checkout tag {tag!r}")
         status = git(root, "status", "--porcelain=v1", "--untracked-files=all")
         observed = "DIRTY_WORKTREE" if status else "COMMITTED_CLEAN"
         if release["source"].get("sourceState") != observed:
             errors.append(f"release sourceState {release['source'].get('sourceState')} != observed {observed}")
+
+    if source_root:
+        source_root = source_root.resolve()
+        if not (source_root / ".git").exists():
+            errors.append(f"source root is not a git worktree: {source_root}")
+        else:
+            head = git(source_root, "rev-parse", "HEAD")
+            branch = git(source_root, "branch", "--show-current")
+            tag = git(source_root, "describe", "--tags", "--exact-match", "HEAD")
+            if release.get("source", {}).get("head") and head != release["source"]["head"]:
+                errors.append(f"release source head {release['source']['head']} != source root HEAD {head}")
+            if release.get("source", {}).get("branch") and branch != release["source"]["branch"]:
+                errors.append(f"release source branch {release['source']['branch']} != source root branch {branch}")
+            if release.get("source", {}).get("tag") != tag:
+                errors.append(f"release source tag {release['source'].get('tag')} != source root tag {tag}")
 
     sync_path = root / "config" / "versioning" / "shared-sync-report.json"
     if sync_path.is_file():
@@ -96,9 +154,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path("."))
     parser.add_argument("--project-status", type=Path)
+    parser.add_argument("--source-root", type=Path)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    errors = validate(args.root, args.project_status)
+    errors = validate(args.root, args.project_status, args.source_root)
     result = {"status": "PASS" if not errors else "FAIL", "root": str(args.root.resolve()), "errors": errors}
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)

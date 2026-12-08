@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "releaseId": "AI-NATIVE-DELIVERY-LOCAL",
-  "version": "0.68.1",
-  "baselineId": "LOCAL-V1-B067",
+  "version": "0.68.2",
+  "baselineId": "LOCAL-V1-B068",
   "channel": "LOCAL_CANDIDATE",
   "releaseEligible": false,
-  "previousVersion": "0.68.0",
-  "previousBaselineId": "LOCAL-V1-B066",
+  "previousVersion": "0.68.1",
+  "previousBaselineId": "LOCAL-V1-B067",
   "currentMilestone": {
     "id": "M7.7",
     "status": "IN_PROGRESS",

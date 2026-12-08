@@ -2,7 +2,7 @@
 name: ai-native-delivery
 description: 本地三阶段、受控多 Agent 的 AI Native Delivery 总入口。编排 Discovery Producer、Delivery Producer、Tech Producer、跨阶段消费者复审、独立复审、人工决策和确定性 Gatekeeper，并支持 T1/R1、条件架构 BA1/TA1/AX1 与正式 G2。用于从需求构想到技术方案的本地完整交付；不替代人工业务决策和正式组织审批。
 metadata:
-  version: "0.68.0"
+  version: "0.68.2"
   phases: "discovery,delivery,tech-solution"
   local-orchestrator: "scripts/orchestrate.py"
 ---
