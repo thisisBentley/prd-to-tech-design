@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "manifestId": "SUBMISSION-MANIFEST-e89aa7b8b1c298c2",
-  "submissionContractId": "SUBMISSION-CONTRACT-7595685c56079210",
+  "manifestId": "SUBMISSION-MANIFEST-856a6110722b1536",
+  "submissionContractId": "SUBMISSION-CONTRACT-538260570ef5fc2e",
   "workflowId": "DEMO-BOT-41040",
   "candidateRevision": "r1",
   "target": {
@@ -49,8 +49,8 @@
       "verdict": "PASS",
       "releaseState": "CLOSED",
       "verdictId": "EXT-GATE-26660182cd5ca4f2",
-      "cacheKey": "d9d9a21104734efc2243d3b7a5f7d409311b6cfaab481c49e0187c403470c451",
-      "evidenceKey": "969eac014f36e178fffa449d84473c431ef34535ec87f343eb185c4c01667706"
+      "cacheKey": "6149938dbfd54c52e449f8deb6054126f4e0568a4cc23e7fd2f72e24a5db1de9",
+      "evidenceKey": "3b891137b9a45b97ffc9b88dac822db2fbf5ab8b5221d8e32608171aa885e45e"
     },
     {
       "gateType": "G1",
@@ -58,13 +58,13 @@
       "verdict": "PASS",
       "releaseState": "CLOSED",
       "verdictId": "EXT-GATE-e3ed03399cc59030",
-      "cacheKey": "588ac2c18afb88392d1ba86c1d37168b04a85184fca50255f9c97c2839a13d25",
-      "evidenceKey": "36d35345b8cddb48890cf763726919a066507ade27167cb91205e9e8e706bf95"
+      "cacheKey": "82e6bbaae47be4c8906911bcf08ad7565f7408cfcf109a1801ea088acb873117",
+      "evidenceKey": "9661e3e8fc024ba3812b2eebfc0aa0552f5f0a24ea4bb8e3fbbdd75ad05a1957"
     }
   ],
   "trustKernelRunId": "TRUST-KERNEL-69e20180e03ce68c",
   "targetBindingReportId": "TARGET-BINDING-6de43b0118765332",
   "status": "CLOSED",
-  "contentSha256": "cf13f80ea9f493a85ab160b85870bb462f3176039ac14d316bdbc57ace9e195e",
-  "createdAt": "2026-11-20T06:34:51.179302+00:00"
+  "contentSha256": "76b0745ac52ac68a9cd2bc359f1ba29d1718969d5ce428a035e9b4ae7595edd2",
+  "createdAt": "2026-12-08T03:11:30.580914+00:00"
 }

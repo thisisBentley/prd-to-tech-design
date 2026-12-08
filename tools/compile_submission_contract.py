@@ -11,6 +11,8 @@ from external_gate_cache import load_cached_entries
 from semantic_convergence import canonical_hash, load, save, sha256_file
 from trust_kernel import normalize_url, now, validate_schema_value
 
+ROOT = Path(__file__).resolve().parents[1]
+
 STATUS_PRIORITY = {
     "CLOSED": 0,
     "EXTERNAL_GATE_PENDING": 1,
@@ -39,12 +41,20 @@ def finding(code: str, message: str, evidence_refs: list[str], severity: str = "
     return {"findingId": "SUBMISSION-" + code + "-" + canonical_hash(payload)[:12], **payload}
 
 
+def portable_path(path: Path) -> str:
+    resolved = path.resolve()
+    try:
+        return resolved.relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        return str(path)
+
+
 def artifact_map(items: list[dict[str, Any]], hash_key: str) -> dict[str, str]:
     result: dict[str, str] = {}
     for item in items:
         if not isinstance(item, dict) or not item.get("path") or not item.get(hash_key):
             continue
-        result[str(Path(str(item["path"])).resolve())] = str(item[hash_key])
+        result[portable_path(Path(str(item["path"])))] = str(item[hash_key])
     return result
 
 
@@ -138,7 +148,7 @@ def select_gate_result(
         "releaseState": chosen.get("releaseState"),
         "verdictId": chosen.get("verdictId"),
         "cacheKey": chosen.get("cacheKey"),
-        "recordPath": chosen.get("_path"),
+        "recordPath": portable_path(Path(str(chosen.get("_path")))) if chosen.get("_path") else None,
         "tool": chosen.get("tool"),
         "candidateArtifacts": chosen.get("candidateArtifacts", []),
         "issues": issues,
@@ -172,7 +182,7 @@ def compile_contract(request: dict[str, Any]) -> tuple[dict[str, Any], dict[str,
     expected_gates = list(policy_rule.get("requiredGates", [])) if policy_rule else []
     policy_ok = not policy_errors and policy_rule is not None and request["requiredGates"] == expected_gates
     submission_policy = {
-        "path": str(policy_path),
+        "path": portable_path(policy_path),
         "policyId": policy.get("policyId"),
         "policySha256": sha256_file(policy_path) if policy_path.is_file() else None,
         "ruleId": (policy_rule or {}).get("ruleId"),
@@ -204,7 +214,7 @@ def compile_contract(request: dict[str, Any]) -> tuple[dict[str, Any], dict[str,
             findings.append(finding("CANDIDATE_ARTIFACT_MISSING", f"Candidate artifact is missing: {path}", [str(path)]))
         candidate_artifacts.append({
             "type": item["type"],
-            "path": str(path),
+            "path": portable_path(path),
             "sha256": actual,
             "sizeBytes": path.stat().st_size if path.is_file() else None,
         })
@@ -393,19 +403,19 @@ def compile_contract(request: dict[str, Any]) -> tuple[dict[str, Any], dict[str,
         "candidateArtifacts": candidate_artifacts,
         "submissionPolicy": submission_policy,
         "trustKernel": {
-            "path": str(trust_path),
+            "path": portable_path(trust_path),
             "runId": trust_run.get("runId"),
             "status": trust_run.get("status"),
             "toolId": trust_tool.get("toolId"),
             "targetBindingReportId": trust_binding.get("reportId"),
         },
         "targetBinding": {
-            "path": str(binding_path),
+            "path": portable_path(binding_path),
             "reportId": current_report_id,
             "status": binding.get("status"),
         },
         "verdictCache": {
-            "path": str(cache_dir),
+            "path": portable_path(cache_dir),
             "validEntries": len(cache_entries),
             "invalidEntries": len(invalid_cache),
         },

@@ -10,6 +10,19 @@ from semantic_convergence import canonical_hash, load, save, sha256_file
 from trust_kernel import now, validate_schema_value
 
 
+def portable_source_path(value: str) -> str:
+    if not value:
+        return value
+    path = Path(value)
+    if not path.is_absolute():
+        return value
+    root = Path(__file__).resolve().parents[1]
+    try:
+        return path.resolve().relative_to(root).as_posix()
+    except ValueError:
+        return value
+
+
 class VerdictCacheConflict(ValueError):
     """Raised when the same candidate evidence has conflicting external verdicts."""
 
@@ -140,7 +153,7 @@ def cache_verdict(verdict: dict[str, Any], cache_dir: Path, source_path: str = "
         "verdictId": verdict["verdictId"],
         "verdictRecord": verdict,
         "recordSha256": record_sha,
-        "sourcePath": source_path or "<in-memory>",
+        "sourcePath": portable_source_path(source_path) or "<in-memory>",
     }
     entry = {
         **entry_without_hash,

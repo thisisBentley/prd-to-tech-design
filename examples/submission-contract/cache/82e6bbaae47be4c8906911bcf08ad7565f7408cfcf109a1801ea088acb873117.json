@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "cacheKey": "588ac2c18afb88392d1ba86c1d37168b04a85184fca50255f9c97c2839a13d25",
-  "evidenceKey": "36d35345b8cddb48890cf763726919a066507ade27167cb91205e9e8e706bf95",
+  "cacheKey": "82e6bbaae47be4c8906911bcf08ad7565f7408cfcf109a1801ea088acb873117",
+  "evidenceKey": "9661e3e8fc024ba3812b2eebfc0aa0552f5f0a24ea4bb8e3fbbdd75ad05a1957",
   "workflowId": "DEMO-BOT-41040",
   "candidateRevision": "r1",
   "jiraKey": "BOT-41040",
@@ -67,7 +67,7 @@
     ],
     "checkedAt": "2026-11-20T10:00:00+08:00"
   },
-  "recordSha256": "0dbbe658847a87ed470a4b2d36baddeae4dab0a6fa25f140e78ab2d772aeb46c",
+  "recordSha256": "b825f1710a3b3a7946f3cc2dcc0f55372a221bb39cc75b4838bab42982429825",
   "sourcePath": "examples/submission-contract/g1-verdict.json",
-  "cachedAt": "2026-11-20T06:34:10.002557+00:00"
+  "cachedAt": "2026-12-08T03:11:30.499579+00:00"
 }
