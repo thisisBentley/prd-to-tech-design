@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "releaseId": "AI-NATIVE-DELIVERY-LOCAL",
-  "version": "0.68.2",
-  "baselineId": "LOCAL-V1-B068",
+  "version": "0.68.3",
+  "baselineId": "LOCAL-V1-B069",
   "channel": "LOCAL_CANDIDATE",
   "releaseEligible": false,
-  "previousVersion": "0.68.1",
-  "previousBaselineId": "LOCAL-V1-B067",
+  "previousVersion": "0.68.2",
+  "previousBaselineId": "LOCAL-V1-B068",
   "currentMilestone": {
     "id": "M7.7",
     "status": "IN_PROGRESS",
     "slice": "FINAL_GATE_EVIDENCE_PIPELINE",
     "samples": [
-      "ZY20260119-1043",
-      "ZY20260119-1044",
-      "ZY20260119-1046"
+      "CASE-1043",
+      "CASE-1044",
+      "CASE-1046"
     ],
-    "runId": "WF-ZY20260119-1043-RERUN-20261203",
+    "runId": "WF-CASE-1043-RERUN-20261203",
     "resultPath": null
   },
   "datasetMilestone": "M7.6-G",

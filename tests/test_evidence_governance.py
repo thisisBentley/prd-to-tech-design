@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -8,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / ("scripts" if (ROOT / "scripts").exists() else "tools")
 sys.path.insert(0, str(TOOLS))
-from execution_evidence import EvidenceWriter, sha256_file, verify_bundle  # noqa: E402
+from execution_evidence import EvidenceError, EvidenceWriter, sha256_file, verify_bundle  # noqa: E402
 
 INDEX = TOOLS / "evidence_index.py"
 REVIEW = TOOLS / "independent_evidence_review.py"
@@ -19,6 +20,14 @@ class EvidenceGovernanceTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
+        previous_secret = os.environ.get("EVIDENCE_SIGNING_SECRET")
+        os.environ["EVIDENCE_SIGNING_SECRET"] = "evidence-test-secret"
+        def restore_secret():
+            if previous_secret is None:
+                os.environ.pop("EVIDENCE_SIGNING_SECRET", None)
+            else:
+                os.environ["EVIDENCE_SIGNING_SECRET"] = previous_secret
+        self.addCleanup(restore_secret)
         self.root = Path(self.tmp.name) / "CASE-1"
         self.root.mkdir()
         self.rule_pack = self.root / "rule-pack.json"
@@ -37,8 +46,8 @@ class EvidenceGovernanceTests(unittest.TestCase):
             "WF-GOV",
             case_id="CASE-1",
             run_id=run_id,
-            executor_id="producer-1",
-            authority_id="delivery-authority",
+            executor_id="orchestrator",
+            authority_id="mainline",
             rule_pack_id="RP-TEST",
             rule_pack_hash=sha256_file(self.rule_pack),
         )
@@ -61,6 +70,33 @@ class EvidenceGovernanceTests(unittest.TestCase):
         if seal:
             writer.seal()
         return writer
+
+
+    def test_signing_required_fails_closed_without_secret(self):
+        writer = EvidenceWriter.create(
+            self.root,
+            "WF-GOV",
+            case_id="CASE-1",
+            run_id="run-missing-secret",
+            executor_id="orchestrator",
+            authority_id="mainline",
+            rule_pack_id="RP-TEST",
+            rule_pack_hash=sha256_file(self.rule_pack),
+        )
+        writer.record_final_gate({"status": "PASS", "checks": [{"checkId": "FINAL.EVIDENCE.BUNDLE", "status": "passed"}]})
+        os.environ.pop("EVIDENCE_SIGNING_SECRET", None)
+        with self.assertRaises(EvidenceError):
+            writer.seal()
+
+    def test_final_gate_requires_evidence_by_default(self):
+        result = self.run_cli(
+            FINAL_GATE, "--run-root", self.root, "--requirement-name", "Evidence Required",
+            "--skip-delivery", "--skip-tech", "--allow-missing-trust-kernel",
+            "--allow-missing-submission-contract", "--allow-missing-consumer-acceptance",
+            expect=1,
+        )
+        bundle_check = next(item for item in result["checks"] if item["checkId"] == "FINAL.EVIDENCE.BUNDLE")
+        self.assertEqual(bundle_check["status"], "failed")
 
     def test_redaction_and_retention_manifest(self):
         writer = self.make_bundle()
@@ -121,7 +157,7 @@ class EvidenceGovernanceTests(unittest.TestCase):
         writer = self.make_bundle()
         same_author = self.run_cli(
             REVIEW, "--run-root", self.root, "--bundle", writer.bundle_dir, "--rule-pack", self.rule_pack,
-            "--reviewer-id", "producer-1", "--reviewer-context-id", "audit-context-1",
+            "--reviewer-id", "orchestrator", "--reviewer-context-id", "audit-context-1",
             "--reviewer-authority-id", "audit-authority", "--role", "audit",
             "--require-external", expect=1,
         )

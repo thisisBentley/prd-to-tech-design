@@ -65,7 +65,7 @@
       "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d",
       "sourceLock": {
         "kind": "CONTENT_HASH",
-        "locator": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+        "locator": "core/gate-policy-current.json",
         "status": "LOCKED"
       },
       "freshness": {
@@ -96,7 +96,7 @@
       "sha256": "f6bb16c3766e49410d549a164a2bfcf1960781778a5d0c542f4499ec01310d7e",
       "sourceLock": {
         "kind": "CONTENT_HASH",
-        "locator": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/config/consumer-acceptance/policy-v1.json",
+        "locator": "config/consumer-acceptance/policy-v1.json",
         "status": "LOCKED"
       },
       "freshness": {
@@ -127,7 +127,7 @@
       "sha256": "c201115d9c4841eb9fe4894ac1dd7fcaecee05496187cb0c0cc630adf769a500",
       "sourceLock": {
         "kind": "CONTENT_HASH",
-        "locator": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/config/trust-kernel/specialist-tool-routes-v1.json",
+        "locator": "config/trust-kernel/specialist-tool-routes-v1.json",
         "status": "LOCKED"
       },
       "freshness": {
@@ -158,7 +158,7 @@
       "sha256": "7313bb7a670fecbd67301cae3eb055ede0b1577e01e2748096c40a81b8ccae6e",
       "sourceLock": {
         "kind": "CONTENT_HASH",
-        "locator": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/docs/trust-kernel.md",
+        "locator": "docs/trust-kernel.md",
         "status": "LOCKED"
       },
       "freshness": {
@@ -189,7 +189,7 @@
       "sha256": "e5ae4cbd50bf944b7ffeeddbdce9beaefd9d15fe205a02769fe1c4cc00b1f4bb",
       "sourceLock": {
         "kind": "CONTENT_HASH",
-        "locator": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/schemas/delivery-package-evidence.schema.json",
+        "locator": "schemas/delivery-package-evidence.schema.json",
         "status": "LOCKED"
       },
       "freshness": {
@@ -217,10 +217,10 @@
       "domain": "PRODUCT_ENGINEERING",
       "locatorType": "REPO_PATH",
       "pathOrRef": "examples/trust-kernel/trust-kernel-run.json",
-      "sha256": "565a25d6dda8308aa85324cf92899b0fc433ec5f2a881c307a964190ec1d2701",
+      "sha256": "65f8409b90faafcc93f217440b7bec7f53582f959300e69e4663eb575990adba",
       "sourceLock": {
         "kind": "CONTENT_HASH",
-        "locator": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/examples/trust-kernel/trust-kernel-run.json",
+        "locator": "examples/trust-kernel/trust-kernel-run.json",
         "status": "LOCKED"
       },
       "freshness": {
@@ -251,7 +251,7 @@
       "sha256": "a506d3c5350db9f01c4545f78209d19d74e469fdff09dd27a0d097256188e911",
       "sourceLock": {
         "kind": "CONTENT_HASH",
-        "locator": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/examples/delivery-complete/package-evidence.json",
+        "locator": "examples/delivery-complete/package-evidence.json",
         "status": "LOCKED"
       },
       "freshness": {

@@ -29,7 +29,7 @@ class RealCaseReplayTests(unittest.TestCase):
             manifest = base / "replay-manifest.json"
             manifest.write_text(json.dumps({
                 "schemaVersion": 1,
-                "caseId": "ZY20260119-1043",
+                "caseId": "CASE-1043",
                 "workflowId": "WF-REAL-1043",
                 "requirementName": "Real 1043 Replay",
                 "revision": "r44",

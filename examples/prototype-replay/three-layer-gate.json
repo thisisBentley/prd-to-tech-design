@@ -13,9 +13,9 @@
   },
   "runtimeEvidenceLevel": "BROWSER_ADAPTER",
   "evidenceRefs": [
-    "/Users/bentley/Documents/Codex/AI-Native-Digital-Employee-Dataset/training/DATASET_V1/contracts/prototype-verification-v1/synthetic-three-layer/static-report.json",
-    "/Users/bentley/Documents/Codex/AI-Native-Digital-Employee-Dataset/training/DATASET_V1/contracts/prototype-verification-v1/synthetic-three-layer/runtime-report.json",
-    "/Users/bentley/Documents/Codex/AI-Native-Digital-Employee-Dataset/training/DATASET_V1/contracts/prototype-verification-v1/synthetic-three-layer/semantic-report.json"
+    "archive/AI-Native-Digital-Employee-Dataset/training/DATASET_V1/contracts/prototype-verification-v1/synthetic-three-layer/static-report.json",
+    "archive/AI-Native-Digital-Employee-Dataset/training/DATASET_V1/contracts/prototype-verification-v1/synthetic-three-layer/runtime-report.json",
+    "archive/AI-Native-Digital-Employee-Dataset/training/DATASET_V1/contracts/prototype-verification-v1/synthetic-three-layer/semantic-report.json"
   ],
   "blockingReasons": [],
   "requiresFullGate": true,

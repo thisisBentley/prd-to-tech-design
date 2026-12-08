@@ -13,7 +13,7 @@
   "sources": [
     {
       "kind": "GATE_POLICY",
-      "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+      "path": "core/gate-policy-current.json",
       "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
     }
   ],
@@ -26,7 +26,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -59,7 +59,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -92,7 +92,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -125,7 +125,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -158,7 +158,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -191,7 +191,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -224,7 +224,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -257,7 +257,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -290,7 +290,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -323,7 +323,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -356,7 +356,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -389,7 +389,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -422,7 +422,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -455,7 +455,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -488,7 +488,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -521,7 +521,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -554,7 +554,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -587,7 +587,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -620,7 +620,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -653,7 +653,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -686,7 +686,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -719,7 +719,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -752,7 +752,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -785,7 +785,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -818,7 +818,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -851,7 +851,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -884,7 +884,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -917,7 +917,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -950,7 +950,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -983,7 +983,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -1016,7 +1016,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -1049,7 +1049,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -1082,7 +1082,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -1115,7 +1115,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -1148,7 +1148,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -1181,7 +1181,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -1214,7 +1214,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -1247,7 +1247,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],
@@ -1280,7 +1280,7 @@
       "sourceRefs": [
         {
           "kind": "GATE_POLICY",
-          "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/core/gate-policy-current.json",
+          "path": "core/gate-policy-current.json",
           "sha256": "078ad1dd494bd33b9b23320939da1df1e9b08589cb0b94cc92e74d9692d39c9d"
         }
       ],

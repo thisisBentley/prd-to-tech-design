@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "status": "PASS",
-  "sourceRoot": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push",
+  "sourceRoot": "archive/2026-11-19/new-chat-2/work/open-source-push",
   "generatedAt": "2026-12-03T15:57:57.273067+00:00",
-  "baselinePath": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/config/complexity-baseline.json",
+  "baselinePath": "config/complexity-baseline.json",
   "metrics": {
     "toolCount": 223,
     "schemaCount": 214,

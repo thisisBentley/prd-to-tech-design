@@ -5,13 +5,13 @@
   "prototypeRevision": "r1",
   "status": "PASS",
   "source": {
-    "prototypePath": "/Users/bentley/.codex/skills/ai-native-delivery/examples/prototype-replay/prototype.html",
+    "prototypePath": "examples/prototype-replay/prototype.html",
     "prototypeHash": "1fb8bd95fd18a8aa57d6464d5bcd8e538e016cc36d482edf2d1604d79c9a42d9",
-    "manifestPath": "/Users/bentley/.codex/skills/ai-native-delivery/examples/prototype-replay/manifest.json",
+    "manifestPath": "examples/prototype-replay/manifest.json",
     "manifestHash": "4c227e7f7566e7824ff466bcfb78c4033181b451873c9d9506e910530d857f94",
-    "modelPath": "/Users/bentley/.codex/skills/ai-native-delivery/examples/prototype-replay/model.json",
+    "modelPath": "examples/prototype-replay/model.json",
     "modelHash": "dce16f4710650a520ab68a91ade982d596f8a0b45e312fec7b2a04aa3542e57f",
-    "prdPath": "/Users/bentley/.codex/skills/ai-native-delivery/examples/prototype-replay/prd.md",
+    "prdPath": "examples/prototype-replay/prd.md",
     "prdHash": "a78493860b233497d3cea7fed4c3779ebc7f78bf33adc01eb81becd728388280"
   },
   "elements": [
@@ -64,31 +64,31 @@
         {
           "state": "success",
           "evidenceRefs": [
-            "/Users/bentley/.codex/skills/ai-native-delivery/examples/prototype-replay/prototype.html#DOM-00006"
+            "examples/prototype-replay/prototype.html#DOM-00006"
           ]
         },
         {
           "state": "error",
           "evidenceRefs": [
-            "/Users/bentley/.codex/skills/ai-native-delivery/examples/prototype-replay/prototype.html#DOM-00009"
+            "examples/prototype-replay/prototype.html#DOM-00009"
           ]
         },
         {
           "state": "empty",
           "evidenceRefs": [
-            "/Users/bentley/.codex/skills/ai-native-delivery/examples/prototype-replay/prototype.html#DOM-00008"
+            "examples/prototype-replay/prototype.html#DOM-00008"
           ]
         },
         {
           "state": "timeout",
           "evidenceRefs": [
-            "/Users/bentley/.codex/skills/ai-native-delivery/examples/prototype-replay/prototype.html#DOM-00010"
+            "examples/prototype-replay/prototype.html#DOM-00010"
           ]
         },
         {
           "state": "no-permission",
           "evidenceRefs": [
-            "/Users/bentley/.codex/skills/ai-native-delivery/examples/prototype-replay/prototype.html#DOM-00011"
+            "examples/prototype-replay/prototype.html#DOM-00011"
           ]
         }
       ],

@@ -16,12 +16,12 @@
   },
   "candidateArtifacts": [
     {
-      "path": "/Users/bentley/.codex/skills/ai-native-delivery/examples/trust-kernel/PRD_DELIVERY.md",
+      "path": "examples/trust-kernel/PRD_DELIVERY.md",
       "declaredSha256": "8465d5f8a826a041336079b4ad6beb0471f0a18428115e21ef354574fbf6154b",
       "actualSha256": "8465d5f8a826a041336079b4ad6beb0471f0a18428115e21ef354574fbf6154b"
     },
     {
-      "path": "/Users/bentley/.codex/skills/ai-native-delivery/examples/trust-kernel/Overview.html",
+      "path": "examples/trust-kernel/Overview.html",
       "declaredSha256": "a0d693e179a4cc702864e47a72f050cafd67453a7c9900780ba2fc368bd826fa",
       "actualSha256": "a0d693e179a4cc702864e47a72f050cafd67453a7c9900780ba2fc368bd826fa"
     }
@@ -45,12 +45,12 @@
     },
     "candidateArtifacts": [
       {
-        "path": "/Users/bentley/.codex/skills/ai-native-delivery/examples/trust-kernel/PRD_DELIVERY.md",
+        "path": "examples/trust-kernel/PRD_DELIVERY.md",
         "declaredSha256": "8465d5f8a826a041336079b4ad6beb0471f0a18428115e21ef354574fbf6154b",
         "actualSha256": "8465d5f8a826a041336079b4ad6beb0471f0a18428115e21ef354574fbf6154b"
       },
       {
-        "path": "/Users/bentley/.codex/skills/ai-native-delivery/examples/trust-kernel/Overview.html",
+        "path": "examples/trust-kernel/Overview.html",
         "declaredSha256": "a0d693e179a4cc702864e47a72f050cafd67453a7c9900780ba2fc368bd826fa",
         "actualSha256": "a0d693e179a4cc702864e47a72f050cafd67453a7c9900780ba2fc368bd826fa"
       }
@@ -68,6 +68,6 @@
     "checkedAt": "2026-11-20T10:00:00+08:00"
   },
   "recordSha256": "dd8037d73a27928ad7ec2851a548bddb6912470af9b62914868a3e1b284f7e69",
-  "sourcePath": "/Users/bentley/.codex/skills/ai-native-delivery/examples/submission-contract/qa-verdict.json",
+  "sourcePath": "examples/submission-contract/qa-verdict.json",
   "cachedAt": "2026-11-20T06:34:09.929261+00:00"
 }

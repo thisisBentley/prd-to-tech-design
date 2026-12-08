@@ -11,7 +11,7 @@
     "manifestHash": "1e6e6d0418ca4f6a15ca760b21d905b0c0d5a730b9979213182d171f52139c0e",
     "modelPath": "examples/interaction-contract/prototype-model.json",
     "modelHash": "78d8b426f6891480a51c7490535840d1439010d97ce3700886f85c04a3b933a0",
-    "prdPath": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/interaction-v1/prd.md",
+    "prdPath": "archive/2026-11-19/new-chat-2/work/interaction-v1/prd.md",
     "prdHash": "755181c281d0f588bf3699ad93c69542d96eb828e83e62ec708317c41ede5f6e"
   },
   "elements": [
@@ -61,31 +61,31 @@
         {
           "state": "default",
           "evidenceRefs": [
-            "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/interaction-v1/prototype.html#DOM-00007"
+            "archive/2026-11-19/new-chat-2/work/interaction-v1/prototype.html#DOM-00007"
           ]
         },
         {
           "state": "loading",
           "evidenceRefs": [
-            "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/interaction-v1/prototype.html#DOM-00001"
+            "archive/2026-11-19/new-chat-2/work/interaction-v1/prototype.html#DOM-00001"
           ]
         },
         {
           "state": "empty",
           "evidenceRefs": [
-            "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/interaction-v1/prototype.html#DOM-00001"
+            "archive/2026-11-19/new-chat-2/work/interaction-v1/prototype.html#DOM-00001"
           ]
         },
         {
           "state": "error",
           "evidenceRefs": [
-            "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/interaction-v1/prototype.html#DOM-00001"
+            "archive/2026-11-19/new-chat-2/work/interaction-v1/prototype.html#DOM-00001"
           ]
         },
         {
           "state": "no-permission",
           "evidenceRefs": [
-            "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/interaction-v1/prototype.html#DOM-00001"
+            "archive/2026-11-19/new-chat-2/work/interaction-v1/prototype.html#DOM-00001"
           ]
         }
       ],

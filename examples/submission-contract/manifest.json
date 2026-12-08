@@ -17,19 +17,19 @@
   "candidateArtifacts": [
     {
       "type": "PRD",
-      "path": "/Users/bentley/.codex/skills/ai-native-delivery/examples/trust-kernel/PRD_DELIVERY.md",
+      "path": "examples/trust-kernel/PRD_DELIVERY.md",
       "sha256": "8465d5f8a826a041336079b4ad6beb0471f0a18428115e21ef354574fbf6154b",
       "sizeBytes": 240
     },
     {
       "type": "OVERVIEW",
-      "path": "/Users/bentley/.codex/skills/ai-native-delivery/examples/trust-kernel/Overview.html",
+      "path": "examples/trust-kernel/Overview.html",
       "sha256": "a0d693e179a4cc702864e47a72f050cafd67453a7c9900780ba2fc368bd826fa",
       "sizeBytes": 275
     }
   ],
   "submissionPolicy": {
-    "path": "/Users/bentley/.codex/skills/ai-native-delivery/config/trust-kernel/submission-policy-v1.json",
+    "path": "config/trust-kernel/submission-policy-v1.json",
     "policyId": "M7.6-SUBMISSION-GATE-POLICY-V1",
     "policySha256": "54388690b8aaf9c200095bf3e9fabe725b8a61d5d117f57d3d9263826e58860b",
     "ruleId": "SUBMISSION-PRD-OVERVIEW-QA-G1",

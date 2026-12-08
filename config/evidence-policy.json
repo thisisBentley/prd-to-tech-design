@@ -54,7 +54,7 @@
     "requireSealed": true
   },
   "signing": {
-    "required": false,
+    "required": true,
     "keyRegistry": "config/evidence-signing-keys.json",
     "signedArtifacts": [
       "evidence-index",

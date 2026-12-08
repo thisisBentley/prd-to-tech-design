@@ -84,10 +84,10 @@ Evidence signing is configured by `config/evidence-signing-keys.json`; the
 secret is read only from the configured environment variable and is never stored
 in the repository or bundle.
 
-When a signing secret is available, seal writes a signature over
-`evidence-index.json`. Independent review reports are also signed. If signing is
-required by policy, a missing secret or signature fails closed. Final Gate
-verifies the review signature before accepting the review.
+Production signing is required by default. Seal writes a signature over
+`evidence-index.json`, and independent review reports are also signed. A missing
+secret or signature fails closed. Final Gate verifies the review signature before
+accepting the review.
 
 ## Independent Evidence Review
 

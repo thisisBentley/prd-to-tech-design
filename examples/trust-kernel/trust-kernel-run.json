@@ -27,7 +27,7 @@
       "openBlockingDecisions": 0,
       "unknownSignals": []
     },
-    "policyPath": "/Users/bentley/.codex/skills/ai-native-delivery/config/trust-kernel/execution-mode-policy-v1.json",
+    "policyPath": "config/trust-kernel/execution-mode-policy-v1.json",
     "policyHash": "56a07c04d120c3a8a6caa9bc3db296ed0cd21bf8566c5538e61f907f4f0bd62c",
     "createdAt": "2026-11-20T04:56:35.447339+00:00"
   },
@@ -38,7 +38,7 @@
     "intent": "PRD_LOCAL_REVISION",
     "status": "ROUTED",
     "reason": "Matched a declared specialist-tool route.",
-    "policyPath": "/Users/bentley/.codex/skills/ai-native-delivery/config/trust-kernel/specialist-tool-routes-v1.json",
+    "policyPath": "config/trust-kernel/specialist-tool-routes-v1.json",
     "policyHash": "723e75252acc7503f6fad260f585323d3edd68922791240eb6eb6d2b1c7e02dd",
     "createdAt": "2026-11-20T04:56:35.447697+00:00",
     "routeId": "TRUST-TOOL-PRD-LOCAL-REVISION",
@@ -122,7 +122,7 @@
     "artifacts": [
       {
         "type": "PRD",
-        "path": "/Users/bentley/.codex/skills/ai-native-delivery/examples/trust-kernel/PRD_DELIVERY.md",
+        "path": "examples/trust-kernel/PRD_DELIVERY.md",
         "sha256": "8465d5f8a826a041336079b4ad6beb0471f0a18428115e21ef354574fbf6154b",
         "issueKey": "BOT-41040",
         "issueUrl": "https://jira.example/browse/BOT-41040",
@@ -132,7 +132,7 @@
       },
       {
         "type": "OVERVIEW",
-        "path": "/Users/bentley/.codex/skills/ai-native-delivery/examples/trust-kernel/Overview.html",
+        "path": "examples/trust-kernel/Overview.html",
         "sha256": "a0d693e179a4cc702864e47a72f050cafd67453a7c9900780ba2fc368bd826fa",
         "issueKey": "BOT-41040",
         "issueUrl": "https://jira.example/browse/BOT-41040",

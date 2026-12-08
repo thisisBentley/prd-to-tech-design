@@ -5,10 +5,10 @@
   "workflowId": "DEMO-CHANGE-SETS",
   "targetRevision": "r2",
   "sourceFindings": [
-    "/Users/bentley/.codex/skills/ai-native-delivery/examples/change-sets/review.json"
+    "examples/change-sets/review.json"
   ],
   "policy": {
-    "path": "/Users/bentley/.codex/skills/ai-native-delivery/config/trust-kernel/change-set-policy-v1.json",
+    "path": "config/trust-kernel/change-set-policy-v1.json",
     "policyId": "M7.6-CHANGE-SET-POLICY-V1",
     "policySha256": "b576af6b18c31754dac0fdd79a45ebc4c11441b29d90b955354bf6728d8ea2a5"
   },
@@ -63,7 +63,7 @@
         "Denied export is never recorded as success."
       ],
       "sourceRefs": [
-        "/Users/bentley/.codex/skills/ai-native-delivery/examples/change-sets/review.json"
+        "examples/change-sets/review.json"
       ],
       "status": "PLANNED"
     },
@@ -117,7 +117,7 @@
         "Overview source hash equals the current PRD hash."
       ],
       "sourceRefs": [
-        "/Users/bentley/.codex/skills/ai-native-delivery/examples/change-sets/review.json"
+        "examples/change-sets/review.json"
       ],
       "status": "PLANNED"
     }

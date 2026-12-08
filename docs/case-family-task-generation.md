@@ -12,14 +12,14 @@ The generator enforces:
 2. all tasks remain `PENDING_MANUAL_APPROVAL`, `trainingApproved=false` and `allowedForTraining=false`;
 3. source family file hashes are bound into task provenance;
 4. permanent regression rules are explicit evidence references;
-5. `FAQ` source semantics, prototype state preservation, parameter limits and `Audit not run` boundaries are preserved as regressions for the BOT-34840/448 family.
+5. `FAQ` source semantics, prototype state preservation, parameter limits and `Audit not run` boundaries are preserved as regressions for the CASE-448/448 family.
 
 Example:
 
 ```bash
 python tools/build_case_family_tasks.py \
   --family /path/to/case-family-1043.normalized.json \
-  --family /path/to/case-family-bot34840-448.normalized.json \
+  --family /path/to/case-family-CASE448-448.normalized.json \
   --out-dir /path/to/output
 ```
 

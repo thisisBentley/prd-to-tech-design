@@ -67,7 +67,7 @@
   "artifacts": [
     {
       "type": "PRD",
-      "path": "/Users/bentley/.codex/skills/ai-native-delivery/examples/trust-kernel/PRD_DELIVERY.md",
+      "path": "examples/trust-kernel/PRD_DELIVERY.md",
       "sha256": "8465d5f8a826a041336079b4ad6beb0471f0a18428115e21ef354574fbf6154b",
       "issueKey": "BOT-41040",
       "issueUrl": "https://jira.example/browse/BOT-41040",
@@ -77,7 +77,7 @@
     },
     {
       "type": "OVERVIEW",
-      "path": "/Users/bentley/.codex/skills/ai-native-delivery/examples/trust-kernel/Overview.html",
+      "path": "examples/trust-kernel/Overview.html",
       "sha256": "a0d693e179a4cc702864e47a72f050cafd67453a7c9900780ba2fc368bd826fa",
       "issueKey": "BOT-41040",
       "issueUrl": "https://jira.example/browse/BOT-41040",

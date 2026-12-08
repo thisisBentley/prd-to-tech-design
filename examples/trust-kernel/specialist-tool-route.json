@@ -5,7 +5,7 @@
   "intent": "PRD_LOCAL_REVISION",
   "status": "ROUTED",
   "reason": "Matched a declared specialist-tool route.",
-  "policyPath": "/Users/bentley/.codex/skills/ai-native-delivery/config/trust-kernel/specialist-tool-routes-v1.json",
+  "policyPath": "config/trust-kernel/specialist-tool-routes-v1.json",
   "policyHash": "723e75252acc7503f6fad260f585323d3edd68922791240eb6eb6d2b1c7e02dd",
   "createdAt": "2026-11-20T03:54:54.493689+00:00",
   "routeId": "TRUST-TOOL-PRD-LOCAL-REVISION",

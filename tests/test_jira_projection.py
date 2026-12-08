@@ -25,8 +25,8 @@ class JiraProjectionTests(unittest.TestCase):
         prd = root / "PRD_DELIVERY.md"
         prd.write_text(
             f"# {prd_title}\n\n"
-            "- Issue Key: `ZY20260119-1043`\n"
-            "- Source Issue: `ZY20260119-506`\n"
+            "- Issue Key: `CASE-1043`\n"
+            "- Source Issue: `CASE-506`\n"
             "- 当前 PRD 版本: `v1.1`\n\n"
             "## Functional Requirements\n- FR-001: 开场策略可配置。\n\n"
             "## Acceptance Criteria\n- AC-001: FR-001 可验证。\n",
@@ -37,17 +37,17 @@ class JiraProjectionTests(unittest.TestCase):
         jira.write_text(
             f"{prefix}# {prd_title}\n\n## 1. 背景\n业务背景\n\n"
             "## 2. 现状\n现状\n\n## 3. 目标\n目标\n\n"
-            "## 4. 功能点\n- FR-001: 开场策略可配置。\n\n需求编号：ZY20260119-1043\n",
+            "## 4. 功能点\n- FR-001: 开场策略可配置。\n\n需求编号：CASE-1043\n",
             encoding="utf-8",
         )
         snapshot = root / "jira-snapshot.json"
         snapshot.write_text(json.dumps({
             "schemaVersion": 1,
-            "issueKey": "ZY20260119-1043",
+            "issueKey": "CASE-1043",
             "summary": prd_title,
-            "url": "https://jira.example/browse/ZY20260119-1043",
+            "url": "https://jira.example/browse/CASE-1043",
             "status": "评审中",
-            "sourceIssue": "ZY20260119-506",
+            "sourceIssue": "CASE-506",
         }, ensure_ascii=False), encoding="utf-8")
         return prd, jira, snapshot
 
@@ -106,10 +106,10 @@ class JiraProjectionTests(unittest.TestCase):
             self.run_tool(COMPILE, "--jira-snapshot", snapshot, "--prd", prd, "--workflow-id", "WF-JPC", "--out", contract)
             jira = root / "Jira_Description.md"
             sidecar = root / "jira-projection-manifest.json"
-            self.run_tool(GENERATE, "--prd", prd, "--requirement-key", "ZY20260119-1043", "--contract", contract, "--metadata-out", sidecar, "--out", jira)
+            self.run_tool(GENERATE, "--prd", prd, "--requirement-key", "CASE-1043", "--contract", contract, "--metadata-out", sidecar, "--out", jira)
             body = jira.read_text(encoding="utf-8")
             self.assertIn("# 托管模式差异化开场优化", body)
-            self.assertIn("ZY20260119-1043", body)
+            self.assertIn("CASE-1043", body)
             self.assertNotIn("source-prd-sha256", body)
             self.assertIn("sourcePrdSha256", sidecar.read_text(encoding="utf-8"))
 
@@ -124,7 +124,7 @@ class JiraProjectionTests(unittest.TestCase):
             contract = root / "projection-contract.json"
             self.run_tool(COMPILE, "--jira-snapshot", snapshot, "--prd", prd, "--workflow-id", "WF-JPC", "--out", contract)
             compiled = json.loads(contract.read_text(encoding="utf-8"))
-            self.assertEqual(compiled["target"]["issueKey"], "ZY20260119-1043")
+            self.assertEqual(compiled["target"]["issueKey"], "CASE-1043")
             self.assertEqual(compiled["titleProjection"]["titleMappingStatus"], "MATCHED")
 
     def test_bounded_repair_fixes_projection_only_without_rewriting_business_content(self):
@@ -143,7 +143,7 @@ class JiraProjectionTests(unittest.TestCase):
             self.assertEqual(result["status"], "PASS")
             repaired_prd = (out_dir / prd.name).read_text(encoding="utf-8")
             self.assertIn("FR-001: 开场策略可配置", repaired_prd)
-            self.assertIn("issue_key: ZY20260119-1043", repaired_prd)
+            self.assertIn("issue_key: CASE-1043", repaired_prd)
             self.assertEqual(json.loads(report.read_text(encoding="utf-8"))["nonSemantic"], True)
 
     def test_projection_repair_can_normalize_version_history_in_shadow(self):

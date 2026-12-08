@@ -2,7 +2,7 @@
 name: ai-native-delivery
 description: 本地三阶段、受控多 Agent 的 AI Native Delivery 总入口。编排 Discovery Producer、Delivery Producer、Tech Producer、跨阶段消费者复审、独立复审、人工决策和确定性 Gatekeeper，并支持 T1/R1、条件架构 BA1/TA1/AX1 与正式 G2。用于从需求构想到技术方案的本地完整交付；不替代人工业务决策和正式组织审批。
 metadata:
-  version: "0.68.2"
+  version: "0.68.3"
   phases: "discovery,delivery,tech-solution"
   local-orchestrator: "scripts/orchestrate.py"
 ---
@@ -120,7 +120,7 @@ Check that all shared tools, schemas, policies, configs, templates and contract 
 
 ```bash
 python3 scripts/check_shared_sync.py \
-  --open-source-root "/Users/bentley/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design" \
+  --open-source-root "~/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design" \
   --manifest config/versioning/version-manifest.json \
   --out config/versioning/shared-sync-report.json
 ```
@@ -129,7 +129,7 @@ Create a new baseline only after an intentional synchronization:
 
 ```bash
 python3 scripts/check_shared_sync.py \
-  --open-source-root "/Users/bentley/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design" \
+  --open-source-root "~/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design" \
   --manifest config/versioning/version-manifest.json \
   --write
 ```
@@ -1361,17 +1361,17 @@ python3 scripts/check_cross_artifact_contracts.py \
 - Decision Context schema：
   `references/decision-context.schema.json`
 - Project Management Space 配置：
-  `/Users/bentley/.codex/project-management-spaces.json`
+  `~/.codex/project-management-spaces.json`
 - 本地协作编排器：
   `scripts/orchestrate.py`
 - 本地最终守门：
   `scripts/final_gatekeeper.py`
 - 第三阶段契约：
-  `/Users/bentley/.codex/skills/tech-solution/`
+  `~/.codex/skills/tech-solution/`
 - 架构输入：
-  `/Users/bentley/.codex/skills/architecture-kit/`
+  `~/.codex/skills/architecture-kit/`
 - G2 Checklist：
-  `/Users/bentley/.codex/skills/tech-solution-admission/references/tech-solution-checklist.md`
+  `~/.codex/skills/tech-solution-admission/references/tech-solution-checklist.md`
 
 ## 边界
 

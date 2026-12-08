@@ -6,11 +6,11 @@
   "taskPurpose": "SCOPED_PATCH",
   "sourceArtifacts": [
     {
-      "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/change-set-v1/current.html",
+      "path": "archive/2026-11-19/new-chat-2/work/change-set-v1/current.html",
       "sha256": "f9615c3c0d5b111de690ece23c7d3c60f8fdace011f93851e0b0fb130d8aba75"
     },
     {
-      "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/change-set-v1/current-model.json",
+      "path": "archive/2026-11-19/new-chat-2/work/change-set-v1/current-model.json",
       "sha256": "738248fc374b3119de7f83fe7c605ba4828ff5afd79488703a91b824115717aa"
     }
   ],

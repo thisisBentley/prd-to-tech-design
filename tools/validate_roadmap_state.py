@@ -22,10 +22,18 @@ def main() -> int:
     parser.add_argument("--expected-milestone-slice")
     parser.add_argument("--expected-run-id")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--semantics", action="store_true", help="Also validate current Roadmap semantic consistency.")
     args = parser.parse_args()
     snapshot = load(args.snapshot.resolve())
     rebuilt = build_state(args.roadmap, args.changelog, args.version_manifest, args.dataset_status, args.expected_milestone, args.expected_dataset_milestone, args.expected_milestone_status, args.expected_milestone_slice, args.expected_run_id)
     errors = validate_state(snapshot, rebuilt)
+    if args.semantics:
+        from validate_roadmap_semantics import validate as validate_semantics
+        errors.extend(validate_semantics(
+            args.roadmap.resolve(),
+            expected_version=str(rebuilt["canonical"].get("skillVersion") or ""),
+            expected_baseline=str(rebuilt["canonical"].get("baselineId") or ""),
+        ))
     result = {"schemaVersion": 1, "status": "PASS" if not errors else "FAIL", "errors": errors, "canonical": rebuilt["canonical"]}
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)

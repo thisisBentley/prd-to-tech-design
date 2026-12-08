@@ -97,7 +97,7 @@ new Vue({ data: { activeSessionId: 'S-MAIN', sessions: [{ id: 'S-MAIN', title: '
         prototype = self.root / "Prototype.html"
         prototype.write_text("""<!doctype html><html><head>
 <link rel="stylesheet" href="http://172.16.20.175:8088/browser-dist/dist/bundle.min.css">
-<meta name="prototype-skill-path" content="/Users/bentley/.codex/skills/zy-prototype/SKILL.md">
+<meta name="prototype-skill-path" content="~/.codex/skills/zy-prototype/SKILL.md">
 </head><body>
 <div class="assistant-log-binding-markers"><span data-ai-id="binding-ac-001" data-ai-fr="FR-001" data-ai-ac="AC-001"></span></div>
 <div data-ai-id="image-thumbnail">图片缩略图</div>

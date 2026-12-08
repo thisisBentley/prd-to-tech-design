@@ -53,7 +53,7 @@
       "observed": 5,
       "expected": "3..5 samples",
       "evidenceRefs": [
-        "/Users/bentley/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/p05/delivery-quality-baseline.json"
+        "~/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/p05/delivery-quality-baseline.json"
       ]
     },
     {
@@ -73,7 +73,7 @@
       },
       "expected": "all required case dimensions covered",
       "evidenceRefs": [
-        "/Users/bentley/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/p05/delivery-quality-baseline.json"
+        "~/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/p05/delivery-quality-baseline.json"
       ]
     },
     {
@@ -82,7 +82,7 @@
       "observed": 1.0,
       "expected": ">=1.0",
       "evidenceRefs": [
-        "/Users/bentley/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/p05/delivery-quality-baseline.json"
+        "~/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/p05/delivery-quality-baseline.json"
       ]
     },
     {
@@ -91,7 +91,7 @@
       "observed": 0.0,
       "expected": "<=0.05",
       "evidenceRefs": [
-        "/Users/bentley/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/p05/delivery-quality-baseline.json"
+        "~/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/p05/delivery-quality-baseline.json"
       ]
     },
     {
@@ -100,7 +100,7 @@
       "observed": 1.0,
       "expected": 1.0,
       "evidenceRefs": [
-        "/Users/bentley/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/p05/delivery-quality-baseline.json"
+        "~/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/p05/delivery-quality-baseline.json"
       ]
     },
     {
@@ -109,7 +109,7 @@
       "observed": [],
       "expected": "SYNCED for every Prototype profile",
       "evidenceRefs": [
-        "/Users/bentley/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/p05/delivery-quality-baseline.json"
+        "~/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/p05/delivery-quality-baseline.json"
       ]
     },
     {
@@ -118,7 +118,7 @@
       "observed": [],
       "expected": "zero stale Overview",
       "evidenceRefs": [
-        "/Users/bentley/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/p05/delivery-quality-baseline.json"
+        "~/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/p05/delivery-quality-baseline.json"
       ]
     },
     {
@@ -127,7 +127,7 @@
       "observed": [],
       "expected": "zero console errors",
       "evidenceRefs": [
-        "/Users/bentley/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/p05/delivery-quality-baseline.json"
+        "~/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/p05/delivery-quality-baseline.json"
       ]
     },
     {
@@ -136,7 +136,7 @@
       "observed": 1.0,
       "expected": ">=1.0",
       "evidenceRefs": [
-        "/Users/bentley/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/p05/delivery-quality-baseline.json"
+        "~/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/p05/delivery-quality-baseline.json"
       ]
     },
     {
@@ -145,7 +145,7 @@
       "observed": [],
       "expected": "zero open decisions and escalations",
       "evidenceRefs": [
-        "/Users/bentley/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/p05/delivery-quality-baseline.json"
+        "~/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/p05/delivery-quality-baseline.json"
       ]
     }
   ],

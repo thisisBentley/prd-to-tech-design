@@ -14,7 +14,7 @@
       "status": "passed"
     }
   ],
-  "sourceAggregatePath": "/Users/bentley/Documents/Codex/AI-Native-Digital-Employee-Dataset/training/DATASET_V1/contracts/prototype-verification-v1/synthetic-three-layer/semantic-aggregate.json",
+  "sourceAggregatePath": "archive/AI-Native-Digital-Employee-Dataset/training/DATASET_V1/contracts/prototype-verification-v1/synthetic-three-layer/semantic-aggregate.json",
   "sourceAggregateHash": "5724c1a3985da7b242524a619ca08a57b8e22eee99adc7e0814d406c9bd11638",
   "checkedAt": "2026-11-19T00:00:00+08:00"
 }

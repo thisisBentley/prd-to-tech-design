@@ -12,16 +12,16 @@
   },
   "families": [
     {
-      "familyId": "CASEFAM-ZY20260119-506-1043",
+      "familyId": "CASEFAM-CASE-506-1043",
       "split": "validation",
       "aliases": [
-        "ZY20260119-1043",
-        "ZY20260119-506"
+        "CASE-1043",
+        "CASE-506"
       ],
       "taskIds": [
-        "CF-TASK-ZY20260119-506-1043-REVIEW",
-        "CF-TASK-ZY20260119-506-1043-REPAIR",
-        "CF-TASK-ZY20260119-506-1043-EVALUATION"
+        "CF-TASK-CASE-506-1043-REVIEW",
+        "CF-TASK-CASE-506-1043-REPAIR",
+        "CF-TASK-CASE-506-1043-EVALUATION"
       ],
       "sanitizationStatus": "PENDING",
       "reviewStatus": "PENDING",
@@ -31,16 +31,16 @@
       "notes": ""
     },
     {
-      "familyId": "CASEFAM-BOT34840-ZY20260002-448",
+      "familyId": "CASEFAM-CASE-448",
       "split": "test",
       "aliases": [
-        "BOT-34840",
-        "ZY20260002-448"
+        "CASE-448",
+        "CASE-448"
       ],
       "taskIds": [
-        "CF-TASK-BOT34840-ZY20260002-448-REVIEW",
-        "CF-TASK-BOT34840-ZY20260002-448-REPAIR",
-        "CF-TASK-BOT34840-ZY20260002-448-EVALUATION"
+        "CF-TASK-CASE448-CASE-448-REVIEW",
+        "CF-TASK-CASE448-CASE-448-REPAIR",
+        "CF-TASK-CASE448-CASE-448-EVALUATION"
       ],
       "sanitizationStatus": "PENDING",
       "reviewStatus": "PENDING",

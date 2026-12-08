@@ -4,9 +4,9 @@
   "workflowId": "DEMO-CHANGE-SETS",
   "targetRevision": "r2",
   "mode": "SHADOW_ONLY",
-  "sourceChangeSetBatch": "/Users/bentley/.codex/skills/ai-native-delivery/examples/change-sets/change-set-batch.json",
+  "sourceChangeSetBatch": "examples/change-sets/change-set-batch.json",
   "policy": {
-    "path": "/Users/bentley/.codex/skills/ai-native-delivery/config/trust-kernel/bounded-repair-policy-v1.json",
+    "path": "config/trust-kernel/bounded-repair-policy-v1.json",
     "policyId": "M7.6-BOUNDED-REPAIR-POLICY-V1"
   },
   "state": "READY_FOR_HUMAN_SUBMISSION",

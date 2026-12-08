@@ -7,7 +7,7 @@ test-only sessions and local build metadata are not product behavior. When they
 are placed inside a product prototype, structural gates can pass while the
 actual user interaction is still missing.
 
-The ZY20260119-525 r32 incident showed:
+The CASE-525 r32 incident showed:
 
 - 18 hidden AC placeholder spans;
 - 15 sessions, 9 of which were fixtures;
@@ -120,7 +120,7 @@ Delivery Pipeline:
 
 ## r33 clean candidate result
 
-For `ZY20260119-525`, the clean candidate keeps three representative product
+For `CASE-525`, the clean candidate keeps three representative product
 sessions, externalizes twelve validation sessions, removes all hidden AC
 placeholders and uses selector-based bindings. The product prototype and
 manifest pass the new quality validator and both binding modes. This candidate

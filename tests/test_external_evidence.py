@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -18,6 +19,14 @@ class ExternalEvidenceTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
+        previous_secret = os.environ.get("EVIDENCE_SIGNING_SECRET")
+        os.environ["EVIDENCE_SIGNING_SECRET"] = "evidence-test-secret"
+        def restore_secret():
+            if previous_secret is None:
+                os.environ.pop("EVIDENCE_SIGNING_SECRET", None)
+            else:
+                os.environ["EVIDENCE_SIGNING_SECRET"] = previous_secret
+        self.addCleanup(restore_secret)
         self.root = Path(self.tmp.name) / "RUN"
         self.root.mkdir()
         self.candidate = self.root / "candidate.md"

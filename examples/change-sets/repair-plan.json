@@ -3,7 +3,7 @@
   "repairPlanId": "repair-plan-change-set-batch-04d06200abf61b20",
   "workflowId": "DEMO-CHANGE-SETS",
   "targetRevision": "r2",
-  "sourceBatch": "/Users/bentley/.codex/skills/ai-native-delivery/examples/change-sets/change-set-batch.json",
+  "sourceBatch": "examples/change-sets/change-set-batch.json",
   "tasks": [
     {
       "taskId": "repair-change-set-8ca8fcd7c808e14a",

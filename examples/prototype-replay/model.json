@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "modelId": "prototype-model-1fb8bd95fd18a8aa",
-  "prototypePath": "/Users/bentley/.codex/skills/ai-native-delivery/examples/prototype-replay/prototype.html",
+  "prototypePath": "examples/prototype-replay/prototype.html",
   "prototypeHash": "1fb8bd95fd18a8aa57d6464d5bcd8e538e016cc36d482edf2d1604d79c9a42d9",
   "title": "Replay Demo",
   "nodes": [
@@ -241,7 +241,7 @@
       "source": "script",
       "selector": "#save-button",
       "evidenceRefs": [
-        "/Users/bentley/.codex/skills/ai-native-delivery/examples/prototype-replay/prototype.html"
+        "examples/prototype-replay/prototype.html"
       ]
     }
   ],
@@ -252,7 +252,7 @@
       "nodeId": "DOM-00007",
       "text": "加载中",
       "evidenceRefs": [
-        "/Users/bentley/.codex/skills/ai-native-delivery/examples/prototype-replay/prototype.html#DOM-00007"
+        "examples/prototype-replay/prototype.html#DOM-00007"
       ]
     },
     {
@@ -261,7 +261,7 @@
       "nodeId": "DOM-00008",
       "text": "暂无数据",
       "evidenceRefs": [
-        "/Users/bentley/.codex/skills/ai-native-delivery/examples/prototype-replay/prototype.html#DOM-00008"
+        "examples/prototype-replay/prototype.html#DOM-00008"
       ]
     },
     {
@@ -270,7 +270,7 @@
       "nodeId": "DOM-00009",
       "text": "保存失败",
       "evidenceRefs": [
-        "/Users/bentley/.codex/skills/ai-native-delivery/examples/prototype-replay/prototype.html#DOM-00009"
+        "examples/prototype-replay/prototype.html#DOM-00009"
       ]
     },
     {
@@ -279,7 +279,7 @@
       "nodeId": "DOM-00010",
       "text": "请求超时",
       "evidenceRefs": [
-        "/Users/bentley/.codex/skills/ai-native-delivery/examples/prototype-replay/prototype.html#DOM-00010"
+        "examples/prototype-replay/prototype.html#DOM-00010"
       ]
     },
     {
@@ -288,7 +288,7 @@
       "nodeId": "DOM-00011",
       "text": "无权限",
       "evidenceRefs": [
-        "/Users/bentley/.codex/skills/ai-native-delivery/examples/prototype-replay/prototype.html#DOM-00011"
+        "examples/prototype-replay/prototype.html#DOM-00011"
       ]
     }
   ],

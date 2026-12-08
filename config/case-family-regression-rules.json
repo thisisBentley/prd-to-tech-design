@@ -3,45 +3,45 @@
   "rules": [
     {
       "ruleId": "REG-448-FAQ-SOURCE-SEMANTICS",
-      "familyIds": ["CASEFAM-BOT34840-ZY20260002-448"],
+      "familyIds": ["CASEFAM-CASE-448"],
       "title": "FAQ 删除保留 ID 与失效引用阻断范围",
       "expected": "FAQ 删除保留 ID 且不阻止保存；标签规则、标签和敏感词失效必须阻止保存，不能把所有失效引用统一成同一种结果。",
-      "evidenceRefs": ["CASEFAM-BOT34840-ZY20260002-448#448-D1"]
+      "evidenceRefs": ["CASEFAM-CASE-448#448-D1"]
     },
     {
       "ruleId": "REG-448-PROTOTYPE-STATE-PRESERVATION",
-      "familyIds": ["CASEFAM-BOT34840-ZY20260002-448"],
+      "familyIds": ["CASEFAM-CASE-448"],
       "title": "条件类型切换必须保留分类型草稿",
       "expected": "切换条件类型后，敏感词、拒识、参数和对话轮次等已配置值必须保留；切回原类型必须恢复原草稿，不能由默认值重置覆盖。",
-      "evidenceRefs": ["CASEFAM-BOT34840-ZY20260002-448#448-D2"]
+      "evidenceRefs": ["CASEFAM-CASE-448#448-D2"]
     },
     {
       "ruleId": "REG-448-PARAMETER-LIMITS",
-      "familyIds": ["CASEFAM-BOT34840-ZY20260002-448"],
+      "familyIds": ["CASEFAM-CASE-448"],
       "title": "参数与组合数量上限必须进入验证",
       "expected": "保存时必须校验组合、条件组、条件和参数数量上限；超限返回可观察的校验失败，日志只记录长度或脱敏摘要，不打印完整参数值。",
-      "evidenceRefs": ["CASEFAM-BOT34840-ZY20260002-448#episode:BOT-34840/04-episodes/task-episodes.jsonl"]
+      "evidenceRefs": ["CASEFAM-CASE-448#episode:CASE-448/04-episodes/task-episodes.jsonl"]
     },
     {
       "ruleId": "REG-448-AUDIT-NOT-RUN-BOUNDARY",
-      "familyIds": ["CASEFAM-BOT34840-ZY20260002-448"],
+      "familyIds": ["CASEFAM-CASE-448"],
       "title": "Audit 未运行不得冒称设计准出",
       "expected": "内容和运行态门禁通过但 Audit Track 未运行时，必须保持 CONTENT_RUNTIME_READY_AUDIT_NOT_RUN、designReady=false；不能把局部门禁通过或生成成功写成 DESIGN_READY。",
-      "evidenceRefs": ["CASEFAM-BOT34840-ZY20260002-448#448-D3"]
+      "evidenceRefs": ["CASEFAM-CASE-448#448-D3"]
     },
     {
       "ruleId": "REG-1043-VISIBLE-EXAMPLE-COPY",
-      "familyIds": ["CASEFAM-ZY20260119-506-1043"],
+      "familyIds": ["CASEFAM-CASE-506-1043"],
       "title": "示例文案必须页面可见",
       "expected": "示例文案必须以页面可见内容存在并可被浏览器验证，不能只写在隐藏属性、测试夹具或内部元数据中。",
-      "evidenceRefs": ["CASEFAM-ZY20260119-506-1043#1043-D2"]
+      "evidenceRefs": ["CASEFAM-CASE-506-1043#1043-D2"]
     },
     {
       "ruleId": "REG-1043-AUDIT-RETENTION-CONTRACT",
-      "familyIds": ["CASEFAM-ZY20260119-506-1043"],
+      "familyIds": ["CASEFAM-CASE-506-1043"],
       "title": "生成记录审计与留存必须可验收",
       "expected": "必须明确可见角色、入口、查询键、留存和删除结果；不能仅凭生成记录存在就声称审计闭环。",
-      "evidenceRefs": ["CASEFAM-ZY20260119-506-1043#1043-D2"]
+      "evidenceRefs": ["CASEFAM-CASE-506-1043#1043-D2"]
     }
   ]
 }

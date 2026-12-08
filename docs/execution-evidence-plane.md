@@ -107,10 +107,11 @@ python tools/final_gatekeeper.py \
   --require-evidence
 ```
 
-`--require-evidence` makes a missing or invalid bundle a blocking failure. The
-final gate records its own result into the bundle and seals it only when all
-domain checks pass. Legacy migrations may omit the flag, but the resulting run
-is not evidence-eligible.
+Evidence is required by default. `--allow-missing-evidence` is an explicit
+fixture-only opt-out; a run using it is not evidence-eligible. The final gate
+records its own result into the bundle and seals it only when all domain checks
+pass. Production sealing also requires `EVIDENCE_SIGNING_SECRET`, and the
+Delivery pipeline defaults to `--evidence-mode required`.
 
 ## Repair routing
 

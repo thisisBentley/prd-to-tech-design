@@ -137,7 +137,7 @@
       "observed": "prototype file readable",
       "expected": "standalone HTML is readable",
       "evidenceRefs": [
-        "/Users/bentley/Documents/Codex/AI-Native-Digital-Employee-Dataset/training/DATASET_V1/contracts/prototype-verification-v1/synthetic-three-layer/prototype.html"
+        "archive/AI-Native-Digital-Employee-Dataset/training/DATASET_V1/contracts/prototype-verification-v1/synthetic-three-layer/prototype.html"
       ]
     },
     {
@@ -146,7 +146,7 @@
       "observed": "HTML document marker present",
       "expected": "standalone HTML document",
       "evidenceRefs": [
-        "/Users/bentley/Documents/Codex/AI-Native-Digital-Employee-Dataset/training/DATASET_V1/contracts/prototype-verification-v1/synthetic-three-layer/prototype.html"
+        "archive/AI-Native-Digital-Employee-Dataset/training/DATASET_V1/contracts/prototype-verification-v1/synthetic-three-layer/prototype.html"
       ]
     },
     {
@@ -155,7 +155,7 @@
       "observed": "no external runtime dependency",
       "expected": "offline standalone runtime",
       "evidenceRefs": [
-        "/Users/bentley/Documents/Codex/AI-Native-Digital-Employee-Dataset/training/DATASET_V1/contracts/prototype-verification-v1/synthetic-three-layer/prototype.html"
+        "archive/AI-Native-Digital-Employee-Dataset/training/DATASET_V1/contracts/prototype-verification-v1/synthetic-three-layer/prototype.html"
       ]
     },
     {

@@ -59,7 +59,7 @@
         "title": "Evidence gaps remain",
         "detail": "gaps=3",
         "sourceRefs": [
-          "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/examples/delivery-complete/project-episode.json"
+          "examples/delivery-complete/project-episode.json"
         ]
       },
       {
@@ -68,7 +68,7 @@
         "title": "No matching independent reviews found",
         "detail": "The surface has no review records for the current workflow/revision.",
         "sourceRefs": [
-          "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/examples/delivery-complete/reviews"
+          "examples/delivery-complete/reviews"
         ]
       },
       {
@@ -77,7 +77,7 @@
         "title": "No real consumer report",
         "detail": "Only fixture or no consumer evidence is available.",
         "sourceRefs": [
-          "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/examples/delivery-complete/project-episode.json"
+          "examples/delivery-complete/project-episode.json"
         ]
       },
       {
@@ -86,7 +86,7 @@
         "title": "Cost metrics are incomplete",
         "detail": "availability=PARTIAL",
         "sourceRefs": [
-          "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/examples/delivery-complete/project-episode.json"
+          "examples/delivery-complete/project-episode.json"
         ]
       }
     ]
@@ -144,7 +144,7 @@
         "action": "Run PM and Architect consumer acceptance and attach the reports.",
         "reason": "No consumer acceptance report is available.",
         "sourceRefs": [
-          "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/examples/delivery-complete/project-episode.json"
+          "examples/delivery-complete/project-episode.json"
         ]
       },
       {
@@ -154,7 +154,7 @@
         "action": "Run an independent review for the current revision.",
         "reason": "No matching review was found.",
         "sourceRefs": [
-          "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/examples/delivery-complete/reviews"
+          "examples/delivery-complete/reviews"
         ]
       },
       {
@@ -164,7 +164,7 @@
         "action": "Collect or explicitly classify the missing evidence.",
         "reason": "evidenceGaps=3",
         "sourceRefs": [
-          "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/examples/delivery-complete/project-episode.json"
+          "examples/delivery-complete/project-episode.json"
         ]
       },
       {
@@ -174,7 +174,7 @@
         "action": "Add missing timing and context telemetry.",
         "reason": "Cost metrics are PARTIAL or UNAVAILABLE.",
         "sourceRefs": [
-          "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/examples/delivery-complete/project-episode.json"
+          "examples/delivery-complete/project-episode.json"
         ]
       }
     ]
@@ -182,7 +182,7 @@
   "sourceRefs": [
     {
       "kind": "PROJECT_EPISODE",
-      "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/examples/delivery-complete/project-episode.json",
+      "path": "examples/delivery-complete/project-episode.json",
       "sha256": "d1fc0cecf75e01e66fbedabf2c69587ccfdc174eeaf8718dc2eedadf9f04386d"
     }
   ],

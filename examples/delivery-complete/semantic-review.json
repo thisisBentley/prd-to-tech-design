@@ -75,10 +75,10 @@
   "findings": [],
   "blockingCount": 0,
   "evidenceRefs": [
-    "/Users/bentley/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/semantic-review/accepted.json",
-    "/Users/bentley/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/delivery-complete/semantic-review.log"
+    "~/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/semantic-review/accepted.json",
+    "~/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/delivery-complete/semantic-review.log"
   ],
   "reviewerContextId": "semantic-review-a0a8d9e70802",
-  "reviewerTranscript": "/Users/bentley/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/delivery-complete/semantic-review.log",
+  "reviewerTranscript": "~/AI-Native Agile Product-Engineering: A Multi-Agent Collaborative Architecture from PRD to Tech Design/examples/delivery-complete/semantic-review.log",
   "checkedAt": "2026-11-10T05:54:28.326015+00:00"
 }

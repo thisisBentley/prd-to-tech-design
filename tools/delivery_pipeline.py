@@ -209,7 +209,7 @@ def main() -> int:
     parser.add_argument("--external-skill-id", help="Stable external Skill identifier for external Finding identity.")
     parser.add_argument("--external-skill-source", type=Path, help="Override the external Skill source lock path.")
     parser.add_argument("--timeout", type=float, default=60)
-    parser.add_argument("--evidence-mode", choices=["off", "advisory", "required"], default="advisory", help="Record the run into .agents/evidence; required makes evidence write failure blocking.")
+    parser.add_argument("--evidence-mode", choices=["off", "advisory", "required"], default="required", help="Record the run into .agents/evidence; production default is required.")
     parser.add_argument("--prototype-quality-mode", choices=["off", "advisory", "gate"], default="advisory", help="Validate product prototype role purity and behavioral bindings.")
     parser.add_argument("--prototype-quality-policy", type=Path, default=Path(__file__).resolve().parents[1] / "config" / "prototype-quality-policy.json")
     parser.add_argument("--semantic-decisions", type=Path, help="Semantic Decision Ledger for permanent user-correction regressions.")

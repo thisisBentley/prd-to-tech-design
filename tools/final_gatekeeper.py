@@ -508,7 +508,8 @@ def main() -> int:
     parser.add_argument("--consumer-acceptance-report", type=Path, action="append", help="Consumer acceptance report for a real requirement. Repeat for at least two distinct real cases.")
     parser.add_argument("--allow-missing-consumer-acceptance", action="store_true", help="Legacy migration escape only; records an explicit waiver.")
     parser.add_argument("--evidence-bundle", type=Path, help="Sealed evidence bundle to validate and bind to this final gate result.")
-    parser.add_argument("--require-evidence", action="store_true", help="Fail when no evidence bundle is available. Production runs should set this flag.")
+    parser.add_argument("--require-evidence", action="store_true", default=True, help="Fail when no evidence bundle is available. This is the production default.")
+    parser.add_argument("--allow-missing-evidence", action="store_true", help="Explicit fixture-only opt-out from the production evidence requirement.")
     parser.add_argument("--independent-evidence-review", type=Path, help="Independent Evidence Review report to bind to this final gate.")
     parser.add_argument("--require-independent-review", action="store_true", help="Require a PASS Independent Evidence Review report.")
     parser.add_argument("--evidence-only", action="store_true", help="Run evidence-level admission only; never sets releaseEligible=true.")
@@ -529,6 +530,8 @@ def main() -> int:
     parser.add_argument("--agent-enforcement-mode", choices=["off", "advisory", "gate"], default="off")
     parser.add_argument("--capability-repair-mode", choices=["off", "advisory", "gate"], default="off")
     args = parser.parse_args()
+    if args.allow_missing_evidence:
+        args.require_evidence = False
     if args.evidence_only:
         return run_evidence_only_gate(args)
 

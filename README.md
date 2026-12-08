@@ -141,8 +141,10 @@ python tools/execution_evidence.py status --run-root <runRoot>
 The bundle contains the event chain, Finding and decision projections, artifact
 and patch records, reentry evidence, final-gate evidence and external-check
 records. `seal` writes `evidence-index.json`; `verify` rejects broken event
-chains, missing files and indexed-file hash drift. `final_gatekeeper.py
---require-evidence` binds this bundle to final admission.
+chains, missing files and indexed-file hash drift. Production evidence signing
+is required by default through `EVIDENCE_SIGNING_SECRET`. The Delivery pipeline
+defaults to `--evidence-mode required`, and Final Gate requires a SEALED bundle
+unless a fixture explicitly opts out with `--allow-missing-evidence`.
 
 `tools/repair_scheduler.py` provides conservative routing: business decisions
 always go to `ASK_HUMAN`; `AUTO_FIX` requires an explicit `autoFixable` flag and
@@ -547,7 +549,7 @@ aliases in one validation/test split, and leaves manual approval required.
 ```bash
 python tools/build_case_family_tasks.py \
   --family case-family-1043.normalized.json \
-  --family case-family-bot34840-448.normalized.json \
+  --family case-family-CASE448-448.normalized.json \
   --out-dir outputs/case-family-tasks
 ```
 

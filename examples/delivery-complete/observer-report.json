@@ -15,19 +15,19 @@
     {
       "kind": "PROJECT_EPISODE",
       "status": "AVAILABLE",
-      "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/examples/delivery-complete/project-episode.json",
+      "path": "examples/delivery-complete/project-episode.json",
       "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
     {
       "kind": "COST_LEDGER",
       "status": "AVAILABLE",
-      "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/examples/delivery-complete/cost-revision-ledger.json",
+      "path": "examples/delivery-complete/cost-revision-ledger.json",
       "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
     },
     {
       "kind": "REHEARSAL_CORPUS",
       "status": "AVAILABLE",
-      "path": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/examples/delivery-complete/rehearsal-corpus.json",
+      "path": "examples/delivery-complete/rehearsal-corpus.json",
       "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
     },
     {
@@ -90,7 +90,7 @@
       "interpretation": "Observed cost metrics are descriptive only; no causal relationship is inferred.",
       "causalClaim": false,
       "evidenceRefs": [
-        "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/examples/delivery-complete/cost-revision-ledger.json"
+        "examples/delivery-complete/cost-revision-ledger.json"
       ]
     },
     "evidenceLayers": {
@@ -110,7 +110,7 @@
       "reason": "No Challenger Run is available for Observer analysis.",
       "changeSetRequired": false,
       "sourceRefs": [
-        "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/open-source-push/examples/delivery-complete/rehearsal-corpus.json"
+        "examples/delivery-complete/rehearsal-corpus.json"
       ]
     }
   ],

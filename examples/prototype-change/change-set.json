@@ -5,9 +5,9 @@
   "fromRevision": "previous",
   "toRevision": "current",
   "source": {
-    "previousModelPath": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/change-set-v1/previous-model.json",
+    "previousModelPath": "archive/2026-11-19/new-chat-2/work/change-set-v1/previous-model.json",
     "previousModelHash": "3aedaf9dd801dc262131a6589f68fd388a9ffb4a32fb6ba94afa8fd961a0569d",
-    "currentModelPath": "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/change-set-v1/current-model.json",
+    "currentModelPath": "archive/2026-11-19/new-chat-2/work/change-set-v1/current-model.json",
     "currentModelHash": "738248fc374b3119de7f83fe7c605ba4828ff5afd79488703a91b824115717aa",
     "previousPrototypeHash": "b655263b82c6c21d552416fb8592650a416c18a7491a9e48b8d7fab0f80c8f27",
     "currentPrototypeHash": "f9615c3c0d5b111de690ece23c7d3c60f8fdace011f93851e0b0fb130d8aba75"
@@ -33,8 +33,8 @@
         "text"
       ],
       "evidenceRefs": [
-        "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/change-set-v1/current-model.json",
-        "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/change-set-v1/previous-model.json"
+        "archive/2026-11-19/new-chat-2/work/change-set-v1/current-model.json",
+        "archive/2026-11-19/new-chat-2/work/change-set-v1/previous-model.json"
       ],
       "uiElementId": "UI-SAVE",
       "nodeId": "DOM-00006",
@@ -54,8 +54,8 @@
         "script"
       ],
       "evidenceRefs": [
-        "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/change-set-v1/current-model.json",
-        "/Users/bentley/Documents/Codex/2026-11-19/new-chat-2/work/change-set-v1/previous-model.json"
+        "archive/2026-11-19/new-chat-2/work/change-set-v1/current-model.json",
+        "archive/2026-11-19/new-chat-2/work/change-set-v1/previous-model.json"
       ],
       "beforeHash": "e4f3eb769dc80b017c3c7e5c770f58b2504be89cc2346a3dec184b83602c6c1b",
       "afterHash": "bc4a7d37615e7e575291640aafc1cebfad868892ee6d71db0f73230f0fd48e6c",
