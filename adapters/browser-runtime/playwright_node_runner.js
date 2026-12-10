@@ -57,6 +57,14 @@ async function runScenario(browser, request, scenario, evidenceDir, context) {
         const locator = page.locator(selector).first();
         await locator.waitFor({ state: 'visible', timeout: Number(action.timeoutMs || 5000) });
         add(`${scenarioId}.VISIBLE`, true, selector, 'visible');
+      } else if (type === 'assert-hidden') {
+        const locator = page.locator(selector).first();
+        await locator.waitFor({ state: 'hidden', timeout: Number(action.timeoutMs || 5000) });
+        add(`${scenarioId}.HIDDEN`, true, selector, 'hidden');
+      } else if (type === 'assert-disabled') {
+        const locator = page.locator(selector).first();
+        const disabled = await locator.isDisabled({ timeout: Number(action.timeoutMs || 5000) });
+        add(`${scenarioId}.DISABLED`, disabled, disabled ? 'disabled' : 'enabled', 'disabled');
       } else if (type === 'assert-text') {
         const expected = String(action.expected || action.value || '');
         const locator = selector ? page.locator(selector).first() : page.locator('body');

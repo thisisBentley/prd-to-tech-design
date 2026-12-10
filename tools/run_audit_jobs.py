@@ -113,15 +113,17 @@ def write_budget_escalation(path: Path, plan: dict[str, Any], code: str, message
     return payload
 
 
-def write_job_envelope(path: Path, plan_path: Path, plan_hash: str, plan: dict[str, Any], job: dict[str, Any], context_id: str, artifact_root: Path, policy_lock_path: Path, source_artifact_root: Path) -> dict[str, Any]:
+def write_job_envelope(path: Path, source_plan_path: Path, job_plan_path: Path, plan_hash: str, plan: dict[str, Any], job: dict[str, Any], context_id: str, artifact_root: Path, policy_lock_path: Path, source_artifact_root: Path) -> dict[str, Any]:
     envelope = {
         "schemaVersion": 1,
         "auditRunId": "",
         "executorContextId": context_id,
         "workflowId": plan["workflowId"],
         "revision": plan["revision"],
-        "auditPlanPath": str(plan_path),
+        "auditPlanPath": str(source_plan_path),
         "auditPlanSha256": plan_hash,
+        "jobPlanPath": str(job_plan_path),
+        "jobPlanSha256": digest(job_plan_path),
         "artifactRoot": str(artifact_root),
         "sourceArtifactRoot": str(source_artifact_root),
         "policyLockPath": str(policy_lock_path),
@@ -133,7 +135,7 @@ def write_job_envelope(path: Path, plan_path: Path, plan_hash: str, plan: dict[s
     return envelope
 
 
-def prepare_job_view(view_root: Path, source_root: Path, plan_path: Path, plan: dict[str, Any], job: dict[str, Any]) -> tuple[Path, Path, Path, Path]:
+def prepare_job_view(view_root: Path, source_root: Path, plan_path: Path, plan: dict[str, Any], job: dict[str, Any]) -> tuple[Path, Path, Path, Path, Path]:
     if view_root.exists():
         shutil.rmtree(view_root)
     artifacts_dir = view_root / "artifacts"
@@ -169,8 +171,10 @@ def prepare_job_view(view_root: Path, source_root: Path, plan_path: Path, plan: 
     }
     minimal_plan["jobs"] = [job]
     minimal_plan["coverage"] = plan.get("coverage")
-    minimal_plan_path = context_dir / "audit-plan.json"
-    minimal_plan_path.write_text(json.dumps(minimal_plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    source_plan_copy = context_dir / "source-audit-plan.json"
+    shutil.copy2(plan_path, source_plan_copy)
+    job_plan_path = context_dir / "job-audit-plan.json"
+    job_plan_path.write_text(json.dumps(minimal_plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     manifest = {
         "schemaVersion": 1,
         "jobId": job["jobId"],
@@ -182,7 +186,7 @@ def prepare_job_view(view_root: Path, source_root: Path, plan_path: Path, plan: 
     }
     manifest_path = context_dir / "input-manifest.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return artifacts_dir, context_dir / "policy-lock.json", minimal_plan_path, manifest_path
+    return artifacts_dir, context_dir / "policy-lock.json", source_plan_copy, job_plan_path, manifest_path
 
 
 def main() -> int:
@@ -325,7 +329,7 @@ def main() -> int:
                 errors.append(f"{job_id}: {record['error']}")
                 break
             try:
-                job_artifact_root, job_policy_lock, job_plan_path, input_manifest_path = prepare_job_view(
+                job_artifact_root, job_policy_lock, source_plan_copy, job_plan_path, input_manifest_path = prepare_job_view(
                     job_view_root, Path(plan["artifactRoot"]), plan_path, plan, job,
                 )
                 job_view_before = artifact_snapshot(job_artifact_root)
@@ -381,13 +385,15 @@ def main() -> int:
                     })
                     job_reports.append(record)
                     continue
-            envelope = write_job_envelope(job_input_path, job_plan_path, plan_hash, plan, job, context_id, job_artifact_root, job_policy_lock, Path(plan["artifactRoot"]))
+            envelope = write_job_envelope(job_input_path, source_plan_copy, job_plan_path, plan_hash, plan, job, context_id, job_artifact_root, job_policy_lock, Path(plan["artifactRoot"]))
             envelope["auditRunId"] = f"audit-run-{plan['workflowId']}-{plan['revision']}"
             job_input_path.write_text(json.dumps(envelope, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             env = os.environ.copy()
             env.update({
-                "AI_NATIVE_AUDIT_PLAN": str(plan_path),
+                "AI_NATIVE_AUDIT_PLAN": str(source_plan_copy),
                 "AI_NATIVE_AUDIT_PLAN_SHA256": plan_hash,
+                "AI_NATIVE_JOB_PLAN": str(job_plan_path),
+                "AI_NATIVE_JOB_PLAN_SHA256": digest(job_plan_path),
                 "AI_NATIVE_AUDIT_JOB": str(job_input_path),
                 "AI_NATIVE_AUDIT_JOB_ID": job_id,
                 "AI_NATIVE_AUDIT_RESULT_PATH": str(result_path),

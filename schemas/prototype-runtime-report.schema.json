@@ -48,7 +48,20 @@
       "type": "string",
       "minLength": 1
     },
+    "runRoot": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "evidenceLevel": {
+      "enum": [
+        "STATIC_CONTRACT",
+        "BROWSER_ADAPTER",
+        "REAL_BROWSER"
+      ]
+    },
+    "runtimeEvidenceLevel": {
       "enum": [
         "STATIC_CONTRACT",
         "BROWSER_ADAPTER",

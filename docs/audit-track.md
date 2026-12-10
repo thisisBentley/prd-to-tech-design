@@ -219,7 +219,7 @@ The worker command contract is:
 The runner:
 
 - creates one unique executor context per job;
-- creates a per-job read-only input view from `job.inputFiles`, with copied Policy Lock, one-job Plan and `input-manifest.json`;
+- creates a per-job read-only input view from `job.inputFiles`, with copied Policy Lock, the byte-identical source Audit Plan, a separately hashed one-job Audit Plan view and `input-manifest.json`;
 - binds every job to the same Plan hash, revision and Policy Lock;
 - verifies the artifact snapshot before and after every job;
 - rejects any result produced by a worker that changed an artifact;
@@ -230,7 +230,7 @@ The worker working directory is the job view, not the full Delivery bundle. Run 
 
 Unit Applicability maps every active rule to `PACKAGE`, `OVERVIEW`, `DECISION`, `PERMISSIONS`, `FR` or `UI` targets. Accepted audit checks must return `unitIds` drawn from those targets.
 
-`tools/audit_worker.py` is the Codex adapter. It uses a read-only sandbox and refuses to simulate `HUMAN` audit jobs. A human executor must supply a genuine human result through the same worker contract.
+`tools/audit_worker.py` is the Codex adapter. It defaults to a read-only nested sandbox and refuses to simulate `HUMAN` audit jobs. When the worker is already running inside a verified outer sandbox, pass `--sandbox-mode external-sandbox` together with `AI_NATIVE_EXTERNAL_SANDBOX=1`; this avoids a nested `sandbox_apply` failure while the outer sandbox and the runner's before/after artifact-hash checks still enforce isolation and immutability. Use `--codex-home` or `AI_NATIVE_AUDIT_CODEX_HOME` to provide a writable isolated Codex home. A human executor must supply a genuine human result through the same worker contract.
 
 For each job, `checks[].policyRuleIds` must be explicit. Every rule bound to the job must have non-empty evidence and `status=passed` for a non-blocking result.
 

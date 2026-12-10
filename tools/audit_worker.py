@@ -77,10 +77,15 @@ def build_prompt(envelope: dict[str, Any], result_path: Path) -> str:
         "If any required evidence is missing, unreadable or unexecuted, return status INCOMPLETE, never PASS.",
         "PASS is allowed only when every check passed, every bound rule is covered, and no blocking finding remains.",
         "For EDGE_REVIEW and GLOBAL_INTEGRATION_REVIEW, reports may use an empty policyRuleIds list in checks, but must provide a substantive transcript and evidence.",
+        f"AI_NATIVE_AUDIT_RUN_ID={envelope['auditRunId']}",
         f"AI_NATIVE_AUDIT_PLAN={envelope['auditPlanPath']}",
         f"AI_NATIVE_AUDIT_PLAN_SHA256={envelope['auditPlanSha256']}",
+        f"AI_NATIVE_JOB_PLAN={envelope.get('jobPlanPath', '')}",
+        f"AI_NATIVE_JOB_PLAN_SHA256={envelope.get('jobPlanSha256', '')}",
         f"AI_NATIVE_ARTIFACT_ROOT={envelope['artifactRoot']}",
         f"AI_NATIVE_POLICY_LOCK={envelope['policyLockPath']}",
+        f"AI_NATIVE_POLICY_LOCK_SHA256={envelope['policyLockSha256']}",
+        "AI_NATIVE_INDEPENDENT_CONTEXT=true",
         f"AI_NATIVE_WORKFLOW_ID={envelope['workflowId']}",
         f"AI_NATIVE_REVISION={envelope['revision']}",
         f"AI_NATIVE_JOB_ID={job['jobId']}",
@@ -90,6 +95,7 @@ def build_prompt(envelope: dict[str, Any], result_path: Path) -> str:
         f"AI_NATIVE_SOURCE_SKILL={job['sourceSkillId']}",
         f"AI_NATIVE_SOURCE_CHECKS={checks}",
         f"AI_NATIVE_BOUND_RULES={rules}",
+        f"AI_NATIVE_UNIT_TARGETS={', '.join(job.get('unitTargets', []))}",
         f"AI_NATIVE_REQUIRED_EVIDENCE={evidence}",
         f"AI_NATIVE_PASS_CONDITION={job['passCondition']}",
         f"AI_NATIVE_RESULT_PATH={result_path}",
@@ -102,6 +108,13 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--codex", default=shutil.which("codex") or "codex")
     parser.add_argument("--model")
+    parser.add_argument(
+        "--sandbox-mode",
+        choices=["read-only", "external-sandbox"],
+        default=os.environ.get("AI_NATIVE_AUDIT_SANDBOX_MODE", "read-only"),
+        help="read-only is the default; external-sandbox relies on a verified outer sandbox and skips nested sandboxing.",
+    )
+    parser.add_argument("--codex-home", type=Path, help="Isolated writable CODEX_HOME for the child Codex process.")
     parser.add_argument("--timeout", type=float, default=float(os.environ.get("AI_NATIVE_TIMEOUT", "300")))
     parser.add_argument("--allow-human-simulation", action="store_true", help="Test-only: permit an LLM to produce a HUMAN executor result.")
     args = parser.parse_args()
@@ -115,17 +128,34 @@ def main() -> int:
     result_path.parent.mkdir(parents=True, exist_ok=True)
     transcript_path = Path(os.environ.get("AI_NATIVE_AUDIT_TRANSCRIPT_PATH", result_path.with_suffix(".log"))).resolve()
     transcript_path.parent.mkdir(parents=True, exist_ok=True)
+    if args.sandbox_mode == "external-sandbox" and os.environ.get("AI_NATIVE_EXTERNAL_SANDBOX") != "1":
+        print("external-sandbox mode requires AI_NATIVE_EXTERNAL_SANDBOX=1 attestation", file=sys.stderr)
+        return 7
     run_root = Path(os.environ["AI_NATIVE_RUN_ROOT"]).resolve()
     job_artifact_root = Path(envelope.get("artifactRoot") or run_root).resolve()
     prompt = build_prompt(envelope, result_path)
+    sandbox_args = (
+        ["--dangerously-bypass-approvals-and-sandbox"]
+        if args.sandbox_mode == "external-sandbox"
+        else ["--sandbox", "read-only"]
+    )
     argv = [
         args.codex, "exec", "--ephemeral", "--skip-git-repo-check", "--ignore-rules",
-        "--sandbox", "read-only", "--output-last-message", str(result_path), "-C", str(job_artifact_root),
+        "-c", 'approval_policy="never"',
+        *sandbox_args,
+        "--output-schema", str(SCHEMA_ROOT / "audit-result.schema.json"),
+        "--output-last-message", str(result_path), "-C", str(job_artifact_root),
     ]
     if args.model:
         argv += ["--model", args.model]
     argv.append(prompt)
-    completed = subprocess.run(argv, text=True, capture_output=True, timeout=args.timeout, check=False)
+    child_env = dict(os.environ)
+    codex_home = args.codex_home or (Path(os.environ["AI_NATIVE_AUDIT_CODEX_HOME"]) if os.environ.get("AI_NATIVE_AUDIT_CODEX_HOME") else None)
+    if codex_home:
+        child_env["CODEX_HOME"] = str(codex_home.resolve())
+        for key in ("CODEX_SESSION_ID", "CODEX_THREAD_ID", "CODEX_APP_TOOLS_PIPE_PATH", "CODEX_INTERNAL_ORIGINATOR_OVERRIDE"):
+            child_env.pop(key, None)
+    completed = subprocess.run(argv, text=True, capture_output=True, timeout=args.timeout, check=False, env=child_env)
     transcript_path.write_text((completed.stdout or "") + (completed.stderr or ""), encoding="utf-8")
     if completed.returncode != 0:
         print(f"codex exited with code {completed.returncode}", file=sys.stderr)
@@ -135,13 +165,25 @@ def main() -> int:
     except Exception as exc:
         print(f"invalid audit result JSON: {exc}", file=sys.stderr)
         return 2
+    # Identity is harness-owned evidence, not model-authored prose. Bind it from
+    # the frozen envelope so a model typo cannot invalidate an otherwise valid
+    # audit result or spoof a different plan, revision or policy lock.
+    result["auditRunId"] = envelope["auditRunId"]
+    result["jobId"] = envelope["job"]["jobId"]
+    result["auditPlanSha256"] = envelope["auditPlanSha256"]
+    result["workflowId"] = envelope["workflowId"]
+    result["revision"] = envelope["revision"]
+    result["policyLockSha256"] = envelope["policyLockSha256"]
+    result["executorType"] = envelope["job"]["executorType"]
+    result["executorContextId"] = envelope["executorContextId"]
+    result["independentContext"] = True
+    result["executorId"] = result.get("executorId") or "codex-audit-executor"
+    result["checkedAt"] = result.get("checkedAt") or datetime.now(timezone.utc).isoformat()
+    result["executorTranscript"] = result.get("executorTranscript") or str(transcript_path)
     errors = result_errors(result, envelope)
     if errors:
         print(json.dumps({"status": "INVALID", "errors": errors}, ensure_ascii=False), file=sys.stderr)
         return 3
-    result["executorId"] = result.get("executorId") or "codex-audit-executor"
-    result["checkedAt"] = result.get("checkedAt") or datetime.now(timezone.utc).isoformat()
-    result["executorTranscript"] = result.get("executorTranscript") or str(transcript_path)
     result_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": result["status"], "jobId": result["jobId"], "out": str(result_path)}, ensure_ascii=False))
     return 0

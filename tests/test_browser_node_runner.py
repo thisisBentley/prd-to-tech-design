@@ -23,6 +23,8 @@ class BrowserNodeRunnerTests(unittest.TestCase):
         self.assertIn("require('playwright')", text)
         self.assertIn("runtimeEvidenceLevel: 'REAL_BROWSER'", text)
         self.assertIn("scenarioId", text)
+        self.assertIn("assert-hidden", text)
+        self.assertIn("assert-disabled", text)
 
     def test_node_runner_reports_environment_block_without_playwright(self):
         node = shutil.which("node")

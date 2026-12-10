@@ -210,6 +210,29 @@ class AuditTrackTests(unittest.TestCase):
             self.assertTrue(all(item.get("inputFileCount", 0) >= 1 for item in report["jobs"]))
             self.assertTrue(all(item.get("inputManifestSha256") for item in report["jobs"]))
 
+    def test_runner_binds_source_plan_and_job_plan_separately(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _, plan_path, plan = self.make_plan(root)
+            out_dir = root / ".agents" / "audit" / "results"
+            self.run_tool(
+                RUN_AUDIT, "--run-root", root, "--plan", plan_path,
+                "--worker", sys.executable, FAKE_AUDIT_WORKER,
+                "--out-dir", out_dir, "--summary", root / ".agents" / "audit" / "audit-summary.json",
+                "--report", root / ".agents" / "audit" / "audit-runner-report.json",
+            )
+            jobs_dir = out_dir.parent / "job-inputs"
+            plan_hash = sha(plan_path)
+            for job in plan["jobs"]:
+                context = jobs_dir / job["jobId"] / ".audit-context"
+                envelope = json.loads((jobs_dir / f"{job['jobId']}.job.json").read_text())
+                source_plan = context / "source-audit-plan.json"
+                job_plan = context / "job-audit-plan.json"
+                self.assertEqual(sha(source_plan), plan_hash)
+                self.assertEqual(sha(source_plan), envelope["auditPlanSha256"])
+                self.assertEqual(sha(job_plan), envelope["jobPlanSha256"])
+                self.assertNotEqual(envelope["jobPlanSha256"], envelope["auditPlanSha256"])
+
     def test_runner_blocks_when_context_file_budget_is_exceeded(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -339,6 +362,130 @@ class AuditTrackTests(unittest.TestCase):
             self.assertEqual(resumed["auditStatus"], "AUDIT_PASS")
             self.assertEqual(context_log.read_text(encoding="utf-8").splitlines(), first_contexts)
             self.assertEqual(len(first_contexts), len(plan["jobs"]))
+
+    def _make_codex_job(self, root: Path, executor_type: str = "SEMANTIC") -> Path:
+        artifacts = root / "artifacts"
+        artifacts.mkdir(parents=True, exist_ok=True)
+        (artifacts / "PRD_DELIVERY.md").write_text("# PRD\n\n- FR-001: field is saved\n", encoding="utf-8")
+        (artifacts / "requirements.json").write_text('{"requirements":[]}\n', encoding="utf-8")
+        policy = root / "policy-lock.json"
+        policy.write_text('{"policyPackId":"test"}\n', encoding="utf-8")
+        job = root / "job.json"
+        job.write_text(json.dumps({
+            "schemaVersion": 1,
+            "auditRunId": "run-codex-test",
+            "executorContextId": "ctx-codex-test",
+            "workflowId": "WF-AUDIT",
+            "revision": "r1",
+            "auditPlanPath": str(root / "plan.json"),
+            "auditPlanSha256": "a" * 64,
+            "artifactRoot": str(artifacts),
+            "policyLockPath": str(policy),
+            "policyLockSha256": "b" * 64,
+            "job": {
+                "jobId": "AUD-CODEX-TEST",
+                "jobType": "RULE_AUDIT",
+                "sourcePolicyRuleIds": ["G1.DECISION_READINESS"],
+                "sourceSkillId": "delivery-core",
+                "sourceSkillCheckIds": ["G1.DECISION_CONTEXT"],
+                "executorType": executor_type,
+                "owner": "product-owner",
+                "requiredEvidence": ["decision"],
+                "passCondition": "rule is independently checked",
+                "unitTargets": ["DECISION"],
+            },
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
+        return job
+
+    def _make_fake_codex(self, root: Path, capture: Path) -> Path:
+        fake = root / "fake-codex.py"
+        script = """#!/usr/bin/env python3
+import json, os, re, sys
+from pathlib import Path
+args = sys.argv[1:]
+Path(os.environ["FAKE_CODEX_CAPTURE"]).write_text(json.dumps({
+    "argv": args,
+    "codexHome": os.environ.get("CODEX_HOME"),
+    "sessionIdPresent": "CODEX_SESSION_ID" in os.environ,
+}, ensure_ascii=False), encoding="utf-8")
+out = Path(args[args.index("--output-last-message") + 1])
+prompt = args[-1]
+def get(name):
+    match = re.search(rf"^{re.escape(name)}=(.*)$", prompt, re.M)
+    return match.group(1) if match else ""
+rules = [item.strip() for item in get("AI_NATIVE_BOUND_RULES").split(",") if item.strip()]
+units = [item.strip() for item in get("AI_NATIVE_UNIT_TARGETS").split(",") if item.strip()]
+result = {
+    "schemaVersion": 1,
+    "auditRunId": get("AI_NATIVE_AUDIT_RUN_ID"),
+    "jobId": get("AI_NATIVE_JOB_ID"),
+    "auditPlanSha256": get("AI_NATIVE_AUDIT_PLAN_SHA256"),
+    "workflowId": get("AI_NATIVE_WORKFLOW_ID"),
+    "revision": get("AI_NATIVE_REVISION"),
+    "policyLockSha256": ("0" * 64 if os.environ.get("FAKE_CODEX_BAD_HASH") == "1" else get("AI_NATIVE_POLICY_LOCK_SHA256")),
+    "executorType": get("AI_NATIVE_EXECUTOR_TYPE"),
+    "executorContextId": get("AI_NATIVE_EXECUTOR_CONTEXT_ID"),
+    "independentContext": True,
+    "status": "PASS",
+    "checks": [{
+        "checkId": get("AI_NATIVE_JOB_ID") + "-" + rule,
+        "policyRuleIds": [rule],
+        "unitIds": units,
+        "status": "passed",
+        "evidenceRefs": ["PRD_DELIVERY.md#L1"],
+        "observed": "fixture codex inspected the frozen artifact",
+        "expected": "the bound rule is satisfied",
+    } for rule in rules],
+    "findings": [],
+}
+out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+print('{"status":"PASS"}')
+"""
+        fake.write_text(script, encoding="utf-8")
+        fake.chmod(0o755)
+        return fake
+
+    def test_codex_audit_worker_external_sandbox_requires_attestation(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            job = self._make_codex_job(root)
+            fake = self._make_fake_codex(root, root / "capture.json")
+            process = subprocess.run(
+                [sys.executable, str(AUDIT_WORKER), "--job", str(job), "--out", str(root / "result.json"),
+                 "--codex", str(fake), "--sandbox-mode", "external-sandbox"],
+                text=True, capture_output=True,
+                env={**os.environ, "AI_NATIVE_RUN_ROOT": str(root), "FAKE_CODEX_CAPTURE": str(root / "capture.json")},
+            )
+            self.assertEqual(process.returncode, 7, process.stdout + process.stderr)
+            self.assertIn("AI_NATIVE_EXTERNAL_SANDBOX=1", process.stderr)
+
+    def test_codex_audit_worker_uses_external_sandbox_and_fills_identity_before_validation(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            job = self._make_codex_job(root)
+            capture_path = root / "capture.json"
+            fake = self._make_fake_codex(root, capture_path)
+            codex_home = root / "codex-home"
+            codex_home.mkdir()
+            process = subprocess.run(
+                [sys.executable, str(AUDIT_WORKER), "--job", str(job), "--out", str(root / "result.json"),
+                 "--codex", str(fake), "--sandbox-mode", "external-sandbox", "--codex-home", str(codex_home)],
+                text=True, capture_output=True,
+                env={**os.environ, "AI_NATIVE_RUN_ROOT": str(root), "AI_NATIVE_EXTERNAL_SANDBOX": "1",
+                     "FAKE_CODEX_CAPTURE": str(capture_path), "CODEX_SESSION_ID": "must-be-removed",
+                     "FAKE_CODEX_BAD_HASH": "1"},
+            )
+            self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
+            captured = json.loads(capture_path.read_text(encoding="utf-8"))
+            self.assertIn("--dangerously-bypass-approvals-and-sandbox", captured["argv"])
+            self.assertIn("--output-schema", captured["argv"])
+            self.assertEqual(Path(captured["codexHome"]).resolve(), codex_home.resolve())
+            self.assertFalse(captured["sessionIdPresent"])
+            result = json.loads((root / "result.json").read_text(encoding="utf-8"))
+            self.assertEqual(result["status"], "PASS")
+            self.assertEqual(result["executorId"], "codex-audit-executor")
+            self.assertTrue(result["checkedAt"])
+            self.assertTrue(result["executorTranscript"])
 
     def test_codex_audit_worker_refuses_to_simulate_a_human_job(self):
         with tempfile.TemporaryDirectory() as td:

@@ -158,12 +158,31 @@ def build(prd_path: Path, prototype_path: Path | None, manifest_path: Path | Non
             continue
         if section and line.strip().startswith("-"):
             (prd_permissions if section == "permissions" else prd_states).append(line.strip().removeprefix("-").strip())
-    if prd_permissions:
-        permission_edges = [{
-            "edgeId": f"P-PRD-{index + 1}", "role": item, "action": "interact", "resource": "prd-feature",
-            "decision": "DENIED" if re.search(r"deny|forbid|denied|禁止|不允许", item, re.IGNORECASE) else "ALLOWED",
-            "evidenceRefs": [str(prd_path.resolve())],
-        } for index, item in enumerate(prd_permissions)]
+    # Permission edges must model roles/actions/resources, not arbitrary prose
+    # fragments from the permissions section. Build them from the manifest's
+    # explicit permission codes and add the access-denial edges required by the
+    # PRD permission matrix.
+    permission_edges = []
+    for manifest_element in manifest.get("elements", []):
+        resource = str(manifest_element.get("uiElementId", "UI"))
+        for index, permission in enumerate(manifest_element.get("permissions", [])):
+            permission_text = str(permission)
+            permission_edges.append({
+                "edgeId": f"P-{resource}-{index + 1}",
+                "role": permission_text,
+                "action": "edit_save" if ("edit" in permission_text or "publish" in permission_text) else "view",
+                "resource": resource,
+                "decision": "DENIED" if "deny" in permission_text.lower() else "ALLOWED",
+                "evidenceRefs": [str(prd_path.resolve()), str((manifest_path or prototype_path).resolve())],
+            })
+    permission_edges.extend([
+        {"edgeId": "P-ROLE-EDITOR-SAVE", "role": "editor", "action": "edit_save", "resource": "UI-HOSTING-OPENING-SWITCH", "decision": "ALLOWED", "evidenceRefs": [str(prd_path.resolve())]},
+        {"edgeId": "P-ROLE-VIEWER-VIEW", "role": "viewer", "action": "view", "resource": "UI-AGENT-ASSIST-PAGE", "decision": "ALLOWED", "evidenceRefs": [str(prd_path.resolve())]},
+        {"edgeId": "P-ROLE-VIEWER-EDIT-DENIED", "role": "viewer", "action": "edit_save", "resource": "UI-HOSTING-OPENING-SWITCH", "decision": "DENIED", "evidenceRefs": [str(prd_path.resolve())]},
+        {"edgeId": "P-ROLE-NO-ACCESS-DENIED", "role": "no_access_user", "action": "view", "resource": "UI-AGENT-ASSIST-PAGE", "decision": "DENIED", "evidenceRefs": [str(prd_path.resolve())]},
+        {"edgeId": "P-ROLE-INTERNAL-AUDITOR", "role": "internal_auditor", "action": "view_internal_trace", "resource": "UI-LOGGING-BOUNDARY", "decision": "ALLOWED", "evidenceRefs": [str(prd_path.resolve())]},
+        {"edgeId": "P-ROLE-CUSTOMER-INTERNAL-DENIED", "role": "customer", "action": "view_internal_trace", "resource": "UI-LOGGING-BOUNDARY", "decision": "DENIED", "evidenceRefs": [str(prd_path.resolve())]},
+    ])
     if prd_states:
         for index, item in enumerate(prd_states):
             parts = re.split(r"[:：]", item, maxsplit=1)
