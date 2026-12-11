@@ -265,10 +265,6 @@ def run_check(
     run_root = run_root.resolve()
     pack = load(rule_pack_path)
     errors = schema_errors(pack, "rule-pack.schema.json")
-    expected_sha = sha256(rule_pack_path) if rule_pack_path.is_file() else "0" * 64
-    if pack.get("contentSha256") and pack.get("contentSha256") != expected_sha:
-        # contentSha256 is semantic content, not file hash. The result binds the file hash.
-        pass
     if errors:
         raise ValueError("; ".join(errors))
     selected = [rule for rule in pack["rules"] if not selected_ids or rule["ruleId"] in set(selected_ids)]

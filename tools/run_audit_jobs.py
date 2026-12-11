@@ -80,14 +80,18 @@ def result_identity_errors(result: dict[str, Any], plan: dict[str, Any], plan_ha
 
 
 def reject_result(path: Path, reason: str) -> None:
-    if not path.exists():
-        return
-    target = path.with_name(path.name.replace(".result.json", ".rejected.json"))
-    counter = 2
-    while target.exists():
-        target = path.with_name(f"{path.name.replace('.result.json', '')}.rejected-{counter}.json")
-        counter += 1
-    path.replace(target)
+    if path.exists():
+        if path.stat().st_size:
+            target = path.with_name(path.name.replace(".result.json", ".rejected.json"))
+            counter = 2
+            while target.exists():
+                target = path.with_name(f"{path.name.replace('.result.json', '')}.rejected-{counter}.json")
+                counter += 1
+            path.replace(target)
+        else:
+            # A zero-byte worker output is not an audit result. Keep the
+            # human-readable reason without leaving invalid JSON behind.
+            path.unlink()
     transcript = path.with_name(path.name.replace(".result.json", ".rejection.txt"))
     transcript.write_text(reason.rstrip() + "\n", encoding="utf-8")
 

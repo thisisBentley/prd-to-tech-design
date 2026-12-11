@@ -10,7 +10,7 @@
   "targetRevision": "r1",
   "independentContext": true,
   "reviewerContextId": "ctx-delivery-intake-001",
-  "reviewerTranscript": "examples/agent-collaboration/review-transcript.log",
+  "reviewerTranscript": "examples/agent-collaboration/review-transcript.txt",
   "verdict": "ACCEPTED",
   "completionStatus": "complete",
   "checks": [

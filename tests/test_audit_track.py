@@ -296,6 +296,39 @@ class AuditTrackTests(unittest.TestCase):
             self.assertTrue(any(item["artifactStable"] is False for item in report["jobs"]))
             self.assertFalse(list((root / ".agents" / "audit" / "results").glob("*.result.json")))
 
+    def test_reject_result_does_not_leave_empty_invalid_json(self):
+        sys.path.insert(0, str(SCRIPTS))
+        from run_audit_jobs import reject_result
+
+        with tempfile.TemporaryDirectory() as td:
+            results = Path(td)
+            empty_result = results / "job.result.json"
+            empty_result.write_bytes(b"")
+            reject_result(empty_result, "worker timed out")
+            self.assertFalse(empty_result.exists())
+            self.assertFalse((results / "job.rejected.json").exists())
+            self.assertEqual(
+                (results / "job.rejection.txt").read_text(encoding="utf-8"),
+                "worker timed out\n",
+            )
+
+            invalid_result = results / "other.result.json"
+            invalid_result.write_text("not-json\n", encoding="utf-8")
+            reject_result(invalid_result, "invalid result")
+            self.assertFalse(invalid_result.exists())
+            self.assertEqual(
+                (results / "other.rejected.json").read_text(encoding="utf-8"),
+                "not-json\n",
+            )
+
+            missing_result = results / "missing.result.json"
+            reject_result(missing_result, "worker produced no result")
+            self.assertFalse(missing_result.exists())
+            self.assertEqual(
+                (results / "missing.rejection.txt").read_text(encoding="utf-8"),
+                "worker produced no result\n",
+            )
+
     def test_runner_blocks_on_worker_failure(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

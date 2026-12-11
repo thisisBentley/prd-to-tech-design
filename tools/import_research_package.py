@@ -66,6 +66,13 @@ def main() -> int:
             if digest(source) != item.get("sha256"):
                 errors.append(f"files[{index}] hash mismatch: {rel}")
             verified_files.append(rel)
+    index_path = run_root / ".agents" / "research" / "imported-packages.json"
+    index = {"schemaVersion": 1, "packages": []}
+    if index_path.exists():
+        try:
+            index = load(index_path)
+        except Exception as exc:
+            errors.append(f"invalid imported-packages index: {exc}")
     if not errors:
         if imported_path.exists():
             shutil.rmtree(imported_path)
@@ -149,13 +156,6 @@ def main() -> int:
                     decision_state.append(rel)
             state["updatedAt"] = datetime.now(timezone.utc).isoformat()
             state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        index_path = run_root / ".agents" / "research" / "imported-packages.json"
-        index = {"schemaVersion": 1, "packages": []}
-        if index_path.exists():
-            try:
-                index = load(index_path)
-            except Exception:
-                pass
         entry = {"packageId": package_id, "path": str(imported_path), "classification": manifest.get("classification"), "requirementKey": manifest.get("requirementKey"), "records": len(records), "decisions": len(decisions), "technicalGaps": len(technical_gaps)}
         index["packages"] = [item for item in index.get("packages", []) if item.get("packageId") != package_id] + [entry]
         index_path.write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

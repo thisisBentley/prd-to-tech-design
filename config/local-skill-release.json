@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "releaseId": "AI-NATIVE-DELIVERY-LOCAL",
-  "version": "0.68.7",
-  "baselineId": "LOCAL-V1-B073",
+  "version": "0.68.8",
+  "baselineId": "LOCAL-V1-B074",
   "currentMilestone": "M7.7",
   "datasetMilestone": "M7.6-G",
   "channel": "LOCAL_CANDIDATE",

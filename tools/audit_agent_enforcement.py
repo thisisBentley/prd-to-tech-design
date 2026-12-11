@@ -83,14 +83,11 @@ def audit(run_root: Path, workflow_id: str | None, revision: str | None, charter
             sandbox_enforced = False
             errors.append("runtime record missing")
         status = "PASS" if not errors else ("PARTIAL" if sandbox_status in {"UNAVAILABLE", "UNSUPPORTED"} and all("processSandbox" in item for item in errors) else "FAIL")
-        if status == "PASS":
-            pass
-        else:
-            severity = "BLOCKING"
+        if status != "PASS":
             findings.append({
                 "findingId": finding_id(task_id, "AGENT_ENFORCEMENT"),
                 "taskId": task_id,
-                "severity": severity,
+                "severity": "BLOCKING",
                 "title": "; ".join(errors) or "agent enforcement failed",
                 "evidenceRefs": [str(task_path), str(runtime_path) if runtime_path.is_file() else str(result_path)],
             })

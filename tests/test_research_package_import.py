@@ -81,6 +81,28 @@ class ResearchPackageImportTests(unittest.TestCase):
             state = json.loads((run_root / ".agents" / "orchestration.json").read_text())
             self.assertEqual(len(state["researchRecords"]), 2)
 
+    def test_rejects_corrupt_package_index_without_overwriting_it(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            package = self.package(root)
+            run_root = root / "run"
+            self.prepare_run(run_root)
+            index = run_root / ".agents" / "research" / "imported-packages.json"
+            index.parent.mkdir(parents=True, exist_ok=True)
+            index.write_text("not-json\n", encoding="utf-8")
+            out = root / "import.json"
+            process = subprocess.run(
+                [sys.executable, str(IMPORTER), "--package", str(package), "--run-root", str(run_root), "--out", str(out)],
+                text=True,
+                capture_output=True,
+            )
+            self.assertEqual(process.returncode, 1, process.stdout + process.stderr)
+            result = json.loads(out.read_text())
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertTrue(any("invalid imported-packages index" in error for error in result["errors"]))
+            self.assertEqual(index.read_text(encoding="utf-8"), "not-json\n")
+            self.assertFalse((run_root / ".agents" / "research" / "imported").exists())
+
     def test_rejects_tampered_package(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

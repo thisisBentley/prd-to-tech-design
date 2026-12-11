@@ -295,9 +295,6 @@ def build_lock(
     verification_status, expected_status, verification = derive_verification(
         head, expected_commit, verify_remote and repository_info["gitRoot"] is not None, remote_result
     )
-    if source_state == "DIRTY_WORKTREE" and verification_status.startswith("VERIFIED"):
-        # The commit may be verified while the working copy used for generation is not.
-        pass
     status = overall_status(source_state, verification_status, [item for item in errors if item.startswith("REQUIRED_FILE")])
 
     identity = {
